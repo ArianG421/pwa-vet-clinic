@@ -9,6 +9,37 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Steg 3 — Kundportal och djurprofiler (koden är klar, driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Vi kör vidare") · **Offertpost:** Gratis medlemskap
+
+**Gjort**
+- **Databas** (`supabase/add-pet-fields-and-private-storage.sql`):
+  - Nya djurfält: `sex`, `birth_date_estimated`, `photo_path` och `provet_patient_id`, samt längdgränser.
+  - Triggern `guard_pet_write`: kunden kan inte byta ägare och kan inte sätta Provet-kopplingen.
+  - Profilbilden sparas som `avatar_path`, och befintliga bilder har migrerats.
+  - `profiles.email` följer med vid byte av e-postadress.
+- **Privata bilder:** bucketen `avatars` och den nya `pet-photos` är privata, med en gräns på 3 MB och bara JPEG, PNG eller WebP. Ägaren och personal med MFA kan läsa. Sidorna får signerade länkar som gäller i en timme, och den publika läsregeln är borttagen.
+- **Djurprofiler:** kön, "uppskattat födelsedatum" och foto (via kamerasymbolen på djurkortet). Fotot raderas när djuret tas bort. I CRM:et visas djurfoton och profilbilder via signerade länkar.
+- **Kontosidan `/portal/account`:**
+  - Byt lösenord.
+  - Byt e-post, med bekräftelse via länk.
+  - Ladda ner mina uppgifter, som en JSON-fil med profil, djur, bokningar, poäng, abonnemang, kontaktmeddelanden och mejl från kliniken.
+  - Radera mitt konto. Lösenordet krävs igen. Raderingen tar bort allt i databasen, fotona, kontaktmeddelanden och klinikens mejllogg till personen. Personalkonton kan inte radera sig själva, eftersom det görs av en admin.
+- **E-postmatchning** vid export och radering använder exakt matchning (`lib/like-escape.ts`). En adress som `a_b@x.se` kan därför inte träffa någon annans data.
+
+**Verifierat**
+- `npm run test:db`: 55/55. Kunden kan inte byta ägare eller sätta Provet-kopplingen, men kan redigera de tillåtna fälten. Ogiltigt kön stoppas. Personal med MFA kan sätta Provet-kopplingen. Bucketarna är privata och har gränser, och e-postsynken fungerar.
+- `npm test`: 113/113. Kontofunktionerna kräver inloggning, och matchningen av e-postadresser är exakt.
+- `npm run test:e2e`: 72/72. `/portal/account` kräver inloggning.
+- `tsc` och `eslint` ger 0 fel. Kontosidan är granskad i mobilvy.
+
+**Kvar innan driftsättning (kräver beställarens godkännande)**
+1. Kör `supabase/add-pet-fields-and-private-storage.sql` på Vetbonus. Det gör befintliga profilbilder privata.
+2. Merga till `main`, direkt efter steg 1, eftersom den gamla koden visar profilbilder via publika länkar.
+
+---
+
 ## Steg 2 — Inloggning och roller ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 2") · **Offertpost:** fördelas (portal/CRM)
