@@ -57,7 +57,11 @@
     "primary": "Main menu",
     "topBarHours": "Monday–Friday: 8 AM–5 PM",
     "onlineBooking": "Book online",
-    "callUs": "Call us {phone}"
+    "callUs": "Call us {phone}",
+    "blog": "Blog",
+    "referral": "Referrals",
+    "visit": "Before your visit",
+    "shop": "Shop"
   },
   "footer": {
     "contact": "Contact",
@@ -694,7 +698,8 @@
       "offers": "Offers",
       "pricing": "Pricing",
       "team": "Team",
-      "sectionLabel": "Staff"
+      "sectionLabel": "Staff",
+      "blog": "Blog"
     },
     "layout": {
       "staffTools": "Staff tools — visible to staff accounts only"
@@ -882,6 +887,47 @@
       "resetMfa": "Reset two-step",
       "confirmResetMfa": "Reset two-step verification for {name}? They are signed out and set up a new authenticator app at their next sign-in.",
       "mfaReset": "Two-step verification reset for {name}."
+    },
+    "blog": {
+      "eyebrow": "Website",
+      "title": "Blog",
+      "subtitle": "Write posts for the blog on the website. Only published posts are visible to visitors.",
+      "newPost": "New post",
+      "empty": "No posts yet.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "view": "View",
+      "confirmDelete": "Delete the post \"{title}\"? This cannot be undone.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "form": {
+        "titleNew": "New post",
+        "titleEdit": "Edit post",
+        "swedish": "Swedish",
+        "english": "English (optional, Swedish is shown otherwise)",
+        "title": "Title",
+        "excerpt": "Summary (shown in the list and in search results)",
+        "body": "Text",
+        "bodyHelp": "Write plain text. A blank line starts a new paragraph. ## Heading, ### Subheading, - bullet list, **bold**, [link text](https://…).",
+        "slug": "Web address",
+        "slugHelp": "Filled in from the title if left empty.",
+        "publishedOn": "Publication date",
+        "publishedOnHelp": "Leave empty to use the date the post is published.",
+        "published": "Published on the website",
+        "image": "Cover image",
+        "imageHint": "JPEG, PNG or WebP, at most 3 MB. Save the post first.",
+        "imageAlt": "Image description (for screen readers)",
+        "uploadImage": "Upload image",
+        "removeImage": "Remove image",
+        "preview": "Preview",
+        "hidePreview": "Hide preview",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Saved.",
+        "cancel": "Close"
+      }
     }
   },
   "services": {
@@ -1426,7 +1472,11 @@
     "contact": "Contact and directions",
     "book": "Book a vet appointment",
     "category": "{name} – vet in Vellinge",
-    "team": "Our team – veterinarians in Vellinge"
+    "team": "Our team – veterinarians in Vellinge",
+    "visit": "Before your visit to the vet",
+    "shop": "Pet shop and food in Vellinge",
+    "referral": "Referrals to Öresunds Veterinärklinik",
+    "blog": "Blog – pet health advice"
   },
   "legal": {
     "draftNotice": "Draft – this text must be reviewed and approved by the clinic before the site launches.",
@@ -1515,5 +1565,139 @@
         }
       ]
     }
+  },
+  "visit": {
+    "eyebrow": "Good to know",
+    "title": "Before your visit",
+    "intro": "Here is what is useful to know before you come to us with your pet.",
+    "facts": [
+      {
+        "title": "Is your pet insured?",
+        "body": "Bring your insurance certificate with the policy number. We can then contact your insurer and settle the claim directly, free of charge."
+      },
+      {
+        "title": "When you arrive",
+        "body": "Check in at reception so we know you are here. We usually ask you to weigh your dog on the scale in the waiting room. Cats and other small animals are weighed during the examination."
+      },
+      {
+        "title": "Suspected infection",
+        "body": "Is your pet sneezing, coughing, vomiting or having diarrhoea? Leave your pet outside while you check in at reception. You will then go in through an isolated ward."
+      },
+      {
+        "title": "Waiting times",
+        "body": "Emergencies sometimes have to go first, which can mean a wait. We always do our best to keep it as short as possible."
+      },
+      {
+        "title": "Payment",
+        "body": "We take card or Swish, paid at the visit."
+      },
+      {
+        "title": "Cancellations",
+        "body": "Cancel by email or phone. A fee of SEK 350 applies to missed appointments or cancellations less than 24 hours before the visit."
+      }
+    ],
+    "receptionAlt": "Veterinary nurse holding a beagle puppy",
+    "vaccination": {
+      "title": "Vaccination",
+      "paragraphs": [
+        "Your pet should be healthy and well before a vaccination. Bring the vaccination certificate and passport if there is one.",
+        "Dogs are vaccinated at 8 and 13 weeks, then every year around their birthday.",
+        "Cats are vaccinated at 8 weeks, again 3–4 weeks later, then every year around their birthday.",
+        "Rabbits are vaccinated once a year.",
+        "When your pet is vaccinated with us, you get a text message reminder when the next dose is due.",
+        "Dogs and cats travelling within the EU need a rabies vaccination and an EU pet passport issued by a vet, which we provide. After a first vaccination, or if the previous one has lapsed, there is a 21-day waiting period. Other countries may have further rules; see the Swedish Board of Agriculture (Jordbruksverket)."
+      ],
+      "imageAlt": "Kitten sitting on a scale"
+    },
+    "surgery": {
+      "title": "Surgery and dental treatment",
+      "paragraphs": [
+        "For surgery and dental treatment you leave your pet with us in the morning. Beforehand you get instructions about fasting and whether your pet needs a wash with a special shampoo.",
+        "Cats and dogs have separate kennels so they never share. Our staff check on them throughout the day: that they are calm, the temperature is comfortable, litter trays are emptied and dogs are walked.",
+        "When the operation is done, the vet calls to tell you how it went. You also get instructions for aftercare at home, in person and on paper when you collect your pet."
+      ],
+      "imageAlt": "Cat wearing a protective collar resting after surgery"
+    },
+    "xray": {
+      "title": "X-rays for the Swedish Kennel Club (SKK)",
+      "paragraphs": [
+        "Your dog must be at least 12 months old and microchipped for hip and elbow X-rays for SKK. Order the reading from SKK before you book with us, and bring the pedigree or registration number and the receipt for the reading.",
+        "Your dog is sedated during the visit, so it must fast: no food for 8 hours and no water for 2 hours beforehand. Afterwards it may be drowsy for the rest of the day. Give small meals once it has perked up.",
+        "We do not assess the images ourselves. Once SKK's vets have reviewed them, you receive the result by email with a certificate as a PDF."
+      ],
+      "imageAlt": "X-ray of a dog's hip joints"
+    },
+    "moreTitle": "Can't find what you are looking for?",
+    "faqLink": "Frequently asked questions",
+    "contactLink": "Contact us"
+  },
+  "shop": {
+    "eyebrow": "Shop",
+    "title": "Welcome to our pet shop in Vellinge",
+    "intro": "Our shop stocks quality food from brands such as Royal Canin, Specific, Monster and Essential Foods, for every stage of your pet's life.",
+    "foodTitle": "Food",
+    "food": [
+      {
+        "title": "Everyday food",
+        "body": "for pets of every age and life stage."
+      },
+      {
+        "title": "Veterinary diets",
+        "body": "that prevent or support conditions such as bladder stones, obesity, a sensitive stomach or allergies."
+      }
+    ],
+    "nutrition": "Our staff are trained in nutrition and will help you find the right food for your dog or cat, including help with weight loss. There is a scale in the waiting room where you can weigh your pet.",
+    "guaranteeTitle": "Taste guarantee",
+    "guarantee": "If your pet won't or can't eat the food, you get your money back. Bring the receipt and at least 75% of the bag. If a food from our suppliers is missing, we are happy to order it in.",
+    "careTitle": "Pet care products",
+    "care": [
+      {
+        "title": "Supplements",
+        "body": "for stomach and joint problems."
+      },
+      {
+        "title": "Products",
+        "body": "for skin, ears, eyes and teeth."
+      },
+      {
+        "title": "Toys, chews and treats",
+        "body": "and more."
+      }
+    ],
+    "brandsTitle": "Some of our brands",
+    "catRoom": "Cats have their own waiting room where they can wait in peace.",
+    "hours": "The shop is open Monday–Friday 8–17.",
+    "imageAlt": "Staff member at the clinic's reception and shop",
+    "contactLink": "Find us"
+  },
+  "referral": {
+    "eyebrow": "For vets and clinics",
+    "title": "Referrals",
+    "intro": "Öresunds Veterinärklinik accepts referrals for the following investigations and treatments:",
+    "areas": [
+      "Orthopaedic investigations and surgery",
+      "Ultrasound"
+    ],
+    "howTitle": "How to send a referral",
+    "steps": [
+      "Email the referral to {email}.",
+      "Please attach the medical records and X-rays if possible.",
+      "We contact the owner to book an appointment."
+    ],
+    "emailButton": "Send a referral by email",
+    "closing": "We look forward to helping you and the animal!",
+    "questions": "Questions about a referral? Call us on {phone}."
+  },
+  "blog": {
+    "eyebrow": "Blog",
+    "title": "Advice and news from the clinic",
+    "intro": "Pet health tips, seasonal advice and news from us at Öresunds Veterinärklinik.",
+    "empty": "No posts yet. Check back soon!",
+    "readMore": "Read more",
+    "minutes": "{count} min read",
+    "back": "All posts",
+    "bookTitle": "Want to talk to a vet?",
+    "bookBody": "Book online or call us on {phone}.",
+    "bookButton": "Book online"
   }
 }

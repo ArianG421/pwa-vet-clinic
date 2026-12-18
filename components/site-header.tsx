@@ -48,9 +48,13 @@ export function SiteHeader() {
       children: [
         { href: "/about", label: t("aboutClinic") },
         { href: "/team", label: t("team") },
+        { href: "/visit", label: t("visit") },
+        { href: "/shop", label: t("shop") },
         { href: "/faq", label: t("faq") },
+        { href: "/referral", label: t("referral") },
       ],
     },
+    { href: "/blog", label: t("blog") },
     { href: "/contact", label: t("contact") },
   ];
 
@@ -108,13 +112,13 @@ export function SiteHeader() {
       </div>
 
       <div className="border-b border-black/5 bg-white">
-        <div className="site-container flex h-20 items-center justify-between gap-4 lg:h-[6.5rem]">
+        <div className="site-container flex h-20 items-center justify-between gap-4 xl:h-[6.5rem]">
           <Link href="/" className="shrink-0">
             <Image src={logo.src} alt={site.name} width={128} height={46} priority className="h-[46px] w-[128px]" />
           </Link>
 
-          <nav ref={navRef} aria-label={t("primary")} className="hidden lg:block">
-            <ul className="flex items-center gap-1 xl:gap-3">
+          <nav ref={navRef} aria-label={t("primary")} className="hidden xl:block">
+            <ul className="flex items-center gap-0 2xl:gap-3">
               {items.map((item) =>
                 isGroup(item) ? (
                   <li
@@ -128,7 +132,7 @@ export function SiteHeader() {
                       aria-expanded={openMenu === item.id}
                       aria-controls={`menu-${item.id}`}
                       onClick={() => setOpenMenu((v) => (v === item.id ? null : item.id))}
-                      className={`flex items-center gap-1 px-3 py-3 font-heading text-[0.95rem] font-medium transition-colors hover:text-ink ${
+                      className={`flex items-center gap-1 whitespace-nowrap px-2.5 py-3 font-heading 2xl:px-3 text-[0.95rem] font-medium transition-colors hover:text-ink ${
                         groupActive(item.children) ? "text-ink" : "text-ink-muted"
                       }`}
                     >
@@ -160,7 +164,7 @@ export function SiteHeader() {
                     <Link
                       href={item.href}
                       aria-current={pathname === item.href ? "page" : undefined}
-                      className={`block px-3 py-3 font-heading text-[0.95rem] font-medium transition-colors hover:text-ink ${
+                      className={`block whitespace-nowrap px-2.5 py-3 font-heading 2xl:px-3 text-[0.95rem] font-medium transition-colors hover:text-ink ${
                         isActive(item.href) ? "text-ink" : "text-ink-muted"
                       }`}
                     >
@@ -172,18 +176,18 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="hidden items-center gap-4 lg:flex">
+          <div className="hidden items-center gap-3 xl:flex 2xl:gap-4">
             <LanguageSwitcher />
-            <Link href={account.href} className="flex items-center gap-1.5 font-heading text-[0.95rem] font-medium text-ink-muted hover:text-ink">
+            <Link href={account.href} className="flex items-center gap-1.5 whitespace-nowrap font-heading text-[0.95rem] font-medium text-ink-muted hover:text-ink">
               <UserRound className="h-4 w-4" aria-hidden />
               {account.label}
             </Link>
-            <Link href="/book" className="btn btn-primary btn-sm">
+            <Link href="/book" className="btn btn-primary btn-sm whitespace-nowrap">
               {t("onlineBooking")}
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 xl:hidden">
             <LanguageSwitcher />
             <button
               type="button"
@@ -199,7 +203,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!mobileOpen} className="absolute inset-x-0 top-full max-h-[calc(100vh-5rem)] overflow-y-auto border-b border-black/5 bg-white shadow-lg lg:hidden">
+      <div id="mobile-menu" hidden={!mobileOpen} className="absolute inset-x-0 top-full max-h-[calc(100vh-5rem)] overflow-y-auto border-b border-black/5 bg-white shadow-lg xl:hidden">
         <nav aria-label={t("primary")} className="site-container py-4">
           <ul className="flex flex-col">
             {items.map((item) =>

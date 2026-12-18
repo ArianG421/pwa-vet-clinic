@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Target, Tag, DollarSign, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Users, Target, Tag, DollarSign, ShieldCheck, Newspaper } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 
 const CRM_NAV = [
@@ -9,6 +9,7 @@ const CRM_NAV = [
   { href: "/crm/customers", key: "customers", icon: Users },
   { href: "/crm/leads", key: "leads", icon: Target },
   { href: "/crm/offers", key: "offers", icon: Tag },
+  { href: "/crm/blog", key: "blog", icon: Newspaper },
   { href: "/crm/pricing", key: "pricing", icon: DollarSign },
 ] as const;
 

@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | **K13 delvis besvarad:** Inför ett besök, Butik (informationssida, ingen e-handel), Remiss och en blogg som personalen skriver i CRM byggs utöver offerten. Jobba hos oss, prislistan, nyhetsbrev och Instagramflöde står kvar i K13. | Beställaren | Omfattning, Design, Databas |
 | 2026-12-18 | Tvåstegsverifieringen behålls som den är: koden krävs vid varje ny inloggning, och en inloggad session behåller verifieringen. Ingen "kom ihåg enheten", eftersom den skulle kräva att databasens MFA-krav för personal lättas. | Beställaren | Säkerhet |
 | 2026-12-18 | Fixen för felsidan vid inloggning och utloggning (`217d72b`) mergas till main. | Beställaren | Drift, Portal |
 | 2026-12-18 | Portal, CRM, laddningsskärm och PWA-översyn driftsatta ("Merga ändringarna"): `main` mergad, inga databasändringar. | Beställaren | Portal, CRM, inloggning, PWA |
@@ -56,6 +57,8 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 | # | Fråga | Typ | Varför det spelar roll | Vår rekommendation | Blockerar | Tillagd |
 |---|---|---|---|---|---|---|
+| K14 | **Remissadressen:** dagens sajt skickar remisser till `vellinge@veterinarkliniken.se`, en annan domän än klinikens `info@oresundsveterinarklinik.se`. | Info | Remisser innehåller journaler och ska komma fram till rätt inkorg. | Kliniken bekräftar adressen. Den ändras på ett ställe (`referralEmail` i `lib/site.ts`). | Inget | 2026-12-18 |
+| K15 | **Bloggbilderna:** omslaget till munhälsoinlägget kommer från Adobe Stock, och nyårsinlägget har kampanjbilder. | Info | Licensen för bilderna bör följa med till den nya sajten. | Kliniken bekräftar licensen, annars byter personalen bild i CRM. | Inget | 2026-12-18 |
 | K1 | **Domän:** har kliniken en egen domän som vi kan använda, eller ska en köpas? | Beslut och info | Utan domän kan vi inte koppla Resend. Inloggnings- och återställningsmejlen går då via Supabases inbyggda utskick (cirka 2 mejl per timme, på engelska, med Supabases avsändare). Domänen blir också sajtens adress. | Använd klinikens befintliga domän om den finns. Annars köp en (cirka 150–200 kr per år). Kliniken ska äga domänen. | Resend, svenska e-postmallar, lansering | 2026-12-18 |
 | K2 | **Lagringstid för kontaktmeddelanden:** hur länge sparas meddelanden från kontaktformuläret? | Beslut | GDPR kräver en bestämd lagringstid. | 12 månader. Därefter raderas de automatiskt. | Automatisk radering | 2026-12-18 |
 | K3 | **Månadens deal:** bekräfta att den ersätter abonnemangen, vem på kliniken som redigerar den och om en deal kan gälla bara inloggade kunder. | Beslut | Avgör upplägget i steg 4 och om abonnemangstabellerna kan tas bort. | Personal och admin redigerar. En deal per månad, med valfri begränsning till inloggade. Vi döljer abonnemangen nu och tar bort dem senare. **Byggt så i steg 4.** Svarar kliniken annorlunda justerar vi. | Borttagning av abonnemangstabellerna | 2026-12-18 |
@@ -68,7 +71,35 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. **Byggt så i steg 7.** | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
 | ~~K12~~ | ~~**Ny design enligt nuvarande sajt**~~ | — | — | **Besvarad 2026-12-18**, se beslutsloggen. | — | 2026-12-18 |
-| K13 | **Utöver offerten i designbygget:** sidorna Inför ett besök, fullständig prislista ("Våra priser"), Blogg, Remiss, Jobba hos oss, Butik, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+| K13 | **Utöver offerten i designbygget (Inför ett besök, Butik, Remiss och Blogg är beslutade, se beslutsloggen):** fullständig prislista ("Våra priser"), Jobba hos oss, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+
+---
+
+## Tillägg — Inför ett besök, Butik, Remiss och blogg i CRM (pågår)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör på låter bra, bygg precis som du gjorde") · **Offertpost:** utanför offerten (K13)
+
+**Gjort**
+- **Inför ett besök** (`/visit`): sex korta fakta (försäkring, ankomst, smitta, väntetid, betalning, avbokning) och avsnitten om vaccination, operation och SKK-röntgen, med text och foto som växlar sida. Texter och bilder kommer från klinikens sajt.
+- **Butik** (`/shop`): djuraffären i Vellinge med foder, smakgaranti, djurvårdsartiklar, varumärken och öppettider. Det är en informationssida och inte e-handel (C55).
+- **Remiss** (`/referral`): vad kliniken tar emot remisser för och hur remissen skickas med e-post (C56, K14).
+- **Blogg** (`/blog` och `/blog/[slug]`): lista med kort och en sida per inlägg med datum, lästid, omslagsbild, bokningsruta, SEO-uppgifter och BlogPosting-data. Inläggen finns i sitemap. De tre inläggen från dagens sajt har hämtats och läggs in när tabellen finns.
+- **CRM → Blogg:** skriv, förhandsgranska, spara utkast, publicera, välj datum, ladda upp omslagsbild och ta bort, på svenska och engelska (C53, C54).
+- **Databas:** `supabase/add-blog.sql` skapar tabellen `posts` och bildlagringen `post-images`. Alla kan läsa publicerade inlägg, och bara personal med tvåstegsverifiering kan skriva. Filen har en rollback-del.
+- **Meny:** Blogg i huvudmenyn. Inför ett besök, Butik och Remiss ligger under Om oss. Alla fyra finns i sidfoten. Huvudmenyn visas från 1280 px och har en hamburgermeny under det, så att den aldrig radbryts (C57).
+
+**Verifierat**
+- `tsc` och `eslint` utan fel, 177 enhetstester (9 nya för bloggens textformat och länkskydd) och 148 av 148 e2e-tester gröna, med axe på de nya sidorna.
+- Skärmdumpar av de nya sidorna och sidhuvudet på 1100, 1280 och 1440 px, på svenska och engelska, utan horisontell rullning.
+
+**Avvikelser och kvar**
+- **SQL-filen är inte körd.** Supabase-verktyget svarade inte i den här sessionen. Tills filen är körd visar bloggen "Inga inlägg ännu" och CRM-fliken ett felmeddelande. Efter körningen läggs de tre inläggen in via CRM med testkontot, och sedan testas flödet.
+- Remissadressen och bildlicenserna är frågor till kliniken (K14, K15).
+
+**Driftåtgärder (beställaren)**
+- Kör `supabase/add-blog.sql`, antingen via Claude när verktyget fungerar eller i Supabase SQL-editorn.
+
+**Commits:** se git-loggen för denna post.
 
 ---
 

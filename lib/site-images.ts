@@ -31,6 +31,15 @@ export const dogOutline = img("dog-outline", 281, 227);
 export const petsIllustration = img("pets", 203, 131);
 export const aboutImage = img("about", 1080, 1350);
 
+// "Inför ett besök" and the shop page.
+export const visitImages = {
+  reception: img("visit-reception", 1100, 1467),
+  vaccination: img("visit-vaccination", 1100, 1467),
+  surgery: img("visit-surgery", 1100, 1467),
+  xray: img("visit-xray", 1066, 1030),
+} as const;
+export const shopImage = img("shop", 1600, 749);
+
 type CategoryImages = { banner: BannerName; icon: string; photos: SiteImage[] };
 
 // Keyed by service category slug (lib/data/services.ts).

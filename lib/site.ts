@@ -5,6 +5,9 @@ export const site = {
   phone: "+46 40 – 61 61 260",
   phoneHref: "tel:+46406161260",
   email: "info@oresundsveterinarklinik.se",
+  // Referrals from other clinics go to this address, as on the clinic's
+  // current site (to be confirmed with the clinic, see the loggbok).
+  referralEmail: "vellinge@veterinarkliniken.se",
   address: {
     line1: "Kompanigatan 27",
     line2: "235 32 Vellinge",

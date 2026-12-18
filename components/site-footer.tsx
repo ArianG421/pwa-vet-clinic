@@ -20,8 +20,12 @@ export function SiteFooter() {
     { href: "/offers", label: tNav("offers") },
     { href: "/about", label: tNav("aboutClinic") },
     { href: "/team", label: tNav("team") },
+    { href: "/visit", label: tNav("visit") },
+    { href: "/shop", label: tNav("shop") },
     { href: "/faq", label: tNav("faq") },
+    { href: "/blog", label: tNav("blog") },
     { href: "/contact", label: tNav("contact") },
+    { href: "/referral", label: tNav("referral") },
     { href: "/book", label: tNav("onlineBooking") },
   ];
 
@@ -60,7 +64,7 @@ export function SiteFooter() {
 
         <nav aria-label={t("linksHeading")}>
           <h2 className="font-heading text-lg font-bold text-white">{t("linksHeading")}</h2>
-          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[0.9375rem] md:grid-cols-1">
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[0.9375rem]">
             {links.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="transition-colors hover:text-white">

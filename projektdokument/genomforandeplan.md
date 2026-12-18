@@ -328,6 +328,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ✅ | 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
 | ✅ | 7b | Klart: klinikens design återskapad på den publika sajten (sidhuvud, sidfot, alla publika sidor, ny personalsida `/team`), tillgängliga färger, klinikens bilder och texter. Tillägg utöver offerten i K13. | Design, Personalsida, Animationer/färger | M | 7 | Godkänt 2026-12-18 |
 | ✅ | 7c | Klart: portal, CRM och inloggningssidor i klinikens design, laddningsskärm med tassar vid inloggning, PWA-installation och offlinesida. | Design, Animationer/färger | M | 7b | Godkänt 2026-12-18 |
+| ⬜ | 7d | Tillägg (K13): Inför ett besök, Butik, Remiss och blogg i CRM. Koden är klar; `supabase/add-blog.sql` ska köras och de tre inläggen läggas in. | Utanför offerten | M | 7c | **Ja**: databas, godkänt 2026-12-18 |
 | ⬜ | 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
 | ⬜ | 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
 | ⬜ | 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |

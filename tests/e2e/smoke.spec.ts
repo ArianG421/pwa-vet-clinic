@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("public pages", () => {
-  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/team", "/faq", "/contact", "/book", "/privacy", "/sv/cookies", "/terms"]) {
+  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/team", "/faq", "/sv/visit", "/shop", "/sv/referral", "/sv/blog", "/contact", "/book", "/privacy", "/sv/cookies", "/terms"]) {
     test(`${path} renders`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
@@ -14,6 +14,13 @@ test.describe("public pages", () => {
     await page.goto("/sv/offers");
     await expect(page.getByText("Inga erbjudanden just nu")).toBeVisible();
     await expect(page.getByRole("link", { name: "Logga in" }).last()).toBeVisible();
+  });
+
+  test("the blog shows an empty state and unknown posts are not found", async ({ page }) => {
+    await page.goto("/sv/blog");
+    await expect(page.getByText("Inga inlägg ännu")).toBeVisible();
+    const response = await page.goto("/blog/finns-inte");
+    expect(response?.status()).toBe(404);
   });
 
   test("the old membership pages redirect to offers", async ({ request }) => {
@@ -214,7 +221,7 @@ test.describe("SEO", () => {
 });
 
 test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
-  for (const path of ["/", "/sv", "/services", "/sv/services/surgery", "/offers", "/about", "/sv/team", "/faq", "/contact", "/book", "/privacy", "/sv/login", "/register"]) {
+  for (const path of ["/", "/sv", "/services", "/sv/services/surgery", "/offers", "/about", "/sv/team", "/faq", "/sv/visit", "/sv/shop", "/referral", "/blog", "/contact", "/book", "/privacy", "/sv/login", "/register"]) {
     test(`${path} has no serious or critical violations`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");

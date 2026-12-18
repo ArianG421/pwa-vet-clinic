@@ -57,7 +57,11 @@
     "primary": "Huvudmeny",
     "topBarHours": "Måndag–fredag: 8–17",
     "onlineBooking": "Online bokning",
-    "callUs": "Ring oss {phone}"
+    "callUs": "Ring oss {phone}",
+    "blog": "Blogg",
+    "referral": "Remiss",
+    "visit": "Inför ett besök",
+    "shop": "Butik"
   },
   "footer": {
     "contact": "Kontakt",
@@ -694,7 +698,8 @@
       "offers": "Erbjudanden",
       "pricing": "Priser",
       "team": "Team",
-      "sectionLabel": "Personal"
+      "sectionLabel": "Personal",
+      "blog": "Blogg"
     },
     "layout": {
       "staffTools": "Personalverktyg — synligt endast för personalkonton"
@@ -882,6 +887,47 @@
       "resetMfa": "Återställ tvåsteg",
       "confirmResetMfa": "Återställa tvåstegsverifieringen för {name}? Personen loggas ut och aktiverar en ny autentiseringsapp vid nästa inloggning.",
       "mfaReset": "Tvåstegsverifieringen är återställd för {name}."
+    },
+    "blog": {
+      "eyebrow": "Hemsidan",
+      "title": "Blogg",
+      "subtitle": "Skriv inlägg till bloggen på hemsidan. Bara publicerade inlägg syns för besökare.",
+      "newPost": "Nytt inlägg",
+      "empty": "Inga inlägg ännu.",
+      "edit": "Redigera",
+      "delete": "Ta bort",
+      "view": "Visa",
+      "confirmDelete": "Ta bort inlägget \"{title}\"? Det går inte att ångra.",
+      "status": {
+        "draft": "Utkast",
+        "published": "Publicerat"
+      },
+      "form": {
+        "titleNew": "Nytt inlägg",
+        "titleEdit": "Redigera inlägg",
+        "swedish": "Svenska",
+        "english": "Engelska (valfritt, annars visas svenskan)",
+        "title": "Rubrik",
+        "excerpt": "Ingress (visas i listan och i sökresultat)",
+        "body": "Text",
+        "bodyHelp": "Skriv vanlig text. Tom rad ger nytt stycke. ## Rubrik, ### Underrubrik, - punktlista, **fetstil**, [länktext](https://…).",
+        "slug": "Webbadress",
+        "slugHelp": "Fylls i från rubriken om fältet är tomt.",
+        "publishedOn": "Publiceringsdatum",
+        "publishedOnHelp": "Lämna tomt för dagens datum när inlägget publiceras.",
+        "published": "Publicerat på hemsidan",
+        "image": "Omslagsbild",
+        "imageHint": "JPEG, PNG eller WebP, högst 3 MB. Spara inlägget först.",
+        "imageAlt": "Bildbeskrivning (för skärmläsare)",
+        "uploadImage": "Ladda upp bild",
+        "removeImage": "Ta bort bild",
+        "preview": "Förhandsgranska",
+        "hidePreview": "Dölj förhandsgranskning",
+        "save": "Spara",
+        "saving": "Sparar…",
+        "saved": "Sparat.",
+        "cancel": "Stäng"
+      }
     }
   },
   "services": {
@@ -1426,7 +1472,11 @@
     "contact": "Kontakt och hitta hit",
     "book": "Boka tid hos veterinären",
     "category": "{name} – veterinär i Vellinge",
-    "team": "Våra medarbetare – veterinärer i Vellinge"
+    "team": "Våra medarbetare – veterinärer i Vellinge",
+    "visit": "Inför ett besök hos veterinären",
+    "shop": "Djurbutik med foder i Vellinge",
+    "referral": "Remiss till Öresunds Veterinärklinik",
+    "blog": "Blogg – råd om djurhälsa"
   },
   "legal": {
     "draftNotice": "Utkast – texten ska granskas och godkännas av kliniken innan webbplatsen lanseras.",
@@ -1515,5 +1565,139 @@
         }
       ]
     }
+  },
+  "visit": {
+    "eyebrow": "Bra att veta",
+    "title": "Inför ett besök hos oss",
+    "intro": "Här har vi samlat det som är bra att veta innan du kommer till oss med ditt djur.",
+    "facts": [
+      {
+        "title": "Är ditt djur försäkrat?",
+        "body": "Ta med försäkringsbevis med försäkringsnummer. Då kan vi kontakta ditt försäkringsbolag och göra en direktreglering. Det erbjuder vi kostnadsfritt."
+      },
+      {
+        "title": "Vid ankomst",
+        "body": "Anmäl dig i receptionen så att vi vet att du har kommit. Oftast vill vi att du väger din hund på vågen i väntrummet. Katter och andra smådjur väger vi vid undersökningen."
+      },
+      {
+        "title": "Misstänkt smitta",
+        "body": "Har ditt djur nysningar, hosta, kräkningar eller diarré? Lämna djuret utanför kliniken när du anmäler dig i receptionen. Sedan går ni in via en isolerad avdelning."
+      },
+      {
+        "title": "Väntetid",
+        "body": "Ibland kommer akut sjuka djur som måste få förtur, och då kan det bli väntetid. Vi gör alltid vårt bästa för att den ska bli så kort som möjligt."
+      },
+      {
+        "title": "Betalning",
+        "body": "Vi tar betalt med kort eller Swish i samband med besöket."
+      },
+      {
+        "title": "Avbokning",
+        "body": "Avboka via e-post eller telefon. Vid uteblivet besök eller avbokning senare än 24 timmar före besöket tar vi ut en avgift på 350 kr."
+      }
+    ],
+    "receptionAlt": "Djursjukskötare som håller en beaglevalp",
+    "vaccination": {
+      "title": "Vaccination",
+      "paragraphs": [
+        "Inför vaccination ska ditt djur vara friskt och må bra. Ta med vaccinationsintyg och eventuellt pass.",
+        "Hundar vaccineras vid 8 och 13 veckors ålder och sedan varje år kring födelsedagen.",
+        "Katter vaccineras vid 8 veckors ålder, igen 3–4 veckor senare och sedan varje år kring födelsedagen.",
+        "Kaniner vaccineras en gång om året.",
+        "När ditt djur vaccineras hos oss får du en påminnelse via sms när det är dags igen.",
+        "Hundar och katter som ska resa inom EU behöver rabiesvaccin och ett EU-pass utfärdat av veterinär. Det hjälper vi till med. Vid första vaccinationen, eller om den gamla har gått ut, gäller en karenstid på 21 dagar. Andra länder kan ha fler krav; läs mer hos Jordbruksverket."
+      ],
+      "imageAlt": "Kattunge som sitter på en våg"
+    },
+    "surgery": {
+      "title": "Operation och tandbehandling",
+      "paragraphs": [
+        "Vid operation och tandbehandling lämnar du ditt djur hos oss på morgonen. Innan dess får du instruktioner om fasta och om djuret behöver tvättas med ett särskilt schampo.",
+        "Katter och hundar har egna stallar så att de inte behöver vara tillsammans. Personalen tittar till djuren under hela dagen: att de är lugna, att temperaturen är behaglig, att kattlådor töms och att hundarna rastas.",
+        "När operationen är klar ringer veterinären och berättar hur det har gått. Du får också instruktioner för tiden hemma, både muntligt och på papper när du hämtar ditt djur."
+      ],
+      "imageAlt": "Katt med skyddskrage som vilar efter en operation"
+    },
+    "xray": {
+      "title": "Röntgen för Svenska Kennelklubben (SKK)",
+      "paragraphs": [
+        "Din hund måste vara minst 12 månader och ID-märkt för röntgen av höft- och armbågsleder för SKK. Beställ avläsning hos SKK innan du bokar tid hos oss. Ta med stamtavla eller registreringsnummer och kvitto på betald avläsning.",
+        "Hunden får lugnande vid besöket och ska därför vara fastande: 8 timmar utan mat och 2 timmar utan vatten. Efteråt kan hunden vara omtumlad och trött under dagen. Ge små portioner mat när den har piggnat till.",
+        "Vi gör inga egna utlåtanden om bilderna. När SKK:s veterinärer har bedömt dem får du svaret direkt via e-post, med ett certifikat som pdf."
+      ],
+      "imageAlt": "Röntgenbild av en hunds höftleder"
+    },
+    "moreTitle": "Hittar du inte svaret på det du undrar?",
+    "faqLink": "Vanliga frågor",
+    "contactLink": "Kontakta oss"
+  },
+  "shop": {
+    "eyebrow": "Butik",
+    "title": "Välkommen till vår djuraffär i Vellinge",
+    "intro": "I vår djurbutik finns kvalitetsfoder från bland annat Royal Canin, Specific, Monster och Essential Foods, med foder för alla stadier i ditt djurs liv.",
+    "foodTitle": "Foder",
+    "food": [
+      {
+        "title": "Friskfoder",
+        "body": "som passar djur i alla åldrar och livsstadier."
+      },
+      {
+        "title": "Medicinskt foder",
+        "body": "som förebygger eller stöttar vid till exempel urinsten, övervikt, känslig mage eller allergi."
+      }
+    ],
+    "nutrition": "Vår personal har utbildning inom nutrition och hjälper dig att hitta rätt foder till just din hund eller katt. Vi hjälper också till med viktminskning. I väntrummet finns en våg där du kan väga ditt djur.",
+    "guaranteeTitle": "Smakgaranti",
+    "guarantee": "Om ditt djur inte vill eller kan äta fodret får du pengarna tillbaka. Ta med kvitto och minst 75 % kvar i påsen. Saknar du en fodersort från våra leverantörer beställer vi gärna hem den.",
+    "careTitle": "Djurvårdsartiklar",
+    "care": [
+      {
+        "title": "Kosttillskott",
+        "body": "vid mag- och ledproblem."
+      },
+      {
+        "title": "Produkter",
+        "body": "för hud, öron, ögon och tänder."
+      },
+      {
+        "title": "Leksaker, tuggben och godis",
+        "body": "med mera."
+      }
+    ],
+    "brandsTitle": "Några av våra varumärken",
+    "catRoom": "Katterna har ett eget väntrum där de kan vänta i lugn och ro.",
+    "hours": "Butiken är öppen måndag–fredag 8–17.",
+    "imageAlt": "Medarbetare i klinikens reception och butik",
+    "contactLink": "Hitta hit"
+  },
+  "referral": {
+    "eyebrow": "För veterinärer och kliniker",
+    "title": "Remiss",
+    "intro": "Öresunds Veterinärklinik tar emot remisser för följande utredningar och behandlingar:",
+    "areas": [
+      "Ortopediska utredningar och operationer",
+      "Ultraljud"
+    ],
+    "howTitle": "Så skickar du en remiss",
+    "steps": [
+      "Skicka remissen med e-post till {email}.",
+      "Bifoga gärna journal och röntgenbilder.",
+      "Vi kontaktar djurägaren och bokar tid."
+    ],
+    "emailButton": "Skicka remiss med e-post",
+    "closing": "Vi ser fram emot att hjälpa dig och ditt djur!",
+    "questions": "Frågor om en remiss? Ring oss på {phone}."
+  },
+  "blog": {
+    "eyebrow": "Blogg",
+    "title": "Råd och nyheter från kliniken",
+    "intro": "Tips om djurhälsa, säsongens råd och nyheter från oss på Öresunds Veterinärklinik.",
+    "empty": "Inga inlägg ännu. Titta in igen snart!",
+    "readMore": "Läs mer",
+    "minutes": "{count} min läsning",
+    "back": "Alla inlägg",
+    "bookTitle": "Vill du prata med en veterinär?",
+    "bookBody": "Boka en tid online eller ring oss på {phone}.",
+    "bookButton": "Online bokning"
   }
 }
