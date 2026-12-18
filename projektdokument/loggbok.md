@@ -94,7 +94,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 **Driftåtgärder (beställaren)**
 - Inga databasändringar. Granska förhandsversionen och godkänn merge till `main`.
 
-**Commits:** se branchens historik (designcommit 2026-12-18)
+**Commits:** `f58a75c`
 
 ---
 
