@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Beroendena uppdateras för att rätta kända sårbarheter ("Uppdatera beroenden"). | Beställaren | Säkerhet |
 | 2026-12-18 | Steg 12 startat ("Starta steg 12"): AI-assistenten byggs om enligt planen §7. | Beställaren | Steg 12 |
 | 2026-12-18 | Steg 7 driftsatt ("Merga och så går vi vidare"): `main` mergad, inga databasändringar. | Beställaren | Steg 7 |
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
@@ -57,6 +58,30 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. **Byggt så i steg 7.** | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
+
+---
+
+## Underhåll — Säkerhetsuppdatering av beroenden (koden är klar, driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Uppdatera beroenden") · **Offertpost:** — (underhåll)
+
+**Gjort**
+- `npm audit` visade 18 sårbarheter, varav 4 kritiska. De viktigaste för oss:
+  - **`next` 16.3.0** hade bland annat fjärrkörning av kod via bildoptimeringen och `next/og`, SSRF i bildoptimeringen, cacheförgiftning och DoS via server actions. Uppdaterad till **16.4.6** (C31).
+  - **`zod`** kunde förbruka mycket minne vid validering av stora samlingar. Den validerar allt som besökare skickar in. Uppdaterad till **4.6.7**.
+  - **`sharp`** (bildhantering) uppdaterad till **0.35.6**.
+  - **`vitest`** (används bara i tester) uppdaterad till **4.1.12**.
+  - Indirekta beroenden (`cross-spawn`, `brace-expansion`, `js-yaml`, `nanoid`, `semver` med flera) rättade med `npm audit fix`.
+- Ingen kod behövde ändras.
+
+**Verifierat**
+- `npm audit`: 0 sårbarheter.
+- `npm test`: 168/168. `npm run test:e2e`: 124/124, bygget gjort med Next.js 16.4.6. `tsc` och `eslint` ger 0 fel och 0 varningar.
+
+**Kvar innan driftsättning (kräver beställarens godkännande)**
+1. Merga till `main`. Inga databasändringar behövs.
+
+**Rekommendation framåt:** kör `npm audit` före varje driftsättning och uppdatera minst en gång i månaden. Om npm 10 kraschar med `edgesOut`: kör `npx npm@11 install`.
 
 ---
 
