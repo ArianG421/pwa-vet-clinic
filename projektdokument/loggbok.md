@@ -96,7 +96,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - **Två fel hittades och rättades i testet:** timern startade om vid varje omritning och markerade då personalen som aktiv, så utloggningen hade aldrig skett. Dessutom räknades webbläsarens konstgjorda musrörelser (när innehållet under en stilla muspekare ändras) som aktivitet. Nu räknas bara verkliga rörelser.
 
 **Avvikelser och kvar**
-- **Loggskrivningen är inte provad i praktiken.** Den kräver den hemliga nyckeln, som bara finns i Vercel. Den kontrolleras på preview eller produktion efter merge: en händelse i CRM ska synas under Logg för en admin.
+- **Mergat till main 2026-12-18 och kontrollerat på produktion:** bloggen, Inför ett besök, Butik, Remiss och sitemap svarar 200. När testkontot öppnade en kundprofil skrevs `customer.view` med rätt personal och kund till loggen.
 - **Journalens innehåll** väntar på dialogen med kliniken (K6). Steget bockas därför inte av helt.
 - **Hur länge loggen sparas** är en fråga till kliniken (K16).
 
