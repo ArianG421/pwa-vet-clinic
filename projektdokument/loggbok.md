@@ -4,7 +4,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Rutin efter varje steg:**
 1. Lägg till en post här enligt mallen längst ner.
-2. För in nya beslut i **beslutsloggen** nedan.
+2. För in nya beslut i **beslutsloggen** nedan, och nya frågor till kliniken under **Att ta upp med kliniken**.
 3. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
 4. Gör en commit och pusha.
 
@@ -17,6 +17,7 @@ Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det se
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
+| 2026-12-18 | Frågor till kunden och kliniken samlas i sektionen "Att ta upp med kliniken" i loggboken, med vår rekommendation per fråga. | Beställaren | Arbetsrutin |
 | 2026-12-18 | Beslut dokumenteras från och med nu i den här separata beslutsloggen i loggboken. | Beställaren | Arbetsrutin |
 | 2026-12-18 | En **admin**-roll läggs till för oss som bygger hemsidan och för klinikchefen. "Kom alltid med rekommendationer där du kan." | Beställaren, efter genomgången av planen | — |
 | 2026-12-18 | Steg 0 och steg 1 är godkända och genomförda. | "Starta steg 1" | — |
@@ -28,6 +29,28 @@ Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det se
 | 2026-12-18 | Resend väntar tills en egen domän finns (klinikens befintliga domän eller en nyköpt domän, som då också används för sajten). Under tiden skapas testkonton manuellt i Supabase (Authentication → Users → Add user → Auto Confirm), och e-postverifieringen för vanlig registrering behålls. Steg 3 startas. | Beställaren | — |
 | Tidigare | "Månadens deal" ersätter abonnemangssystemet och redigeras av kliniken själv. | Beställaren | — |
 | Tidigare | Ingen betalning nu, men arkitekturen ska klara betalningar senare. | Beställaren och masterprompten | — |
+
+---
+
+## Att ta upp med kliniken
+
+Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här står vår rekommendation, så att ni kan ta med listan till mötet. När kliniken har svarat flyttas raden till beslutsloggen ovan, med svaret, och stryks här.
+
+**Typ:** **Beslut** betyder att kliniken behöver välja. **Info** betyder att vi behöver uppgifter från kliniken eller Provet.
+
+| # | Fråga | Typ | Varför det spelar roll | Vår rekommendation | Blockerar | Tillagd |
+|---|---|---|---|---|---|---|
+| K1 | **Domän:** har kliniken en egen domän som vi kan använda, eller ska en köpas? | Beslut och info | Utan domän kan vi inte koppla Resend. Inloggnings- och återställningsmejlen går då via Supabases inbyggda utskick (cirka 2 mejl per timme, på engelska, med Supabases avsändare). Domänen blir också sajtens adress. | Använd klinikens befintliga domän om den finns. Annars köp en (cirka 150–200 kr per år). Kliniken ska äga domänen. | Resend, svenska e-postmallar, lansering | 2026-12-18 |
+| K2 | **Lagringstid för kontaktmeddelanden:** hur länge sparas meddelanden från kontaktformuläret? | Beslut | GDPR kräver en bestämd lagringstid. | 12 månader. Därefter raderas de automatiskt. | Automatisk radering | 2026-12-18 |
+| K3 | **Månadens deal:** bekräfta att den ersätter abonnemangen, vem på kliniken som redigerar den och om en deal kan gälla bara inloggade kunder. | Beslut | Avgör upplägget i steg 4 och om abonnemangstabellerna kan tas bort. | Personal och admin redigerar. En deal per månad, med valfri begränsning till inloggade. Vi döljer abonnemangen nu och tar bort dem senare. | Steg 4 (delvis) | 2026-12-18 |
+| K4 | **Lojalitet innan Provet-kopplingen finns:** hur ska poäng tjänas in? | Beslut | Alternativet att personalen registrerar besök skapar extra arbete. | Poäng bara för aktiviteter på webbplatsen, t.ex. konto, djurprofil eller använd deal. | Lojalitetssteget | 2026-12-18 |
+| K5 | **Provet:** stöd för inbäddning, utseende och språk, hur bokningsbekräftelser skickas, vilken API-åtkomst som finns och avtalskrav, samt om Provet har vaccinationspåminnelser. | Info | Avgör hur bokning, journal och påminnelser kan visas i portalen. | Kliniken frågar sin kontakt på Provet. Vi kan skriva frågorna. | Bokning och portaldata från Provet | 2026-12-18 |
+| K6 | **Journal på webbplatsen:** vad ska kunden se (besök, vaccinationer, recept, inget alls)? | Beslut | Journaldata är känsliga uppgifter och påverkar säkerhetsnivån. | Börja med kommande och tidigare besök samt vaccinationer från Provet, men inga anteckningar. | Journaldelen | 2026-12-18 |
+| K7 | **Konton och kostnader:** vem står på Vercel och Supabase i produktion, och vem betalar? | Beslut | Kliniken bör äga sin data och sina avtal. | Kontona står i klinikens namn och vi är inbjudna medlemmar. Vercel Pro (cirka 20 USD per månad) och Supabase gratis eller Pro (cirka 25 USD per månad) när produktionsprojektet skapas. | Lansering | 2026-12-18 |
+| K8 | **Personuppgiftsbiträdesavtal:** kliniken ingår avtal med Supabase, Vercel, Resend och Anthropic. | Info | GDPR. Kliniken är personuppgiftsansvarig. | Avtalen tecknas i respektive tjänst när kontona står på kliniken. Vi hjälper till. | Lansering | 2026-12-18 |
+| K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
+| K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. | Inget just nu | 2026-12-18 |
+| K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
 
 ---
 

@@ -378,7 +378,7 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 10. **Miljöer:** ✅ *Beslutat 2026-12-18 enligt rek.: Vetbonus är utvecklings- och demoprojekt, och ett produktionsprojekt skapas före lansering.* *Rek.:* **ett separat Supabase-projekt för produktion** före lansering. Det nuvarande projektet blir utvecklings- och testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt. Det här är den enda ändringen vi anser nödvändig.
 11. **Hosting:** *Rek.:* Vercel Pro i EU-region (enklast för Next.js), med kontona i klinikens namn och oss som inbjudna medlemmar. Då äger kliniken sin data och sina avtal.
 
-**Från kliniken eller Provet:**
+**Från kliniken eller Provet:** (följs upp under "Att ta upp med kliniken" i [loggboken](loggbok.md))
 - Provet-frågorna i §8.
 - Journalens innehåll på webbplatsen (§5).
 - Lagringstid för kontaktmeddelanden.
