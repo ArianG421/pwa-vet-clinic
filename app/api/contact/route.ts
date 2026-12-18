@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -18,15 +18,26 @@ export async function POST(request: Request) {
   }
 
   if (!isSupabaseConfigured) {
-    console.log("[contact:demo-fallback]", parsed.data);
+    // Demo without a backend: accept the form, but never log its contents
+    // (name, email and message are personal data).
+    console.log("[contact:demo-fallback] message received, not stored");
     return NextResponse.json({ ok: true });
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("contact_messages").insert(parsed.data);
+  // contact_messages no longer accepts inserts from the public API (see
+  // supabase/fix-access-control.sql), so this server route is the only way
+  // in. Fail closed if the server key is missing rather than fall back.
+  if (!isSupabaseAdminConfigured) {
+    console.error("[contact] SUPABASE_SERVICE_ROLE_KEY is not configured");
+    return NextResponse.json({ error: "Could not save your message." }, { status: 503 });
+  }
+
+  const { name, email, message } = parsed.data;
+  const { error } = await createAdminClient().from("contact_messages").insert({ name, email, message });
 
   if (error) {
-    console.error("[contact] Supabase insert failed", error);
+    // Code only: Postgres error details can echo the submitted row.
+    console.error("[contact] Supabase insert failed", error.code);
     return NextResponse.json({ error: "Could not save your message." }, { status: 500 });
   }
 

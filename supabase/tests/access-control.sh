@@ -1,0 +1,66 @@
+#!/bin/bash
+# Access-control tests for the Supabase schema, run on a throwaway local
+# Postgres (never a real Supabase project). Creates a fresh database, applies
+# every migration in order, then attacks it as customers, staff, anonymous
+# visitors and the server.
+#
+# Usage (from the repo root, with a local Postgres you can create DBs on):
+#   PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres supabase/tests/access-control.sh
+set -uo pipefail
+export PGOPTIONS="-c client_min_messages=warning"
+cd "$(dirname "$0")/../.."
+DB=access_control_test
+MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
+  supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
+  supabase/seed.sql supabase/fix-access-control.sql"
+
+psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
+for f in $MIGRATIONS; do
+  psql -qX -v ON_ERROR_STOP=1 -d $DB -f "$f" >/dev/null || { echo "Migration failed: $f"; exit 1; }
+done
+
+P="psql -X -d $DB -qtA -v ON_ERROR_STOP=1"
+A=00000000-0000-0000-0000-00000000000a; B=00000000-0000-0000-0000-00000000000b; ST=00000000-0000-0000-0000-00000000005f
+$P >/dev/null <<SQL
+insert into auth.users (id, email) values ('$A','a@x.se'),('$B','b@x.se'),('$ST','s@x.se') on conflict do nothing;
+update public.profiles set role='staff' where id='$ST';
+insert into public.pets (id, owner_id, name, species) values ('10000000-0000-0000-0000-00000000000a','$A','Fido','dog'),('10000000-0000-0000-0000-00000000000b','$B','Misse','cat') on conflict do nothing;
+SQL
+SVC=$($P -c "select id from public.services limit 1")
+$P -c "select 1" >/dev/null || { echo "DB not reachable"; exit 1; }
+pass=0; fail=0
+check() { # check <expect ok|deny> <role> <uid> <label> <sql>
+  local expect=$1 role=$2 uid=$3 label=$4 sql=$5
+  out=$($P 2>&1 <<SQL
+begin; set local role $role; select set_config('request.jwt.claim.sub', '$uid', true);
+$sql;
+commit;
+SQL
+)
+  if echo "$out" | grep -qiE "error|UPDATE 0"; then got=deny; else got=ok; fi
+  # an UPDATE matching 0 rows means RLS hid it: count as deny
+  [ "$(echo "$out" | tail -1)" = "0" ] && got=deny
+  if [ "$got" = "$expect" ]; then pass=$((pass+1)); echo "PASS  $label"; else fail=$((fail+1)); echo "FAIL  $label (expected $expect, got $got) :: $(echo "$out" | grep -i error | head -1)"; fi
+}
+cnt() { echo "with r as ($1 returning 1) select count(*) from r"; }
+check deny authenticated $A "kund gör sig själv till personal" "$(cnt "update public.profiles set role='staff' where id='$A'")"
+check ok   authenticated $A "kund ändrar sitt namn"            "$(cnt "update public.profiles set full_name='Anna' where id='$A'")"
+check deny authenticated $A "kund ändrar sin lead_status"      "$(cnt "update public.profiles set lead_status='converted' where id='$A'")"
+check deny authenticated $A "kund ändrar B:s profil"            "$(cnt "update public.profiles set full_name='x' where id='$B'")"
+check deny authenticated $A "kund skapar klar bokning med belopp" "insert into public.appointments (owner_id,pet_id,service_id,requested_at,status,amount_charged) values ('$A','10000000-0000-0000-0000-00000000000a','$SVC',now(),'completed',9999)"
+check deny authenticated $A "kund bokar med annans djur"       "insert into public.appointments (owner_id,pet_id,service_id,requested_at,status) values ('$A','10000000-0000-0000-0000-00000000000b','$SVC',now(),'pending')"
+check ok   authenticated $A "kund bokar med eget djur"          "insert into public.appointments (id,owner_id,pet_id,service_id,requested_at,status) values ('20000000-0000-0000-0000-00000000000a','$A','10000000-0000-0000-0000-00000000000a','$SVC',now(),'pending')"
+check deny authenticated $A "kund markerar bokning klar + belopp" "$(cnt "update public.appointments set status='completed', amount_charged=9999 where id='20000000-0000-0000-0000-00000000000a'")"
+check deny authenticated $A "kund ändrar belopp"                "$(cnt "update public.appointments set amount_charged=5 where id='20000000-0000-0000-0000-00000000000a'")"
+check ok   authenticated $A "kund avbokar"                      "$(cnt "update public.appointments set status='cancelled' where id='20000000-0000-0000-0000-00000000000a'")"
+check ok   authenticated $A "kund bokar igen"                   "insert into public.appointments (id,owner_id,pet_id,service_id,requested_at,status) values ('20000000-0000-0000-0000-00000000000b','$A','10000000-0000-0000-0000-00000000000a','$SVC',now(),'pending')"
+check ok   authenticated $ST "personal markerar klar + belopp"  "$(cnt "update public.appointments set status='completed', amount_charged=500 where id='20000000-0000-0000-0000-00000000000b'")"
+check deny authenticated $A "kund avbokar redan genomfört besök" "$(cnt "update public.appointments set status='cancelled' where id='20000000-0000-0000-0000-00000000000b'")"
+check ok   authenticated $ST "personal ändrar kunds lead_status" "$(cnt "update public.profiles set lead_status='contacted' where id='$A'")"
+check deny anon ""         "anonym skriver direkt i contact_messages" "insert into public.contact_messages (name,email,message) values ('spam','s@s.se','spam')"
+check ok   service_role "" "servern (service role) sparar kontaktmeddelande" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se','Hej')"
+check deny service_role "" "för långt kontaktmeddelande stoppas i databasen" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se',repeat('x',4001))"
+pts=$($P -c "select coalesce(sum(points),0) from public.loyalty_transactions where owner_id='$A'")
+[ "$pts" = "500" ] && { pass=$((pass+1)); echo "PASS  poäng delas bara ut för personalens klarmarkering (500)"; } || { fail=$((fail+1)); echo "FAIL  poängsaldo = $pts (väntat 500)"; }
+echo "== $pass godkända, $fail underkända"
+[ "$fail" -eq 0 ]

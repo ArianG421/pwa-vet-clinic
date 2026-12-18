@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Förslag, inväntar godkännande (masterprompt §26, Fas 1)
+**Status:** Förslag, inväntar godkännande (masterprompt §26, Fas 1). Steg 0 är genomfört.
 **Senast uppdaterad:** 2026-12-18
 
 Planen bygger vidare på demot. Den följer offertens avsnitt 2; avsnitt 3 (e-handel) ingår inte. Masterprompten används som riktlinje för säkerhet och arkitektur, i den omfattning som passar en klinik av den här storleken.
@@ -22,7 +22,7 @@ Markeringar:
 | Provet | Provet är primärt. Vi kompletterar för klinikens kunder och skapar inte extra arbete för personalen. |
 | Bokning och lojalitet | Finns kvar i portalen och kopplas till Provet så långt det går. |
 | Inloggning | Lösenord först. Engångskod via e-post finns redan och behålls som alternativ. |
-| Roller | Gäst, kund och personal. |
+| Roller | Gäst, kund, personal och admin. Admin är vi som bygger webbplatsen samt klinikens chef (se §6). |
 | Erbjudanden | Fokus på *månadens deal*, som ersätter abonnemangen. |
 | Juridiska texter | Platshållare tills vidare. |
 | Miljöer | Vi håller oss till det som finns. Nödvändiga ändringar diskuteras först (se §12). |
@@ -30,16 +30,22 @@ Markeringar:
 
 ### Kända brister i demot som planen åtgärdar
 
-1. **Kritiskt:** en kund kan själv markera en bokning som `completed` med valfritt belopp och får då lojalitetspoäng automatiskt. RLS-policyn i `supabase/rls.sql` begränsar inte vilka kolumner kunden får ändra.
-2. **Kontaktformuläret kan kringgås.** `contact_messages` tillåter insert från vem som helst direkt via Supabase-API:t. Validering och skydd i `/api/contact` kan alltså hoppas över, vilket öppnar för spam.
-3. **Webbläsaren skriver direkt till databasen** i 33 anrop, till exempel prenumerationer, bokningar och priser. Säkerheten vilar helt på RLS.
-4. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
-5. **Profilbilder** ligger i en publik lagringsbehållare.
-6. **Rate limiting och säkerhetsheaders** (CSP, HSTS m.fl.) saknas.
-7. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
-8. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
-9. **Inga automatiska tester.**
-10. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
+Punkt 1–3 är **åtgärdade i steg 0** (`supabase/fix-access-control.sql`). Rättningen är verifierad med 18 behörighetstester mot en lokal Postgres-emulering av Supabase.
+
+1. ~~**Kritiskt:** en inloggad kund kunde ändra sin egen `role` till `staff` och därmed få full CRM-åtkomst till alla kunders uppgifter.~~ Åtgärdat.
+2. ~~**Kritiskt:** en kund kunde markera en bokning som `completed` med valfritt belopp och fick då lojalitetspoäng. Kunden kunde också boka med någon annans djur.~~ Åtgärdat.
+3. ~~**Kontaktformuläret kunde kringgås** genom att skriva direkt till `contact_messages` via Supabase-API:t.~~ Åtgärdat. Skrivningar sker nu bara via `/api/contact` med en servernyckel, och längdgränser finns även i databasen.
+4. **Webbläsaren skriver direkt till databasen** i 33 anrop, till exempel prenumerationer, bokningar och priser. Säkerheten vilar helt på RLS.
+5. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
+6. **Profilbilder** ligger i en publik lagringsbehållare.
+7. **Rate limiting och säkerhetsheaders** (CSP, HSTS m.fl.) saknas.
+8. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
+9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
+10. **Inga automatiska tester.**
+11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
+12. **Bygget kräver Supabase-variabler.** Utan `NEXT_PUBLIC_SUPABASE_*` kraschar `npm run build` på CRM-sidan, eftersom webbläsarklienten skapas redan vid förrendering.
+13. **`package-lock.json` är ur synk** med `package.json`, så `npm ci` misslyckas. Det rättas i steg 1 med en separat commit.
+14. **Kunder kan aktivera ett abonnemang själva** utan betalning, via demokassan. Det försvinner när abonnemangen fasas ut i steg 4.
 
 ---
 
@@ -101,7 +107,7 @@ Markeringar:
 
 | Tabell | Status | Ändring |
 |---|---|---|
-| `profiles` | Behålls | `role` ändras till `client` / `staff` (gäster har inget konto). Lägg till `deleted_at` för GDPR-radering. |
+| `profiles` | Behålls | `role`: `client` / `staff` / `admin` (gäster har inget konto). Lägg till `deleted_at` för GDPR-radering. Sedan steg 0 kan en kund bara ändra sina egna kontaktfält, inte `role`. |
 | `pets` | Ändras | Lägg till `sex`, `birth_date_estimated` (bool), `photo_path` (privat lagring) och `provet_patient_id` (nullable, sätts bara via verifierad integration). Exakt en ägare via `owner_id` gäller redan. Ägaren ska inte kunna ändras av kunden. |
 | `appointments` | Görs om | Blir **besökshistorik speglad från Provet**: `provet_appointment_id`, `source`. Kunden skapar inga rader själv. Bokning sker i Provet. **[Beslut]** se §8. |
 | `loyalty_transactions` | Börjar användas | Lojaliteten flyttas från `localStorage` till databasen. Inlösen sker via en serverfunktion. Saldokontrollen finns redan som trigger. |
@@ -126,12 +132,12 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 ### P0 — innan något går live
 | Åtgärd | Skyddar mot |
 |---|---|
-| Rätta bokningsbuggen: kunden får bara sätta `cancelled`. `completed` och `amount_charged` får bara sättas av personal (trigger). | Broken access control, poängfusk |
-| Stäng den direkta insert-vägen till `contact_messages`. | Spam, kringgången validering |
+| ✅ **Klart (steg 0):** kunden kan inte ändra sin roll. Kunden får bara avboka. `completed` och `amount_charged` sätts bara av personal. Bokning kräver eget djur. | Rättighetseskalering, broken access control, poängfusk |
+| ✅ **Klart (steg 0):** den direkta insert-vägen till `contact_messages` är stängd, och längdgränser finns i databasen. | Spam, kringgången validering |
 | Serverlager för alla skrivningar och känsliga läsningar. | IDOR, mass assignment |
 | Säkerhetsheaders: CSP (inkl. `frame-src` för Provet), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`. | XSS, clickjacking |
 | Rate limiting på inloggning (Supabase Auth har inbyggd), kontaktformulär, AI-assistent och e-postutskick. | Brute force, spam, kostnadsmissbruk |
-| MFA (TOTP) obligatorisk för personal. Kontrolleras både i `proxy.ts` och i RLS (`aal2` krävs i `is_staff()`). | Kontokapning av personalkonton |
+| MFA (TOTP) obligatorisk för personal och admin. Kontrolleras både i `proxy.ts` och i RLS (`aal2` krävs i `is_staff()` och `is_admin()`). | Kontokapning av personalkonton |
 | Privat lagring för profil- och djurbilder, signerade URL:er, typ- och storleksgräns i behållaren och på servern. | Filuppladdningsattacker, informationsläckor |
 | Hemligheter bara i miljövariabler, separata för utveckling och produktion. Service-role-nyckeln bara på servern. | Läckta nycklar |
 | `noindex` på `/portal`, `/crm` och `/login`, utöver autentisering. | Indexering av privata sidor |
@@ -155,7 +161,7 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 
 ### Medvetna avsteg från masterprompten (proportionalitet)
 - **Databasens nåbarhet (§10.2):** Supabase API är nåbart från internet. Vi förlitar oss på RLS plus serverlager i stället för en databas helt utan internetåtkomst. Tabellbehörigheter för `anon`/`authenticated` kan dras in stegvis senare.
-- **En personalroll** i stället för fem (§8.2). Det är acceptabelt för en liten klinik där all personal har liknande uppgifter. Modellen byggs så att roller kan läggas till.
+- **Två interna roller, personal och admin,** i stället för fem (§8.2). Det räcker för en liten klinik där personalen har liknande uppgifter. Admin är skild från personal, så att alla anställda inte får adminrättigheter, och modellen byggs så att fler roller kan läggas till.
 
 ---
 
@@ -199,9 +205,21 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 - Redigerare för erbjudanden och månadens deal.
 - Innehållsredigerare (Steg 9–10).
 
-**Hantering av personalkonton [Beslut]:**
-- **Rekommendation:** konton skapas och stängs av i Supabase-dashboarden av en ansvarig person, med en dokumenterad rutin för när någon slutar.
-- **Alternativ:** ett enkelt personaladmin i CRM:et, vilket kräver en adminroll.
+**Roller i CRM:et:**
+
+| Roll | Vem | Får göra |
+|---|---|---|
+| Personal | Klinikens anställda | Kundlista, kundprofiler, leads, utskick, anteckningar, priser, erbjudanden och innehåll. |
+| Admin | Vi som bygger webbplatsen samt klinikens chef | Allt som personal får, och dessutom: skapa, stänga av och ändra roll på personalkonton, läsa audit-loggen och ändra webbplatsens inställningar. |
+
+**Rekommendationer för admin:**
+- **Personliga konton:** varje admin har ett eget namngivet konto. Inga delade eller dolda konton (§22.4).
+- **Obligatorisk MFA** för alla admins.
+- **Kontroll av adminlistan:** alla adminkonton syns i CRM:et, så att klinikchefen alltid ser vilka som har adminåtkomst.
+- **Våra konton vid överlämning:** när vårt uppdrag eller supportavtal upphör nedgraderas eller stängs våra konton. Rutinen dokumenteras.
+- **Vanligt arbete** görs med personalbehörighet, eftersom admin bara behövs för kontohantering.
+
+**Personalkonton:** admin skapar och stänger av personalkonton direkt i CRM:et. Avstängning återkallar också personens inloggade sessioner. Det ersätter det tidigare förslaget att hantera konton i Supabase-dashboarden.
 
 **Gränser:** CRM:et blir ingen journal och ingen kalender. Allt kliniskt stannar i Provet.
 
@@ -297,9 +315,9 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 
 | Steg | Innehåll | Offertpost | Komplexitet | Beroenden | Godkännande |
 |---|---|---|---|---|---|
-| 0 | Rätta bokningsbuggen och stäng direktvägen till kontaktformuläret | — (buggrättning) | S | — | **Ja**, rör behörighet |
+| 0 ✅ | Klart: rollbuggen, bokningsbuggen och direktvägen till kontaktformuläret är rättade | — (buggrättning) | S | — | Godkänt 2026-12-18 |
 | 1 | Grund: serverlager, testramverk, säkerhetsheaders, rate limiting, miljöer | Fördelas på samtliga | L | 0 | **Ja**: arkitektur, beroenden, miljöer |
-| 2 | Inloggning: lösenord, återställning, e-postverifiering, MFA för personal, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering |
+| 2 | Inloggning och roller: lösenord, återställning, e-postverifiering, adminroll med kontohantering, MFA för personal och admin, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering, behörighet |
 | 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
 | 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
 | 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
@@ -329,18 +347,24 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 
 ## 12. Kräver information eller godkännande
 
-**Från er:**
-1. **Steg 0 (säkerhetsbuggarna):** får jag rätta dem?
-2. **Steg 1 (serverlagret):** godkänner ni att flytta databasanropen från webbläsaren till servern?
-3. **Testberoenden:** Vitest och axe-core som utvecklingsberoenden.
-4. **Rate limiting:** alternativ A, B eller C (§4).
-5. **Lojalitet före Provet-API:** alternativ 1, 2 eller 3 (§8).
-6. **Cookies:** statiska sociala kort eller samtyckesbanner (§9).
-7. **Animationer:** tona ned tassarna och klickeffekten (§9).
-8. **Abonnemangstabellerna:** fasa ut och ta bort (§3).
-9. **Personalkonton:** via Supabase-dashboarden eller ett eget admin (§6).
-10. **Miljöer:** vi rekommenderar starkt **ett separat Supabase-projekt för produktion** före lansering. Utvecklingsprojektet blir då testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt.
-11. **Hosting:** val av leverantör och vem som äger kontona och betalar.
+**Beslutat:**
+- Steg 0 godkänt och genomfört.
+- Adminrollen för oss och klinikchefen, med kontohantering i CRM:et (§6).
+
+**Driftåtgärd efter steg 0:** lägg till `SUPABASE_SERVICE_ROLE_KEY` i hostingens miljövariabler och kör `supabase/fix-access-control.sql` i Supabase. Annars svarar kontaktformuläret med ett fel i stället för att spara meddelanden.
+
+**Från er (Rek. = vår rekommendation):**
+1. ~~Steg 0~~ (klart)
+2. **Steg 1 (serverlagret):** flytta databasanropen från webbläsaren till servern. *Rek.:* ja. Det är grunden för säkerheten, betalningar och en eventuell framtida flytt.
+3. **Testberoenden:** Vitest och axe-core som utvecklingsberoenden. *Rek.:* ja. De påverkar inte det som körs i produktion.
+4. **Rate limiting (§4):** *Rek.:* A, en Postgres-baserad räknare, kompletterad med hostingens brandvägg (C). Ingen ny tjänst och ingen ny kostnad.
+5. **Lojalitet före Provet-API (§8):** *Rek.:* 1, poäng för aktiviteter på webbplatsen. Ingen extra personaltid, och det är lätt att lägga till besökspoäng när Provet-data finns.
+6. **Cookies (§9):** *Rek.:* statiska sociala kort med länkar. Då behövs ingen samtyckesbanner, sidan blir snabbare och ingen spårning sker.
+7. **Animationer (§9):** *Rek.:* ta bort klickeffekten, behåll tassarna diskret bara på startsidan och respektera alltid reduced motion.
+8. **Abonnemangstabellerna (§3):** *Rek.:* dölj dem i steg 4 och ta bort dem i en senare migration, när månadens deal har bekräftats av kunden.
+9. ~~Personalkonton~~ (beslutat: hanteras av admin i CRM:et, §6)
+10. **Miljöer:** *Rek.:* **ett separat Supabase-projekt för produktion** före lansering. Det nuvarande projektet blir utvecklings- och testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt. Det här är den enda ändringen vi anser nödvändig.
+11. **Hosting:** *Rek.:* Vercel Pro i EU-region (enklast för Next.js), med kontona i klinikens namn och oss som inbjudna medlemmar. Då äger kliniken sin data och sina avtal.
 
 **Från kliniken eller Provet:**
 - Provet-frågorna i §8.
