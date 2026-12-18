@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Steg 0–3 är genomförda. Resten inväntar godkännande per steg.
+**Status:** Steg 0–4 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 **Loggbok:** [loggbok.md](loggbok.md) · **Frågor och svar:** [fragor-och-svar.md](fragor-och-svar.md)
 
@@ -47,7 +47,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 12. ~~**Bygget krävde Supabase-variabler.**~~ Åtgärdat i steg 1, som en följd av serverlagret.
 13. ~~**`package-lock.json` var ur synk.**~~ Åtgärdat i steg 1.
 15. ~~**`npm run lint` misslyckades** med 15 fel.~~ Åtgärdat 2026-12-18: 0 fel. Kvar är 8 varningar om `<img>`, som tas i steg 7.
-14. **Kunder kan aktivera ett abonnemang själva** utan betalning, via demokassan. *Åtgärdat i koden i steg 4 (demokassan är borttagen, och `add-offers.sql` stänger databasen). Gäller i drift när SQL:en har körts.*
+14. ~~**Kunder kunde aktivera ett abonnemang själva** utan betalning, via demokassan.~~ Åtgärdat i steg 4: demokassan är borttagen, och databasen tillåter bara personal.
 
 ---
 
@@ -322,7 +322,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ✅ | 1 | Klart: serverlager, testramverk, säkerhetsheaders, rate limiting. Separat produktionsmiljö väntar på beslut 10. | Fördelas på samtliga | L | 0 | Godkänt 2026-12-18 |
 | ✅ | 2 | Klart: lösenord, återställning, e-postverifiering, adminroll med kontohantering (`/crm/team`), MFA för personal och admin, `noindex`, stängda privata sidor vid saknade nycklar. Egna e-postmallar väntar på SMTP (rek. 5). | Fördelas (portal/CRM) | M | 1 | Godkänt 2026-12-18 |
 | ✅ | 3 | Klart: nya djurfält, privat bildlagring med signerade länkar, kontoinställningar (lösenord, e-post), GDPR-export och radering. Lagringstid för kontaktmeddelanden beslutas med kliniken. | Gratis medlemskap | M | 1, 2 | Godkänt 2026-12-18 |
-| ⬜ | 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
+| ✅ | 4 | Klart: `offers` med RLS, CRM-redigerare (`/crm/offers`), visning publikt (`/offers`) och i portalen, och abonnemangen fasade ut. Tabellerna tas bort när kliniken har bekräftat (K3). | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
 | ⬜ | 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
 | ⬜ | 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |
 | ⬜ | 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |

@@ -17,6 +17,7 @@ Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det se
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
+| 2026-12-18 | Steg 4 driftsatt ("Kör SQL och merga"): `add-offers.sql` körd på Vetbonus och `main` mergad. Erbjudanden ersätter medlemskapen på webbplatsen. | Beställaren | Steg 4 |
 | 2026-12-18 | Claude får ett tillfälligt testkonto med personalroll och MFA i Vetbonus (`claude-test@example.com`), så att inloggade flöden som CRM-redigeraren kan testas. Det tas bort när allt är klart (P0-rad i planen §4). Lösenordet och TOTP-hemligheten lämnar aldrig Claudes arbetsmapp. | Beställaren | Testning, §4 |
 | 2026-12-18 | Steg 4 startat ("Starta steg 4"). Upplägget följer våra rekommendationer i K3: personal och admin redigerar, valfri begränsning till inloggade, och abonnemangen döljs nu och tas bort senare. Allt går att justera när kliniken har svarat. | Beställaren | Steg 4 |
 | 2026-12-18 | Frågor till kunden och kliniken samlas i sektionen "Att ta upp med kliniken" i loggboken, med vår rekommendation per fråga. | Beställaren | Arbetsrutin |
@@ -56,7 +57,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
-## Steg 4 — Erbjudanden och månadens deal (koden är klar, driftsättning väntar)
+## Steg 4 — Erbjudanden och månadens deal ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 4") · **Offertpost:** Betalt medlemskap → deal, Flexibel prissättning
 
@@ -106,10 +107,24 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `npm run test:e2e`: 84/84. `/offers` och `/sv/offers` fungerar, de gamla adresserna omdirigeras, menyn länkar till erbjudanden, `/crm/offers` och `/portal/offers` kräver inloggning och CSP:n bryts inte.
 - `tsc` och `eslint` ger 0 fel. Korten är granskade med testdata på dator och mobil.
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Kör `supabase/add-offers.sql` på Vetbonus, med en säkerhetskopia av abonnemangsreglerna först.
-2. Merga till `main`. Ordningen spelar ingen roll: koden visar en tom sida om tabellen saknas, och SQL:en påverkar inte den gamla koden, förutom att demokassan slutar fungera.
-3. Beställaren skapar månadens första deal i CRM:et och kontrollerar den inloggat, eftersom Claude inte har något konto med MFA.
+**Driftsättning** (godkänd: "Kör SQL och merga")
+- ✅ Säkerhetskopierade lagrings- och abonnemangsreglerna och bucketarna. Tabellen `subscriptions` var tom.
+- ✅ Körde `add-offers.sql` på Vetbonus. Verifierat:
+  - RLS är på `offers`, med fyra regler.
+  - Abonnemang kan bara skapas och ändras av personal.
+  - Bucketen `offer-images` är publik, med en gräns på 3 MB och bildtyper, och har fyra regler för personal.
+  - `clinic_today()` ger svenskt datum.
+  - `touch_offer()` kan inte anropas via API:t.
+- ✅ Fast-forward av `main` till `1aa342d`. Produktionsbygget lyckades. `/sv/offers` svarar 200 och `/sv/pricing` ger 307 till `/sv/offers`.
+- ✅ **Inloggat test i produktionen med Claudes testkonto** (personal med MFA):
+  - Skapade en månadens deal med bild, ett medlemserbjudande och ett utkast via `/crm/offers`.
+  - En besökare såg dealen, och bilden laddades. Besökaren såg varken medlemserbjudandet eller utkastet.
+  - I kundportalen syntes dealen och medlemserbjudandet, men inte utkastet.
+  - Alla testerbjudanden raderades via CRM:et. Efteråt fanns 0 erbjudanden och 0 bilder.
+
+**Kvar**
+- Beställaren, eller kliniken, skapar den första riktiga månadens deal.
+- K3: kliniken bekräftar upplägget. Därefter kan abonnemangstabellerna tas bort i en egen migration.
 
 ---
 
