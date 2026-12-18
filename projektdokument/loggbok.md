@@ -67,6 +67,28 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
+## Fix — "Mina sidor" i sidhuvudet och felsökning av inloggningen ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Bygg Mina sidor") · **Offertpost:** — (rättning)
+
+**Gjort**
+- Felsökning: på produktionen fungerar inloggningen. En inloggad besökare som går till `/login` skickas vidare till portalen. Meddelandet "Inloggningen är inte tillgänglig just nu" visas bara när servern saknar Supabase-nycklarna, vilket stämmer med förhandsadressen (egen domän, alltså ingen session där, och troligen inga nycklar för miljön Preview i Vercel).
+- Sidhuvudet visar "Mina sidor" med länk till portalen när besökaren är inloggad, på dator och mobil (C41).
+
+**Verifierat**
+- Lokalt bygge med Supabase-projektets publika värden och en riktig session från testkontot: utloggad visar "Logga in" → `/sv/login`, inloggad visar "Mina sidor" → `/sv/portal`, på dator och mobil.
+- `tsc` och `eslint` utan fel, enhetstesterna och 130 av 130 e2e-tester gröna.
+
+**Avvikelser och kvar**
+- Förhandsadressen kunde inte öppnas härifrån (Vercels inloggningsskydd), så orsaken där är inte bekräftad direkt.
+
+**Driftåtgärder (beställaren)**
+- Lägg in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` och `SUPABASE_SECRET_KEY` även för miljön Preview i Vercel och gör en redeploy av förhandsversionen.
+
+**Commits:** se nedan
+
+---
+
 ## Design — Klinikens utseende på den publika sajten ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren och kliniken ("Ja försök replicata designen 1:1 …") · **Offertpost:** Design, Personalsida, Animationer/färger, SEO

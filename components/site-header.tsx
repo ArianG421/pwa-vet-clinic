@@ -10,6 +10,7 @@ import { logo } from "@/lib/site-images";
 import { serviceCategoryFacts } from "@/lib/data/services";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { InstagramIcon, FacebookIcon } from "@/components/icons/social-icons";
+import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
 type NavLink = { href: string; label: string };
 type NavItem = NavLink | { id: string; label: string; children: NavLink[] };
@@ -27,6 +28,8 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const signedIn = useSignedIn();
+  const account = signedIn ? { href: "/portal", label: t("myPages") } : { href: "/login", label: t("clientLogin") };
 
   const items: NavItem[] = [
     { href: "/", label: t("home") },
@@ -171,9 +174,9 @@ export function SiteHeader() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <LanguageSwitcher />
-            <Link href="/login" className="flex items-center gap-1.5 font-heading text-[0.95rem] font-medium text-ink-muted hover:text-ink">
+            <Link href={account.href} className="flex items-center gap-1.5 font-heading text-[0.95rem] font-medium text-ink-muted hover:text-ink">
               <UserRound className="h-4 w-4" aria-hidden />
-              {t("clientLogin")}
+              {account.label}
             </Link>
             <Link href="/book" className="btn btn-primary btn-sm">
               {t("onlineBooking")}
@@ -243,8 +246,8 @@ export function SiteHeader() {
             <Link href="/book" className="btn btn-primary">
               {t("onlineBooking")}
             </Link>
-            <Link href="/login" className="btn btn-outline">
-              {t("clientLogin")}
+            <Link href={account.href} className="btn btn-outline">
+              {account.label}
             </Link>
             <a href={site.phoneHref} className="btn btn-dark">
               {t("callUs", { phone: site.phone })}
