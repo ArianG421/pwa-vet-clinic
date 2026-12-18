@@ -61,7 +61,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
-## Underhåll — Säkerhetsuppdatering av beroenden (koden är klar, driftsättning väntar)
+## Underhåll — Säkerhetsuppdatering av beroenden ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Uppdatera beroenden") · **Offertpost:** — (underhåll)
 
@@ -78,8 +78,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `npm audit`: 0 sårbarheter.
 - `npm test`: 168/168. `npm run test:e2e`: 124/124, bygget gjort med Next.js 16.4.6. `tsc` och `eslint` ger 0 fel och 0 varningar.
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Merga till `main`. Inga databasändringar behövs.
+**Driftsatt** 2026-12-18 efter beställarens godkännande ("Merga uppdateringen"): `main` snabbspolad till `434694f`, och Vercels produktionsbygge lyckades. Kontroll i produktionen: alla publika sidor, inloggningen, sitemap och robots svarar 200. Portalen skickar vidare till inloggningen (307), säkerhetsheadrarna finns kvar och assistenten avvisar ogiltiga anrop (400).
 
 **Rekommendation framåt:** kör `npm audit` före varje driftsättning och uppdatera minst en gång i månaden. Om npm 10 kraschar med `edgesOut`: kör `npx npm@11 install`.
 
