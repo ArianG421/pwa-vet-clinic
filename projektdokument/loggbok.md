@@ -9,6 +9,57 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Steg 2 — Inloggning och roller (koden är klar, driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 2") · **Offertpost:** fördelas (portal/CRM)
+
+**Gjort**
+- **Databas** (`supabase/add-roles-and-mfa.sql`):
+  - Rollen `admin` och kolumnen `profiles.disabled_at` är tillagda.
+  - `is_staff()` och den nya `is_admin()` kräver en MFA-verifierad session (`aal2`) och ett konto som inte är avstängt.
+  - Bara en admin får ändra roll eller avstängning, och ingen får ändra sin egen.
+  - `revoke_user_sessions()` återkallar sessioner och kan bara anropas av servern.
+- **Inloggning på servern** (`lib/server/actions/auth.ts`):
+  - Lösenord, registrering med e-postverifiering, lösenordsåterställning, byte av lösenord, utloggning och MFA (TOTP via autentiseringsapp).
+  - Engångskod via e-post är byggd men avstängd (`lib/auth/features.ts`).
+  - Rate limits per IP och per konto. Felkoder översätts i webbläsaren.
+  - Registrering och återställning svarar alltid likadant, så formulären avslöjar inte vilka adresser som har konto.
+- **Länkar i e-post** går till `/auth/confirm`, som verifierar en token på servern. Det fungerar i alla webbläsare och appar. `/auth/callback` kan inte längre användas för att skicka besökare till en annan sajt (öppen omdirigering stängd).
+- **Proxy:**
+  - `/crm` kräver personal- eller adminroll och MFA, och avstängda konton nekas.
+  - I produktion stängs de privata sidorna om nycklarna saknas, i stället för att öppnas.
+- **Admin** (`/crm/team`, `lib/server/actions/team.ts`):
+  - Lista personal och admins med MFA-status.
+  - Bjud in nya med e-post, eller ge ett befintligt kundkonto rollen.
+  - Ändra roll, stäng av eller aktivera konton, och återställ MFA för den som tappat sin telefon.
+  - Skydd: man kan inte ändra sig själv, och det måste alltid finnas minst en aktiv admin.
+- **Sidor:** `/login` (lösenord), `/register`, `/reset-password` och `/mfa`, på svenska och engelska.
+- **`noindex`:** `X-Robots-Tag: noindex` skickas för portalen, CRM:et, kontosidorna och `/auth/*`.
+
+**Verifierat**
+- `npm run test:db`: 44/44. Nytt sedan förra steget:
+  - Personal utan MFA får inte personalbehörighet.
+  - Personal kan inte ändra roller.
+  - Admin utan MFA nekas, och admin kan inte ändra sin egen roll.
+  - Avstängd personal nekas.
+  - Sessionsåterkallelsen fungerar.
+- `npm test`: 108/108. Varje team-action nekar utloggade, kunder, personal utan MFA och personal. De riktiga guarderna är testade med roll, MFA-nivå och avstängning. Säker omdirigering och språkprefix är testade.
+- `npm run test:e2e`: 68/68. Täcker:
+  - Inloggningsformuläret och dess länkar.
+  - `noindex` på alla privata sidor.
+  - Att en ogiltig länk skickar tillbaka till inloggningen.
+  - Att callback-adressen inte släpper iväg besökare till en annan sajt.
+  - Att `/mfa` och `/crm/team` kräver inloggning.
+- `tsc` och `eslint` ger 0 fel. Sidorna är granskade i mobilvy.
+
+**Kvar innan driftsättning (kräver beställarens godkännande)**
+1. Kör `supabase/add-roles-and-mfa.sql` på Vetbonus.
+2. Gör beställarens personalkonto till admin.
+3. Lägg in e-postmallarna och de tillåtna adresserna enligt `supabase/auth-email-templates.md`.
+4. Merga till `main`. Steg 1 och 4 ska göras tätt efter varandra, eftersom den gamla koden saknar MFA-flödet och den nya koden läser `disabled_at`.
+
+---
+
 ## Driftsättning till main och avstängning av de gamla nycklarna ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Preview fungerar, merga")
