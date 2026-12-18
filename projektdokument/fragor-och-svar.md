@@ -118,6 +118,7 @@ Om ett svar ändras: uppdatera det här, skriv det nya svaret och datumet under 
 | 2026-12-18 | Supabases nya nycklar används (secret och publishable). Triggerfunktionerna är stängda för API:t, förhandsadresserna är tillåtna och lösenord kräver minst 8 tecken. **Resend som e-posttjänst för Supabase Auth väntar.** | Beställaren |
 | 2026-12-18 | Branchen är mergad till `main` och driftsatt ("Preview fungerar, merga"). De gamla Supabase-nycklarna är avstängda. Produktionen använder bara publishable- och secret-nyckeln. | Beställaren |
 | 2026-12-18 | Steg 2 är driftsatt ("Kör alla fyra"). Beställarens konto är admin. MFA krävs för personal och admin. Egna e-postmallar kräver SMTP och väntar därför på beslutet om Resend. | Beställaren |
+| 2026-12-18 | Resend väntar tills en egen domän finns (klinikens befintliga domän eller en nyköpt domän, som då också används för sajten). Under tiden skapas testkonton manuellt i Supabase (Authentication → Users → Add user → Auto Confirm), och e-postverifieringen för vanlig registrering behålls. Steg 3 startas. | Beställaren |
 | Tidigare | "Månadens deal" ersätter abonnemangssystemet och redigeras av kliniken själv. | Beställaren |
 | Tidigare | Ingen betalning nu, men arkitekturen ska klara betalningar senare. | Beställaren och masterprompten |
 

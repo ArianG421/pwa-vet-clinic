@@ -13,7 +13,7 @@ DB=access_control_test
 MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
   supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
   supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql
-  supabase/revoke-trigger-functions.sql supabase/add-roles-and-mfa.sql"
+  supabase/revoke-trigger-functions.sql supabase/add-roles-and-mfa.sql supabase/add-pet-fields-and-private-storage.sql"
 
 psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 for f in $MIGRATIONS; do
@@ -78,6 +78,16 @@ check deny anon ""         "anonym anropar revoke_user_sessions" "select public.
 check deny authenticated:aal2 $AD "admin anropar revoke_user_sessions direkt" "select public.revoke_user_sessions('$DS')"
 check ok   service_role "" "servern återkallar sessioner" "select public.revoke_user_sessions('$DS')"
 check ok   postgres ""     "den avstängdas sessioner är borta" "select 1/(count(*)=0)::int from auth.sessions where user_id='$DS'"
+check deny authenticated $A "kund flyttar sitt djur till annan ägare" "$(cnt "update public.pets set owner_id='$B' where id='10000000-0000-0000-0000-00000000000a'")"
+check deny authenticated $A "kund sätter Provet-koppling" "$(cnt "update public.pets set provet_patient_id='P1' where id='10000000-0000-0000-0000-00000000000a'")"
+check deny authenticated $A "kund skapar djur med Provet-koppling" "insert into public.pets (owner_id,name,species,provet_patient_id) values ('$A','X','dog','P1')"
+check ok   authenticated $A "kund ändrar sitt djurs kön, foto och ålder" "$(cnt "update public.pets set sex='female', birth_date_estimated=true, photo_path='$A/x.jpg' where id='10000000-0000-0000-0000-00000000000a'")"
+check deny authenticated $A "kund ändrar B:s djur" "$(cnt "update public.pets set name='x' where id='10000000-0000-0000-0000-00000000000b'")"
+check deny authenticated $A "ogiltigt kön stoppas" "$(cnt "update public.pets set sex='robot' where id='10000000-0000-0000-0000-00000000000a'")"
+check ok   authenticated:aal2 $ST "personal (MFA) sätter Provet-koppling" "$(cnt "update public.pets set provet_patient_id='P1' where id='10000000-0000-0000-0000-00000000000a'")"
+check ok   authenticated $A "kund sätter sin avatar_path" "$(cnt "update public.profiles set avatar_path='$A/avatar.jpg' where id='$A'")"
+check ok   postgres ""     "bucketarna är privata med storleks- och typgräns" "select 1/(count(*)=2)::int from storage.buckets where id in ('avatars','pet-photos') and not public and file_size_limit=3145728"
+check ok   postgres ""     "den publika läsregeln för avatars är borta" "select 1/(count(*)=0)::int from pg_policies where policyname='avatars_public_read'"
 check deny anon ""         "anonym skriver direkt i contact_messages" "insert into public.contact_messages (name,email,message) values ('spam','s@s.se','spam')"
 check ok   service_role "" "servern (service role) sparar kontaktmeddelande" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se','Hej')"
 check deny service_role "" "för långt kontaktmeddelande stoppas i databasen" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se',repeat('x',4001))"
