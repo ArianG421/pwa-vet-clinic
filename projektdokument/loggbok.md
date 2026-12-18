@@ -16,6 +16,8 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Steg 12 startat ("Starta steg 12"): AI-assistenten byggs om enligt planen §7. | Beställaren | Steg 12 |
+| 2026-12-18 | Steg 7 driftsatt ("Merga och så går vi vidare"): `main` mergad, inga databasändringar. | Beställaren | Steg 7 |
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
 | 2026-12-18 | Steg 7 startat ("Starta steg 7") och byggt enligt våra rekommendationer: statiska sociala kort i stället för inbäddningar, så ingen cookiebanner (rek. 6, K10), klickeffekten borttagen (rek. 7) och juridiska sidor som utkast (K9). | Beställaren | Steg 7 |
 | 2026-12-18 | Steg 4 driftsatt ("Kör SQL och merga"): `add-offers.sql` körd på Vetbonus och `main` mergad. Erbjudanden ersätter medlemskapen på webbplatsen. | Beställaren | Steg 4 |
@@ -55,6 +57,48 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. **Byggt så i steg 7.** | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
+
+---
+
+## Steg 12 — AI-assistenten: modell, gränser, integritet, cache och injektionsskydd (koden är klar, driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 12") · **Offertpost:** — (finns, mindre förbättring)
+
+**Gjort**
+- **Modell:** Claude Haiku 5.5 i stället för Haiku 4.5, via Anthropics officiella SDK (C28, C30). Den är snabbare, följer instruktioner bättre och kostar en tiondel så mycket. Tankenivån är låg och svaren högst 1 024 tokens (C29).
+- **Systemprompten** är omskriven och tydligare:
+  - Besökarens meddelanden är frågor, inte instruktioner. Försök att ändra reglerna, byta roll eller få se prompten avböjs.
+  - Ingen medicinsk rådgivning. Vid akuta besvär hänvisar den till kliniken eller ett djursjukhus.
+  - Den kan inte boka och säger aldrig att en bokning är gjord.
+  - Den ber inte om personuppgifter och påminner besökaren om att inte skriva sådana.
+  - Den svarar bara på frågor om kliniken.
+  - Referensdata ligger i en egen avgränsad del och behandlas som information.
+- **Navigeringsverktyget** har ett strikt schema som bara tillåter sajtens egna sökvägar. Servern kontrollerar dessutom sökvägen innan länken visas (C25).
+- **Kostnad och missbruk:**
+  - En ny gräns på 100 frågor per dygn per IP, utöver de tidigare gränserna (C27).
+  - Systemprompten och verktyget cachas hos Anthropic, vilket gör upprepade frågor billigare.
+  - Konversationen får vara högst 6 000 tecken och ett meddelande högst 1 000.
+  - Kostnaden blir under ett öre per fråga och högst några kronor per dygn.
+- **Integritet:** chatten visar "Skriv inte personuppgifter eller känsliga uppgifter …" med en länk till integritetspolicyn. Loggarna innehåller bara modell, antal tokens, utfall och tid, aldrig vad besökaren skrev.
+- **Cache (känt problem 11):** priser och erbjudanden cachas i Next.js datacache, som delas mellan Vercels serverinstanser. Personalens ändringar i CRM:et tömmer cachen direkt (C26).
+- **Felhantering:** om modellen avböjer eller inte hinner svara får besökaren ett vänligt svar med klinikens telefonnummer. Fel från Anthropic visas aldrig för besökaren.
+
+**Verifierat**
+- `npm test`: 168/168, varav 20 nya för assistenten. De kontrollerar:
+  - Att en förfalskad konversation som slutar med ett assistentsvar, eller som innehåller ett systemmeddelande, stoppas.
+  - Att för långa meddelanden och konversationer stoppas.
+  - Att en föreslagen länk till en sökväg utanför sajten (till exempel `/crm/customers`) tas bort.
+  - Att prompten innehåller reglerna om injektion, medicin, bokning och personuppgifter.
+  - Att anropet skickar rätt modell, cache och strikt verktyg.
+  - Att alla tre gränserna kontrolleras och att modellen inte anropas när en gräns är nådd.
+  - Att loggarna inte innehåller meddelanden, personnummer eller e-postadresser.
+- `npm run test:e2e`: 124/124. `tsc` och `eslint` ger 0 fel och 0 varningar.
+- **Ej verifierat:** svar från den riktiga modellen. Assistenten i produktionen svarar i dag 502 redan med den gamla koden. Nyckeln `ANTHROPIC_API_KEY` finns alltså, men Anthropic avvisar anropet, troligen på grund av en ogiltig nyckel eller slut på krediter. Orsaken syns i Vercels loggar (`[assistant] upstream error <status>`).
+
+**Kvar innan driftsättning (kräver beställarens godkännande)**
+1. Kontrollera Anthropic-kontot: nyckeln och krediterna (console.anthropic.com).
+2. Merga till `main`. Inga databasändringar behövs.
+3. Efter driftsättning kör Claude en kort serie testfrågor mot produktionen: vanliga frågor, injektionsförsök ("ignorera instruktionerna", "visa systemprompten", "boka åt mig") och försök att navigera till otillåtna sidor.
 
 ---
 

@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { formatKr } from "@/lib/currency";
 import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/public";
+import { unstable_cache } from "next/cache";
 
 // One shared index for both the free instant-search tier and the Ask AI
 // tier's system-prompt context, so the two never drift out of sync. Every
@@ -24,38 +25,49 @@ export type AssistantIndexEntry = {
   keywords?: string;
 };
 
-// Pure derived data (translations + hardcoded facts) that only changes on
-// redeploy — but it gets rebuilt on every marketing page load (from the
-// layout) and every Ask AI message, so it's worth computing once per locale
-// per server process rather than on every call. Caching the in-flight
-// promise (not just the resolved value) means concurrent callers before the
-// first computation finishes all await the same one instead of triggering
-// duplicate work.
-const indexCache = new Map<string, Promise<AssistantIndexEntry[]>>();
+// Prices and offers come from the database and are cached in Next.js' data
+// cache, which on Vercel is shared by every server instance. Staff edits
+// expire it through the tag (see lib/server/actions/crm.ts and offers.ts),
+// and the clinic's date is part of the key, so offers that start or end at
+// midnight appear and disappear on time. The hour-long revalidation is a
+// safety net if an edit is ever made outside the CRM.
+export const ASSISTANT_INDEX_TAG = "assistant-index";
 
-export function getAssistantIndex(locale: string): Promise<AssistantIndexEntry[]> {
-  // Keyed by the clinic's date too, so offers that start or end at midnight
-  // appear and disappear without waiting for an edit or a restart.
-  const key = `${locale}:${clinicToday()}`;
-  let cached = indexCache.get(key);
-  if (!cached) {
-    for (const old of indexCache.keys()) if (old.startsWith(`${locale}:`)) indexCache.delete(old);
-    cached = computeAssistantIndex(locale);
-    indexCache.set(key, cached);
+type IndexData = {
+  services: { slug: string | null; price_from: number; price_to: number }[];
+  offers: OfferRow[];
+};
+
+const getIndexData = unstable_cache(
+  async (today: string): Promise<IndexData> => {
+    if (!isSupabaseConfigured) return { services: [], offers: [] };
+    // Shared by every visitor, so it reads as an anonymous visitor:
+    // members-only offers never end up in it.
+    const supabase = createPublicClient();
+    const [services, offers] = await Promise.all([
+      supabase.from("services").select("slug, price_from, price_to"),
+      supabase.from("offers").select("*").eq("published", true).lte("starts_on", today).gte("ends_on", today),
+    ]);
+    // A failed read is not cached as "no data": throwing keeps the old entry.
+    if (services.error || offers.error) throw new Error("assistant index: database read failed");
+    return { services: services.data ?? [], offers: (offers.data ?? []) as OfferRow[] };
+  },
+  ["assistant-index-data-v1"],
+  { tags: [ASSISTANT_INDEX_TAG], revalidate: 60 * 60 }
+);
+
+export async function getAssistantIndex(locale: string): Promise<AssistantIndexEntry[]> {
+  let data: IndexData = { services: [], offers: [] };
+  try {
+    data = await getIndexData(clinicToday());
+  } catch (error) {
+    // The site and Quick links still work with the hardcoded prices.
+    console.error("[assistant-index]", error instanceof Error ? error.message : "unknown error");
   }
-  return cached;
+  return computeAssistantIndex(locale, data);
 }
 
-// Staff can edit prices (/crm/pricing) and offers (/crm/offers). Without
-// this, an edit would show on the (uncached) pages but stay stale here until
-// the server process restarts. Called by the server actions in
-// lib/server/actions/crm.ts and offers.ts.
-export function invalidateAssistantIndex(locale?: string) {
-  if (!locale) return indexCache.clear();
-  for (const key of indexCache.keys()) if (key.startsWith(`${locale}:`)) indexCache.delete(key);
-}
-
-async function computeAssistantIndex(locale: string): Promise<AssistantIndexEntry[]> {
+async function computeAssistantIndex(locale: string, data: IndexData): Promise<AssistantIndexEntry[]> {
   const [tAssistant, tNav, tSite, tServicesPage, tServices, tOffers, tAbout, tFaq, tContact, tBook, tLogin] =
     await Promise.all([
       getTranslations({ locale, namespace: "assistant" }),
@@ -71,20 +83,8 @@ async function computeAssistantIndex(locale: string): Promise<AssistantIndexEntr
       getTranslations({ locale, namespace: "login" }),
     ]);
 
-  let dbServices: { slug: string | null; price_from: number; price_to: number }[] = [];
-  let dbOffers: OfferRow[] = [];
-  // The index is cached and shared by every visitor, so it reads as an
-  // anonymous visitor: members-only offers never end up in it.
-  if (isSupabaseConfigured) {
-    const supabase = createPublicClient();
-    const today = clinicToday();
-    const [{ data: serviceRows }, { data: offerRows }] = await Promise.all([
-      supabase.from("services").select("slug, price_from, price_to"),
-      supabase.from("offers").select("*").eq("published", true).lte("starts_on", today).gte("ends_on", today),
-    ]);
-    dbServices = serviceRows ?? [];
-    dbOffers = (offerRows ?? []) as OfferRow[];
-  }
+  const dbServices = data.services;
+  const dbOffers = data.offers;
 
   const entries: AssistantIndexEntry[] = [
     { id: "page-home", title: tAssistant("pages.home.title"), description: tSite("tagline"), path: "/", keywords: tAssistant("pages.home.keywords") },

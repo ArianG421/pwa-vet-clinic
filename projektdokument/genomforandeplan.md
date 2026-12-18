@@ -43,7 +43,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 8. ~~**Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.~~ *Åtgärdat i steg 7 (statiska kort, inga Meta-skript), i drift sedan 2026-12-18.*
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
 10. ~~**Inga automatiska tester.**~~ Åtgärdat i steg 1: enhets-, end-to-end- och databastester.
-11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
+11. *Åtgärdat i koden i steg 12 (Next.js datacache med taggad invalidering). Gäller i drift efter merge.* **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
 12. ~~**Bygget krävde Supabase-variabler.**~~ Åtgärdat i steg 1, som en följd av serverlagret.
 13. ~~**`package-lock.json` var ur synk.**~~ Åtgärdat i steg 1.
 15. ~~**`npm run lint` misslyckades** med 15 fel.~~ Åtgärdat 2026-12-18: 0 fel. Kvar är 8 varningar om `<img>`, som tas i steg 7.

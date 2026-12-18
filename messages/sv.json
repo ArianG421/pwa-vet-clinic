@@ -109,7 +109,9 @@
       "loading": "Tänker…",
       "goTo": "Gå till {label} →",
       "errorGeneric": "Något gick fel. Försök igen.",
-      "notConfigured": "Fråga AI är inte konfigurerat än — prova Snabblänkar istället, eller ring oss direkt."
+      "notConfigured": "Fråga AI är inte konfigurerat än — prova Snabblänkar istället, eller ring oss direkt.",
+      "privacyNotice": "Skriv inte personuppgifter eller känsliga uppgifter, till exempel personnummer eller hälsouppgifter. Svaren skapas av AI och kan bli fel.",
+      "privacyLink": "Så hanterar vi uppgifter"
     }
   },
   "home": {

@@ -9,7 +9,8 @@ import { z } from "zod";
 import { requireStaff } from "@/lib/server/auth";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { readImageUpload } from "@/lib/server/storage";
-import { invalidateAssistantIndex } from "@/lib/data/assistant-index";
+import { updateTag } from "next/cache";
+import { ASSISTANT_INDEX_TAG } from "@/lib/data/assistant-index";
 import type { OfferRow } from "@/lib/offers";
 import type { ServiceRow } from "@/lib/supabase/types";
 
@@ -80,7 +81,7 @@ export async function saveOffer(offerId: string | null, input: OfferInput): Prom
       savedId = id.parse(offerId);
       must("saveOffer", await supabase.from("offers").update(values).eq("id", savedId).select("id").single());
     }
-    invalidateAssistantIndex();
+    updateTag(ASSISTANT_INDEX_TAG);
     return savedId;
   });
 }
@@ -100,7 +101,7 @@ export async function deleteOffer(offerId: string): Promise<ActionResult<null>> 
     const imagePath = await currentImagePath(supabase, target);
     must("deleteOffer", await supabase.from("offers").delete().eq("id", target));
     if (imagePath) await supabase.storage.from("offer-images").remove([imagePath]);
-    invalidateAssistantIndex();
+    updateTag(ASSISTANT_INDEX_TAG);
     return null;
   });
 }

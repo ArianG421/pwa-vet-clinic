@@ -7,6 +7,8 @@ import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/adm
 export const RATE_LIMITS = {
   contactPerIp: { limit: 5, windowSeconds: 10 * 60 },
   assistantPerIp: { limit: 20, windowSeconds: 10 * 60 },
+  // Stops one visitor from slowly using up the daily total.
+  assistantPerIpDaily: { limit: 100, windowSeconds: 24 * 60 * 60 },
   // Overall daily cap on AI calls, whatever their source: bounds the cost.
   assistantGlobal: { limit: 1000, windowSeconds: 24 * 60 * 60 },
   emailPerStaff: { limit: 30, windowSeconds: 60 * 60 },

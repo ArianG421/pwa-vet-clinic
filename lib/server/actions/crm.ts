@@ -9,7 +9,8 @@ import { requireStaff } from "@/lib/server/auth";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { computeCustomerActivity, type CustomerActivity } from "@/lib/crm-activity";
 import { buildLeads, type Lead } from "@/lib/crm-leads";
-import { invalidateAssistantIndex } from "@/lib/data/assistant-index";
+import { updateTag } from "next/cache";
+import { ASSISTANT_INDEX_TAG } from "@/lib/data/assistant-index";
 import { signPaths } from "@/lib/server/storage";
 import type {
   ContactMessageRow,
@@ -128,7 +129,7 @@ export async function updateServicePrice(serviceId: string, priceFrom: number, p
       await supabase.from("services").update({ price_from: input.priceFrom, price_to: input.priceTo }).eq("id", input.id)
     );
     // The AI assistant quotes prices; drop its cached copy.
-    invalidateAssistantIndex();
+    updateTag(ASSISTANT_INDEX_TAG);
     return null;
   });
 }

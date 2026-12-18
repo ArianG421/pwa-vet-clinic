@@ -239,6 +239,12 @@ export function SiteAssistant({ index }: { index: AssistantIndexEntry[] }) {
                     {t("chat.send")}
                   </button>
                 </form>
+                <p className="px-4 pb-3 text-xs text-ink-muted">
+                  {t("chat.privacyNotice")}{" "}
+                  <Link href="/privacy" onClick={closeAndReset} className="underline hover:text-ink">
+                    {t("chat.privacyLink")}
+                  </Link>
+                </p>
               </div>
             )}
           </div>
