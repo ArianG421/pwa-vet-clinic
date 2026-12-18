@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { RATE_LIMITS, checkRateLimit, getClientIp, tooManyRequests } from "@/lib/server/rate-limit";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -10,6 +11,10 @@ const contactSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  // Counted before validation, so invalid submissions use up the quota too.
+  const rate = await checkRateLimit("contact", getClientIp(request.headers), RATE_LIMITS.contactPerIp);
+  if (!rate.allowed) return tooManyRequests(rate);
+
   const body = await request.json().catch(() => null);
   const parsed = contactSchema.safeParse(body);
 

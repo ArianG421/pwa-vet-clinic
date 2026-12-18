@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAssistantIndex, type AssistantIndexEntry } from "@/lib/data/assistant-index";
 import { site } from "@/lib/site";
+import { RATE_LIMITS, checkRateLimit, getClientIp, tooManyRequests } from "@/lib/server/rate-limit";
 
 const chatSchema = z.object({
   locale: z.enum(["en", "sv"]),
@@ -39,6 +40,11 @@ ${reference}`;
 }
 
 export async function POST(request: Request) {
+  const perIp = await checkRateLimit("assistant", getClientIp(request.headers), RATE_LIMITS.assistantPerIp);
+  if (!perIp.allowed) return tooManyRequests(perIp);
+  const global = await checkRateLimit("assistant", "all", RATE_LIMITS.assistantGlobal);
+  if (!global.allowed) return tooManyRequests(global, "The assistant is unavailable right now. Please try again tomorrow.");
+
   const body = await request.json().catch(() => null);
   const parsed = chatSchema.safeParse(body);
   if (!parsed.success) {
@@ -86,8 +92,9 @@ export async function POST(request: Request) {
   const result = await anthropicResponse.json().catch(() => ({}));
 
   if (!anthropicResponse.ok) {
-    const message: string = result?.error?.message ?? `Assistant request failed (${anthropicResponse.status}).`;
-    return NextResponse.json({ error: message }, { status: 502 });
+    // Log the upstream details for us, but never pass them to the visitor.
+    console.error("[assistant] upstream error", anthropicResponse.status, result?.error?.type);
+    return NextResponse.json({ error: "The assistant is unavailable right now." }, { status: 502 });
   }
 
   const content: Array<{ type: string; text?: string; input?: { path?: string; label?: string } }> = result.content ?? [];

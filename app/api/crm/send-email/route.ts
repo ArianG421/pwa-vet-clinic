@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { RATE_LIMITS, checkRateLimit, tooManyRequests } from "@/lib/server/rate-limit";
 
 const sendEmailSchema = z.object({
   to: z.string().trim().email(),
@@ -37,6 +38,10 @@ export async function POST(request: Request) {
   if (profile?.role !== "staff") {
     return NextResponse.json({ error: "Staff access required." }, { status: 403 });
   }
+
+  // Per staff account: limits the damage of a hijacked session.
+  const rate = await checkRateLimit("crm-email", user.id, RATE_LIMITS.emailPerStaff);
+  if (!rate.allowed) return tooManyRequests(rate, "Sending limit reached. Please try again later.");
 
   const body = await request.json().catch(() => null);
   const parsed = sendEmailSchema.safeParse(body);

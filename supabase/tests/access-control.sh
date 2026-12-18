@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../.."
 DB=access_control_test
 MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
   supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
-  supabase/seed.sql supabase/fix-access-control.sql"
+  supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql"
 
 psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 for f in $MIGRATIONS; do
@@ -60,6 +60,18 @@ check ok   authenticated $ST "personal ändrar kunds lead_status" "$(cnt "update
 check deny anon ""         "anonym skriver direkt i contact_messages" "insert into public.contact_messages (name,email,message) values ('spam','s@s.se','spam')"
 check ok   service_role "" "servern (service role) sparar kontaktmeddelande" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se','Hej')"
 check deny service_role "" "för långt kontaktmeddelande stoppas i databasen" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se',repeat('x',4001))"
+check deny anon ""         "anonym anropar rate limit-funktionen" "select public.check_rate_limit('x', 100, 60)"
+check deny authenticated $A "kund anropar rate limit-funktionen" "select public.check_rate_limit('x', 100, 60)"
+check deny authenticated $A "kund läser rate_limits" "select * from public.rate_limits"
+check deny authenticated $A "kund nollställer sin räknare" "delete from public.rate_limits"
+rl=$($P <<'RL'
+begin; set local role service_role;
+select string_agg(public.check_rate_limit('t:key', 2, 3600)::text, ',') from generate_series(1, 3);
+commit;
+RL
+)
+rl=$(echo "$rl" | grep -E '^(true|false)' | tail -1)
+[ "$rl" = "true,true,false" ] && { pass=$((pass+1)); echo "PASS  servern: gränsen 2 släpper igenom 2 och stoppar den 3:e"; } || { fail=$((fail+1)); echo "FAIL  rate limit-sekvens = $rl (väntat true,true,false)"; }
 pts=$($P -c "select coalesce(sum(points),0) from public.loyalty_transactions where owner_id='$A'")
 [ "$pts" = "500" ] && { pass=$((pass+1)); echo "PASS  poäng delas bara ut för personalens klarmarkering (500)"; } || { fail=$((fail+1)); echo "FAIL  poängsaldo = $pts (väntat 500)"; }
 echo "== $pass godkända, $fail underkända"
