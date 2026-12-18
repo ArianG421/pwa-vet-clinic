@@ -32,7 +32,7 @@
   },
   "nav": {
     "services": "Tjänster",
-    "pricing": "Medlemskap",
+    "offers": "Erbjudanden",
     "about": "Om oss",
     "faq": "Vanliga frågor",
     "contact": "Kontakt",
@@ -59,8 +59,8 @@
       "services": {
         "keywords": "behandlingar tjänster vård"
       },
-      "pricing": {
-        "keywords": "pris priser kostnad avgifter medlemskap plan månadsvis"
+      "offers": {
+        "keywords": "erbjudande erbjudanden deal rabatt kampanj månadens deal medlemskap pris"
       },
       "about": {
         "keywords": "om oss team personal klinik"
@@ -144,13 +144,13 @@
       "bullets": [
         "Boka, boka om eller avboka tider med några klick",
         "Samla varje husdjurs profil, vaccinationshistorik och anteckningar på ett ställe",
-        "Hantera ditt medlemskap och se din faktureringshistorik",
+        "Se medlemserbjudanden och samla förmånspoäng",
         "Skicka meddelanden till kliniken och få påminnelser om besök"
       ],
       "createAccount": "Skapa ditt konto",
-      "memberPlansTitle": "Medlemskap",
-      "memberPlansBody": "Enkel prissättning, avsluta när som helst.",
-      "comparePlans": "Jämför nivåer"
+      "dealTitle": "Månadens deal",
+      "dealBody": "Ett nytt erbjudande varje månad, utvalt av kliniken.",
+      "dealLink": "Se månadens deal"
     },
     "hero": {
       "slides": {
@@ -253,14 +253,23 @@
     "durationMin": "~{minutes} min",
     "priceIncluded": "Ingår"
   },
-  "pricing": {
-    "eyebrow": "Medlemskap",
-    "title": "Förebyggande vård ska inte vara en överraskande utgift",
-    "body": "Välj en månadsnivå och fördela kostnaden för rutinvård över hela året. Avsluta eller byt nivå när som helst från din medlemsportal.",
-    "mostPopular": "Mest populär",
-    "perMonth": "/månad",
-    "choosePlan": "Välj {name}",
-    "demoDisclaimer": "Det här är en demosida för priser — betalningen är simulerad och ingen riktig betalning genomförs. Slutgiltiga nivåer och priser bestäms tillsammans med kliniken före lansering."
+  "offers": {
+    "eyebrow": "Erbjudanden",
+    "title": "Den här månaden på kliniken",
+    "body": "Månadens deal och andra aktuella erbjudanden. Boka ett besök eller nämn erbjudandet vid ditt nästa besök.",
+    "dealEyebrow": "Månadens deal",
+    "validThrough": "Gäller till och med {date}",
+    "validRange": "{start} – {end}",
+    "membersOnly": "För medlemmar",
+    "termsLabel": "Villkor",
+    "bookCta": "Boka besök",
+    "serviceLink": "Om tjänsten",
+    "otherHeading": "Fler erbjudanden",
+    "emptyTitle": "Inga erbjudanden just nu",
+    "emptyBody": "Det finns inget erbjudande just nu. Titta in igen nästa månad!",
+    "membersTeaserTitle": "Fler erbjudanden för kunder med konto",
+    "membersTeaserBody": "Vissa erbjudanden gäller bara inloggade kunder. Logga in, eller skapa ett gratis konto, för att se dem.",
+    "membersTeaserCta": "Logga in"
   },
   "about": {
     "eyebrow": "Om oss",
@@ -430,7 +439,7 @@
       "pets": "Husdjur",
       "appointments": "Bokningar",
       "rewards": "Förmåner",
-      "membership": "Medlemskap",
+      "offers": "Erbjudanden",
       "profile": "Profil",
       "account": "Konto"
     },
@@ -530,25 +539,10 @@
         "note": "Vi bekräftar via e-post — detta skapar en väntande förfrågan."
       }
     },
-    "subscription": {
-      "eyebrow": "Medlemskap",
-      "title": "Ditt medlemskap",
-      "subtitle": "Enkla månadsnivåer. Avsluta när som helst — det här är en demo-kassa, ingen riktig kostnad tillkommer.",
-      "loadingLabel": "Hämtar ditt medlemskap…",
-      "activePlan": "Aktiv nivå",
-      "perMonthLong": "/månad",
-      "perMonthShort": "/mån",
-      "cancelMembership": "Avsluta medlemskap",
-      "choosePlan": "Välj {name}",
-      "checkout": {
-        "title": "Bekräfta medlemskap",
-        "billedMonthly": "/månad · faktureras månadsvis",
-        "cardNumber": "Kortnummer",
-        "expiry": "Utgångsdatum",
-        "cvc": "CVC",
-        "confirm": "Bekräfta {amount} kr/månad",
-        "demoNote": "Demokassa — ingen riktig betalning genomförs."
-      }
+    "offers": {
+      "eyebrow": "Erbjudanden",
+      "title": "Erbjudanden för dig",
+      "subtitle": "Månadens deal och erbjudanden för kunder med konto. Nämn erbjudandet när du bokar eller besöker oss."
     },
     "profile": {
       "eyebrow": "Profil",
@@ -696,6 +690,7 @@
       "dashboard": "Översikt",
       "customers": "Kunder",
       "leads": "Leads",
+      "offers": "Erbjudanden",
       "pricing": "Priser",
       "team": "Team"
     },
@@ -763,6 +758,57 @@
       "markConverted": "Markera som konverterad",
       "dismiss": "Avfärda"
     },
+    "offers": {
+      "eyebrow": "Personal-CRM",
+      "title": "Erbjudanden",
+      "subtitle": "Skapa månadens deal och andra erbjudanden. Publicerade erbjudanden syns på webbplatsen och i kundportalen mellan start- och slutdatum.",
+      "newDeal": "Ny månadens deal",
+      "newOffer": "Nytt erbjudande",
+      "empty": "Inga erbjudanden ännu. Börja med månadens deal.",
+      "status": {
+        "draft": "Utkast",
+        "scheduled": "Schemalagd",
+        "active": "Visas nu",
+        "ended": "Avslutad"
+      },
+      "kind": {
+        "monthly_deal": "Månadens deal",
+        "offer": "Erbjudande"
+      },
+      "edit": "Redigera",
+      "delete": "Radera",
+      "confirmDelete": "Radera \"{title}\"? Det går inte att ångra.",
+      "membersOnly": "För medlemmar",
+      "form": {
+        "titleNew": "Nytt erbjudande",
+        "titleEdit": "Redigera erbjudande",
+        "kind": "Typ",
+        "swedish": "Svenska",
+        "english": "Engelska (valfritt, svenskan visas om fälten är tomma)",
+        "title": "Rubrik",
+        "body": "Beskrivning",
+        "terms": "Villkor",
+        "badge": "Etikett (t.ex. \"-20 %\")",
+        "service": "Kopplad tjänst (valfritt)",
+        "noService": "Ingen tjänst",
+        "startsOn": "Startar",
+        "endsOn": "Slutar",
+        "thisMonth": "Denna månad",
+        "nextMonth": "Nästa månad",
+        "membersOnly": "Bara för inloggade kunder",
+        "published": "Publicerad (syns mellan datumen)",
+        "image": "Bild",
+        "imageHint": "JPEG, PNG eller WebP, högst 3 MB. Spara erbjudandet först.",
+        "uploadImage": "Ladda upp bild",
+        "removeImage": "Ta bort bild",
+        "save": "Spara",
+        "saving": "Sparar…",
+        "cancel": "Avbryt",
+        "saved": "Sparat.",
+        "invalidDates": "Slutdatum måste vara samma dag eller efter startdatum.",
+        "overlapWarning": "En annan publicerad månadens deal överlappar de här datumen. Den som startar senast visas."
+      }
+    },
     "compose": {
       "title": "Skriv uppföljningsmejl",
       "close": "Stäng",
@@ -794,13 +840,11 @@
     "pricing": {
       "eyebrow": "Personal-CRM",
       "title": "Priser",
-      "subtitle": "Redigera priser för tjänster och medlemskap — ändringar syns direkt på webbplatsen.",
+      "subtitle": "Redigera priser för tjänster — ändringar syns direkt på webbplatsen.",
       "servicesHeading": "Tjänster",
-      "plansHeading": "Medlemskap",
       "save": "Spara",
       "cancel": "Avbryt",
-      "invalidPrice": "Ange ett giltigt pris (\"till\" måste vara minst \"från\").",
-      "perMonth": "/månad"
+      "invalidPrice": "Ange ett giltigt pris (\"till\" måste vara minst \"från\")."
     },
     "team": {
       "title": "Team och behörigheter",
@@ -1248,43 +1292,6 @@
             }
           ]
         }
-      }
-    }
-  },
-  "plans": {
-    "tiers": {
-      "essential": {
-        "name": "Grundläggande",
-        "tagline": "För friska husdjur som bara behöver grunderna täckta.",
-        "features": [
-          "1 hälsokontroll per år",
-          "10% rabatt på vaccinationer",
-          "Prioriterad bokning för medlemmar",
-          "Påminnelser om besök via e-post"
-        ]
-      },
-      "wellness": {
-        "name": "Hälsa Plus",
-        "tagline": "Vår mest populära nivå för löpande förebyggande vård.",
-        "features": [
-          "2 hälsokontroller per år",
-          "20% rabatt på vaccinationer & tandrengöring",
-          "Kostnadsfri årlig blodprovspanel",
-          "Prioriterad bokning + tider samma vecka",
-          "Jourlinje dygnet runt"
-        ]
-      },
-      "complete": {
-        "name": "Komplett Vård",
-        "tagline": "Heltäckande skydd för äldre husdjur eller hushåll med flera djur.",
-        "features": [
-          "Obegränsat antal hälsokontroller",
-          "30% rabatt på kirurgi, tandvård & bilddiagnostik",
-          "Kostnadsfri årlig blodprovspanel + urinprov",
-          "Personlig vårdkoordinator",
-          "Jourlinje dygnet runt",
-          "Berättigad till rabatt för flera husdjur"
-        ]
       }
     }
   },

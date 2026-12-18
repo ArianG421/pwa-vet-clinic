@@ -101,23 +101,3 @@ export type Appointment = {
   services?: { name: string; slug: string | null } | null;
 };
 
-export type SubscriptionTierRow = {
-  id: string;
-  slug: string;
-  name: string;
-  price_monthly: number;
-  tagline: string | null;
-  features: string[];
-  sort_order: number;
-};
-
-export type SubscriptionStatus = "active" | "cancelled";
-
-export type SubscriptionRow = {
-  id: string;
-  owner_id: string;
-  tier_id: string;
-  status: SubscriptionStatus;
-  started_at: string;
-  subscription_tiers?: SubscriptionTierRow | null;
-};

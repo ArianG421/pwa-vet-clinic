@@ -12,6 +12,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4mb",
     },
   },
+  // Membership plans were replaced by offers and the deal of the month
+  // (step 4). Temporary redirects, so old links and bookmarks keep working
+  // while the clinic confirms the change.
+  async redirects() {
+    return [
+      { source: "/pricing", destination: "/offers", permanent: false },
+      { source: "/sv/pricing", destination: "/sv/offers", permanent: false },
+      { source: "/portal/subscription", destination: "/portal/offers", permanent: false },
+      { source: "/sv/portal/subscription", destination: "/sv/portal/offers", permanent: false },
+    ];
+  },
   // Evaluated at build time: NEXT_PUBLIC_SUPABASE_URL and
   // NEXT_PUBLIC_PROVET_BOOKING_URL must be set in the build environment so
   // their origins end up in the CSP.

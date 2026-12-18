@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, PawPrint, CalendarDays, Gift, CreditCard, User, Settings, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, PawPrint, CalendarDays, Gift, Tag, User, Settings, ArrowLeft } from "lucide-react";
 import { site } from "@/lib/site";
 
 const PORTAL_NAV = [
@@ -10,7 +10,7 @@ const PORTAL_NAV = [
   { href: "/portal/pets", key: "pets", icon: PawPrint },
   { href: "/portal/appointments", key: "appointments", icon: CalendarDays },
   { href: "/portal/rewards", key: "rewards", icon: Gift },
-  { href: "/portal/subscription", key: "membership", icon: CreditCard },
+  { href: "/portal/offers", key: "offers", icon: Tag },
   { href: "/portal/profile", key: "profile", icon: User },
   { href: "/portal/account", key: "account", icon: Settings },
 ] as const;

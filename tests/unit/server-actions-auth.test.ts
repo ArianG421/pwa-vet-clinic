@@ -44,6 +44,9 @@ const portal = await import("@/lib/server/actions/portal");
 const crm = await import("@/lib/server/actions/crm");
 const team = await import("@/lib/server/actions/team");
 const account = await import("@/lib/server/actions/account");
+const offers = await import("@/lib/server/actions/offers");
+// The offer editor is CRM territory: the same staff and MFA rules apply.
+const staffActions = { ...crm, ...offers };
 
 const UUID = "00000000-0000-0000-0000-000000000001";
 // Plausible arguments so a missing guard can't hide behind input validation.
@@ -73,19 +76,19 @@ describe("account actions require a signed-in user", () => {
 });
 
 describe("CRM actions require staff", () => {
-  it.each(actions(crm))("%s rejects a signed-out caller", async (_name, action) => {
+  it.each(actions(staffActions))("%s rejects a signed-out caller", async (_name, action) => {
     authState.mode = "signed-out";
     expect((await action(...sampleArgs)).error).toBe("You must be signed in.");
   });
 
-  it.each(actions(crm))("%s rejects a customer", async (_name, action) => {
+  it.each(actions(staffActions))("%s rejects a customer", async (_name, action) => {
     authState.mode = "customer";
     expect((await action(...sampleArgs)).error).toBe("You don't have access to this.");
   });
 });
 
 describe("CRM actions require MFA", () => {
-  it.each(actions(crm))("%s rejects staff without a verified second factor", async (_name, action) => {
+  it.each(actions(staffActions))("%s rejects staff without a verified second factor", async (_name, action) => {
     authState.mode = "staff-without-mfa";
     expect((await action(...sampleArgs)).error).toBe("Verify with your authenticator app to continue.");
   });
@@ -108,8 +111,48 @@ describe("team actions require an admin", () => {
 });
 
 it("finds the actions it is meant to check", () => {
-  expect(actions(portal).length).toBeGreaterThanOrEqual(14);
+  expect(actions(portal).length).toBeGreaterThanOrEqual(11);
   expect(actions(account).length).toBeGreaterThanOrEqual(3);
-  expect(actions(crm).length).toBeGreaterThanOrEqual(7);
+  expect(actions(crm).length).toBeGreaterThanOrEqual(6);
+  expect(actions(offers).length).toBeGreaterThanOrEqual(5);
   expect(actions(team).length).toBeGreaterThanOrEqual(5);
+});
+
+describe("offer input is validated on the server", () => {
+  const valid = {
+    kind: "monthly_deal",
+    title_sv: "Tandvård -20 %",
+    title_en: "",
+    body_sv: "",
+    body_en: "",
+    terms_sv: "",
+    terms_en: "",
+    badge_sv: "",
+    badge_en: "",
+    service_id: "",
+    starts_on: "2030-01-01",
+    ends_on: "2030-01-31",
+    members_only: false,
+    published: true,
+  };
+  const invalid = "Some of the information is invalid. Please check and try again.";
+  beforeEach(() => {
+    authState.mode = "staff";
+  });
+
+  it.each([
+    ["an end date before the start date", { ...valid, ends_on: "2029-12-31" }],
+    ["an empty Swedish title", { ...valid, title_sv: "  " }],
+    ["a title that is too long", { ...valid, title_sv: "x".repeat(121) }],
+    ["an unknown kind", { ...valid, kind: "subscription" }],
+    ["a malformed date", { ...valid, starts_on: "1 jan" }],
+    ["a service id that is not a uuid", { ...valid, service_id: "abc" }],
+  ])("rejects %s", async (_label, input) => {
+    expect((await offers.saveOffer(null, input as never)).error).toBe(invalid);
+  });
+
+  it("rejects an offer id that is not a uuid", async () => {
+    expect((await offers.saveOffer("abc", valid as never)).error).toBe(invalid);
+    expect((await offers.deleteOffer("abc")).error).toBe(invalid);
+  });
 });

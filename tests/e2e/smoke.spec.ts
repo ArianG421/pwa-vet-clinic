@@ -1,13 +1,38 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public pages", () => {
-  for (const path of ["/", "/sv", "/services", "/pricing", "/about", "/faq", "/contact", "/book"]) {
+  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/faq", "/contact", "/book"]) {
     test(`${path} renders`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1").first()).toBeVisible();
     });
   }
+
+  test("the offers page shows an empty state and a sign-in prompt for visitors", async ({ page }) => {
+    await page.goto("/sv/offers");
+    await expect(page.getByText("Inga erbjudanden just nu")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Logga in" }).last()).toBeVisible();
+  });
+
+  test("the old membership pages redirect to offers", async ({ request }) => {
+    for (const [from, to] of [
+      ["/pricing", "/offers"],
+      ["/sv/pricing", "/sv/offers"],
+      ["/portal/subscription", "/portal/offers"],
+      ["/sv/portal/subscription", "/sv/portal/offers"],
+    ]) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(307);
+      expect(new URL(response.headers()["location"], "http://x").pathname, from).toBe(to);
+    }
+  });
+
+  test("navigation links to offers instead of membership", async ({ page }) => {
+    await page.goto("/sv");
+    await expect(page.locator('header a[href="/sv/offers"]').first()).toBeAttached();
+    await expect(page.locator('a[href*="pricing"]')).toHaveCount(0);
+  });
 
   test("has no horizontal scroll", async ({ page }) => {
     await page.goto("/");
@@ -17,7 +42,7 @@ test.describe("public pages", () => {
 });
 
 test.describe("private pages fail closed when signed out", () => {
-  for (const path of ["/portal", "/portal/account", "/crm", "/crm/team", "/mfa", "/sv/portal", "/sv/crm"]) {
+  for (const path of ["/portal", "/portal/account", "/portal/offers", "/crm", "/crm/team", "/crm/offers", "/mfa", "/sv/portal", "/sv/crm"]) {
     test(`${path} redirects to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?redirect=/);
@@ -108,7 +133,7 @@ test.describe("security headers", () => {
     expect(violations.some((v) => v.includes("evil.example"))).toBe(true);
   });
 
-  for (const path of ["/", "/services", "/pricing", "/about", "/contact", "/book", "/login", "/register", "/reset-password"]) {
+  for (const path of ["/", "/services", "/offers", "/about", "/contact", "/book", "/login", "/register", "/reset-password"]) {
     test(`${path} loads without CSP violations`, async ({ page }) => {
       const violations: string[] = [];
       page.on("console", (msg) => {

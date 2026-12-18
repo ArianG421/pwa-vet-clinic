@@ -19,7 +19,6 @@ import type {
   Profile,
   ServiceCategoryRow,
   ServiceRow,
-  SubscriptionTierRow,
 } from "@/lib/supabase/types";
 
 const id = z.string().uuid();
@@ -100,21 +99,18 @@ export async function getCustomerPets(ownerId: string): Promise<ActionResult<Pet
 export type PricingData = {
   categories: ServiceCategoryRow[];
   services: ServiceRow[];
-  tiers: SubscriptionTierRow[];
 };
 
 export async function getCrmPricing(): Promise<ActionResult<PricingData>> {
   return runAction("getCrmPricing", async () => {
     const { supabase } = await requireStaff();
-    const [categories, services, tiers] = await Promise.all([
+    const [categories, services] = await Promise.all([
       supabase.from("service_categories").select("*").order("sort_order"),
       supabase.from("services").select("*"),
-      supabase.from("subscription_tiers").select("*").order("sort_order"),
     ]);
     return {
       categories: must("getCrmPricing", categories) as ServiceCategoryRow[],
       services: must("getCrmPricing", services) as ServiceRow[],
-      tiers: must("getCrmPricing", tiers) as SubscriptionTierRow[],
     };
   });
 }
@@ -132,19 +128,6 @@ export async function updateServicePrice(serviceId: string, priceFrom: number, p
       await supabase.from("services").update({ price_from: input.priceFrom, price_to: input.priceTo }).eq("id", input.id)
     );
     // The AI assistant quotes prices; drop its cached copy.
-    invalidateAssistantIndex();
-    return null;
-  });
-}
-
-export async function updateTierPrice(tierId: string, priceMonthly: number): Promise<ActionResult<null>> {
-  return runAction("updateTierPrice", async () => {
-    const { supabase } = await requireStaff();
-    const input = z.object({ id, priceMonthly: price }).parse({ id: tierId, priceMonthly });
-    must(
-      "updateTierPrice",
-      await supabase.from("subscription_tiers").update({ price_monthly: input.priceMonthly }).eq("id", input.id)
-    );
     invalidateAssistantIndex();
     return null;
   });

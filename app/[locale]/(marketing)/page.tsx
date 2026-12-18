@@ -139,10 +139,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </Link>
             </RevealOnScroll>
             <RevealOnScroll delayMs={120} className="rounded-3xl border border-black/5 bg-surface p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t("portalPitch.memberPlansTitle")}</p>
-              <p className="mt-1 text-sm text-ink-muted">{t("portalPitch.memberPlansBody")}</p>
-              <Link href="/pricing" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
-                {t("portalPitch.comparePlans")} <ArrowRight className="h-4 w-4" />
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t("portalPitch.dealTitle")}</p>
+              <p className="mt-1 text-sm text-ink-muted">{t("portalPitch.dealBody")}</p>
+              <Link href="/offers" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
+                {t("portalPitch.dealLink")} <ArrowRight className="h-4 w-4" />
               </Link>
             </RevealOnScroll>
           </div>

@@ -3,13 +3,13 @@
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Menu, Stethoscope, HeartHandshake, Info, HelpCircle, Mail, X, type LucideIcon } from "lucide-react";
+import { Menu, Stethoscope, Tag, Info, HelpCircle, Mail, X, type LucideIcon } from "lucide-react";
 import { navHrefs, site } from "@/lib/site";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 const NAV_ICONS: Record<string, LucideIcon> = {
   "/services": Stethoscope,
-  "/pricing": HeartHandshake,
+  "/offers": Tag,
   "/about": Info,
   "/faq": HelpCircle,
   "/contact": Mail,
@@ -17,7 +17,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
 
 const NAV_KEYS: Record<string, string> = {
   "/services": "services",
-  "/pricing": "pricing",
+  "/offers": "offers",
   "/about": "about",
   "/faq": "faq",
   "/contact": "contact",

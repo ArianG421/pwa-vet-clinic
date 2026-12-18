@@ -16,8 +16,6 @@ import type {
   Profile,
   ServiceCategoryRow,
   ServiceRow,
-  SubscriptionRow,
-  SubscriptionTierRow,
 } from "@/lib/supabase/types";
 
 const id = z.string().uuid();
@@ -230,60 +228,6 @@ export async function uploadMyAvatar(formData: FormData): Promise<ActionResult<n
     must(
       "uploadMyAvatar",
       await supabase.from("profiles").update({ avatar_path: path, avatar_url: null }).eq("id", user.id)
-    );
-    return null;
-  });
-}
-
-// Subscriptions (demo, phased out in step 4) ---------------------------------
-
-export type SubscriptionData = {
-  tiers: SubscriptionTierRow[];
-  subscription: SubscriptionRow | null;
-};
-
-export async function getMySubscription(): Promise<ActionResult<SubscriptionData>> {
-  return runAction("getMySubscription", async () => {
-    const { supabase, user } = await requireUser();
-    const [tiers, subscription] = await Promise.all([
-      supabase.from("subscription_tiers").select("*").order("sort_order"),
-      supabase
-        .from("subscriptions")
-        .select("*, subscription_tiers(*)")
-        .eq("owner_id", user.id)
-        .eq("status", "active")
-        .order("started_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-    return {
-      tiers: must("getMySubscription", tiers) as SubscriptionTierRow[],
-      subscription: (must("getMySubscription", subscription) as SubscriptionRow | null) ?? null,
-    };
-  });
-}
-
-export async function subscribe(tierId: string): Promise<ActionResult<null>> {
-  return runAction("subscribe", async () => {
-    const { supabase, user } = await requireUser();
-    must(
-      "subscribe",
-      await supabase.from("subscriptions").insert({ owner_id: user.id, tier_id: id.parse(tierId), status: "active" })
-    );
-    return null;
-  });
-}
-
-export async function cancelSubscription(subscriptionId: string): Promise<ActionResult<null>> {
-  return runAction("cancelSubscription", async () => {
-    const { supabase, user } = await requireUser();
-    must(
-      "cancelSubscription",
-      await supabase
-        .from("subscriptions")
-        .update({ status: "cancelled" })
-        .eq("id", id.parse(subscriptionId))
-        .eq("owner_id", user.id)
     );
     return null;
   });

@@ -17,6 +17,7 @@ Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det se
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
+| 2026-12-18 | Steg 4 startat ("Starta steg 4"). Upplägget följer våra rekommendationer i K3: personal och admin redigerar, valfri begränsning till inloggade, och abonnemangen döljs nu och tas bort senare. Allt går att justera när kliniken har svarat. | Beställaren | Steg 4 |
 | 2026-12-18 | Frågor till kunden och kliniken samlas i sektionen "Att ta upp med kliniken" i loggboken, med vår rekommendation per fråga. | Beställaren | Arbetsrutin |
 | 2026-12-18 | Beslut dokumenteras från och med nu i den här separata beslutsloggen i loggboken. | Beställaren | Arbetsrutin |
 | 2026-12-18 | En **admin**-roll läggs till för oss som bygger hemsidan och för klinikchefen. "Kom alltid med rekommendationer där du kan." | Beställaren, efter genomgången av planen | — |
@@ -42,7 +43,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 |---|---|---|---|---|---|---|
 | K1 | **Domän:** har kliniken en egen domän som vi kan använda, eller ska en köpas? | Beslut och info | Utan domän kan vi inte koppla Resend. Inloggnings- och återställningsmejlen går då via Supabases inbyggda utskick (cirka 2 mejl per timme, på engelska, med Supabases avsändare). Domänen blir också sajtens adress. | Använd klinikens befintliga domän om den finns. Annars köp en (cirka 150–200 kr per år). Kliniken ska äga domänen. | Resend, svenska e-postmallar, lansering | 2026-12-18 |
 | K2 | **Lagringstid för kontaktmeddelanden:** hur länge sparas meddelanden från kontaktformuläret? | Beslut | GDPR kräver en bestämd lagringstid. | 12 månader. Därefter raderas de automatiskt. | Automatisk radering | 2026-12-18 |
-| K3 | **Månadens deal:** bekräfta att den ersätter abonnemangen, vem på kliniken som redigerar den och om en deal kan gälla bara inloggade kunder. | Beslut | Avgör upplägget i steg 4 och om abonnemangstabellerna kan tas bort. | Personal och admin redigerar. En deal per månad, med valfri begränsning till inloggade. Vi döljer abonnemangen nu och tar bort dem senare. | Steg 4 (delvis) | 2026-12-18 |
+| K3 | **Månadens deal:** bekräfta att den ersätter abonnemangen, vem på kliniken som redigerar den och om en deal kan gälla bara inloggade kunder. | Beslut | Avgör upplägget i steg 4 och om abonnemangstabellerna kan tas bort. | Personal och admin redigerar. En deal per månad, med valfri begränsning till inloggade. Vi döljer abonnemangen nu och tar bort dem senare. **Byggt så i steg 4.** Svarar kliniken annorlunda justerar vi. | Borttagning av abonnemangstabellerna | 2026-12-18 |
 | K4 | **Lojalitet innan Provet-kopplingen finns:** hur ska poäng tjänas in? | Beslut | Alternativet att personalen registrerar besök skapar extra arbete. | Poäng bara för aktiviteter på webbplatsen, t.ex. konto, djurprofil eller använd deal. | Lojalitetssteget | 2026-12-18 |
 | K5 | **Provet:** stöd för inbäddning, utseende och språk, hur bokningsbekräftelser skickas, vilken API-åtkomst som finns och avtalskrav, samt om Provet har vaccinationspåminnelser. | Info | Avgör hur bokning, journal och påminnelser kan visas i portalen. | Kliniken frågar sin kontakt på Provet. Vi kan skriva frågorna. | Bokning och portaldata från Provet | 2026-12-18 |
 | K6 | **Journal på webbplatsen:** vad ska kunden se (besök, vaccinationer, recept, inget alls)? | Beslut | Journaldata är känsliga uppgifter och påverkar säkerhetsnivån. | Börja med kommande och tidigare besök samt vaccinationer från Provet, men inga anteckningar. | Journaldelen | 2026-12-18 |
@@ -51,6 +52,63 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
+
+---
+
+## Steg 4 — Erbjudanden och månadens deal (koden är klar, driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 4") · **Offertpost:** Betalt medlemskap → deal, Flexibel prissättning
+
+**Gjort**
+- **Databas** (`supabase/add-offers.sql`, körs efter `add-pet-fields-and-private-storage.sql`):
+  - Ny tabell `offers`:
+    - Rubrik, beskrivning, villkor och etikett på svenska och engelska.
+    - Typ (`monthly_deal` eller `offer`), start- och slutdatum, publicerad, "bara för inloggade", valfri tjänst och bild.
+    - Längdgränser och en kontroll att slutdatum inte ligger före startdatum.
+  - Datumen räknas i svensk tid (`clinic_today()`), så en deal som slutar den 31:a gäller till midnatt i Sverige.
+  - Rättigheterna sitter i RLS:
+    - Besökare ser publicerade, pågående erbjudanden.
+    - Inloggade ser också medlemserbjudanden.
+    - Bara personal med MFA ser utkast och kan skapa, ändra eller radera.
+  - `created_by` och `updated_at` sätts av databasen och kan inte ändras via API:t.
+  - Bucketen `offer-images` är publik eftersom erbjudanden är publikt innehåll, med en gräns på 3 MB och bara JPEG, PNG eller WebP. Bara personal med MFA kan ladda upp, ändra och radera, och ingen annan kan lista filerna.
+  - **Abonnemangen fasas ut:** kunder kan inte längre aktivera eller ändra ett abonnemang själva (känt problem 14). Tabellerna finns kvar men används inte, och tas bort i en senare migration när kliniken har bekräftat (K3). Tabellerna i Vetbonus är tomma, så ingen data påverkas.
+- **CRM `/crm/offers`:**
+  - Lista över erbjudanden med status: utkast, schemalagd, visas nu eller avslutad.
+  - Knappar för "Ny månadens deal" och "Nytt erbjudande", plus snabbval för denna och nästa månad.
+  - Engelskan är valfri. Är den tom visas svenskan.
+  - Varning om två publicerade deals överlappar. Då visas den som startar senast.
+  - Bilduppladdning där servern kontrollerar filens innehåll, och raderingsknapp. Allt kontrolleras på servern (`lib/server/actions/offers.ts`).
+- **Webbplatsen:**
+  - `/offers` ("Erbjudanden") ersätter `/pricing` ("Medlemskap") i menyn och sidfoten. Månadens deal visas stort, och övriga erbjudanden visas som kort med knappen "Boka besök" och en länk till tjänsten.
+  - Besökare ser en uppmaning att logga in för medlemserbjudanden.
+  - Startsidans ruta "Medlemskap" heter nu "Månadens deal".
+- **Kundportalen:** `/portal/offers` ersätter `/portal/subscription` och visar också medlemserbjudanden.
+- **Omdirigeringar (307):** de gamla adresserna `/pricing` och `/portal/subscription`, på svenska och engelska, skickas vidare till de nya sidorna.
+- **AI-assistenten** visar pågående publika erbjudanden i stället för abonnemangsnivåer. Indexet läses som anonym besökare, så att medlemserbjudanden aldrig hamnar i den delade cachen. Cachen förnyas varje dygn och vid varje ändring.
+- **Borttaget:**
+  - Demokassan.
+  - Sidan och kortet för abonnemang.
+  - Prisredigering för abonnemangsnivåer i CRM:et.
+  - `lib/data/plans.ts`.
+  - Översättningarna `pricing` och `plans`.
+
+**Verifierat**
+- `npm run test:db`: 82/82, varav 27 nya. Det här kontrolleras:
+  - Besökare ser varken utkast, medlemserbjudanden eller utgångna erbjudanden.
+  - Kunder ser medlemserbjudanden men kan inte skriva.
+  - Personal utan MFA kan varken se utkast eller skapa erbjudanden.
+  - Skaparen kan inte skrivas om.
+  - Bildbucketens regler och kontrollen av datum och längder fungerar.
+  - Kunder kan inte aktivera eller ändra abonnemang.
+- `npm test`: 142/142. Alla erbjudandeåtgärder kräver personal med MFA och validerar indata. Datum räknas i svensk tid, med svenska som reserv för engelskan, och sorteringen är testad.
+- `npm run test:e2e`: 84/84. `/offers` och `/sv/offers` fungerar, de gamla adresserna omdirigeras, menyn länkar till erbjudanden, `/crm/offers` och `/portal/offers` kräver inloggning och CSP:n bryts inte.
+- `tsc` och `eslint` ger 0 fel. Korten är granskade med testdata på dator och mobil.
+
+**Kvar innan driftsättning (kräver beställarens godkännande)**
+1. Kör `supabase/add-offers.sql` på Vetbonus, med en säkerhetskopia av abonnemangsreglerna först.
+2. Merga till `main`. Ordningen spelar ingen roll: koden visar en tom sida om tabellen saknas, och SQL:en påverkar inte den gamla koden, förutom att demokassan slutar fungera.
+3. Beställaren skapar månadens första deal i CRM:et och kontrollerar den inloggat, eftersom Claude inte har något konto med MFA.
 
 ---
 

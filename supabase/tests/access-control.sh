@@ -13,7 +13,7 @@ DB=access_control_test
 MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
   supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
   supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql
-  supabase/revoke-trigger-functions.sql supabase/add-roles-and-mfa.sql supabase/add-pet-fields-and-private-storage.sql"
+  supabase/revoke-trigger-functions.sql supabase/add-roles-and-mfa.sql supabase/add-pet-fields-and-private-storage.sql supabase/add-offers.sql"
 
 psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 for f in $MIGRATIONS; do
@@ -100,6 +100,36 @@ for fn in handle_new_user award_points_on_completion enforce_loyalty_balance gua
   check ok postgres "" "triggerfunktionen $fn är inte körbar för anon/authenticated" "do \$\$ begin if has_function_privilege('anon','public.$fn()','execute') or has_function_privilege('authenticated','public.$fn()','execute') then raise exception 'exposed'; end if; end \$\$"
 done
 check ok   postgres ""     "ny användare får fortfarande en profil (trigger körs)" "insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000c1','c@x.se'); do \$\$ begin if not exists (select 1 from public.profiles where id='00000000-0000-0000-0000-0000000000c1') then raise exception 'no profile'; end if; end \$\$"
+# Steg 4: erbjudanden och utfasning av abonnemang
+OFR="insert into public.offers (id,kind,title_sv,title_en,starts_on,ends_on,published,members_only) values"
+check deny authenticated $A "kund skapar erbjudande" "$OFR (gen_random_uuid(),'offer','x','x',current_date,current_date,true,false)"
+check deny authenticated $ST "personal utan MFA skapar erbjudande" "$OFR (gen_random_uuid(),'offer','x','x',current_date,current_date,true,false)"
+check ok   authenticated:aal2 $ST "personal (MFA) skapar erbjudanden" "$OFR ('30000000-0000-0000-0000-000000000001','monthly_deal','Deal','Deal',public.clinic_today()-1,public.clinic_today()+1,true,false),('30000000-0000-0000-0000-000000000002','offer','Utkast','Draft',public.clinic_today(),public.clinic_today(),false,false),('30000000-0000-0000-0000-000000000003','offer','Medlem','Member',public.clinic_today(),public.clinic_today(),true,true),('30000000-0000-0000-0000-000000000004','offer','Gammal','Old',public.clinic_today()-30,public.clinic_today()-1,true,false)"
+check ok   postgres ""     "skaparen sätts av databasen" "select 1/(count(*)=4)::int from public.offers where created_by='$ST'"
+check ok   anon ""         "anonym ser pågående publicerad deal" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000001'"
+check deny anon ""         "anonym ser inte utkast" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000002'"
+check deny anon ""         "anonym ser inte medlemserbjudande" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000003'"
+check deny anon ""         "anonym ser inte utgånget erbjudande" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000004'"
+check ok   authenticated $A "kund ser medlemserbjudande" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000003'"
+check deny authenticated $A "kund ser inte utkast" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000002'"
+check deny authenticated $A "kund ändrar erbjudande" "$(cnt "update public.offers set title_sv='hack' where id='30000000-0000-0000-0000-000000000001'")"
+check deny authenticated $A "kund raderar erbjudande" "$(cnt "delete from public.offers where id='30000000-0000-0000-0000-000000000001'")"
+check deny authenticated $ST "personal utan MFA ser utkast" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000002'"
+check ok   authenticated:aal2 $ST "personal (MFA) ser utkast" "select 1/count(*)::int from public.offers where id='30000000-0000-0000-0000-000000000002'"
+check ok   authenticated:aal2 $ST "personal (MFA) publicerar utkast" "$(cnt "update public.offers set published=true where id='30000000-0000-0000-0000-000000000002'")"
+check deny authenticated:aal2 $AD "skaparen kan inte skrivas om" "update public.offers set created_by='$AD' where id='30000000-0000-0000-0000-000000000002'; select 1/count(*)::int from public.offers where created_by='$AD'"
+check deny authenticated:aal2 $ST "slutdatum före startdatum stoppas" "$OFR (gen_random_uuid(),'offer','x','x',current_date,current_date-1,false,false)"
+check deny authenticated:aal2 $ST "för lång rubrik stoppas" "$OFR (gen_random_uuid(),'offer',repeat('x',121),'x',current_date,current_date,false,false)"
+check ok   authenticated:aal2 $AD "admin (MFA) raderar erbjudande" "$(cnt "delete from public.offers where id='30000000-0000-0000-0000-000000000004'")"
+check deny authenticated $A "kund laddar upp erbjudandebild" "insert into storage.objects (bucket_id,name) values ('offer-images','x.jpg')"
+check ok   authenticated:aal2 $ST "personal (MFA) laddar upp erbjudandebild" "insert into storage.objects (bucket_id,name) values ('offer-images','x.jpg')"
+check deny anon ""         "anonym listar erbjudandebilder" "select 1/count(*)::int from storage.objects where bucket_id='offer-images'"
+check ok   postgres ""     "bildbucketen är publik med storleks- och typgräns" "select 1/(count(*)=1)::int from storage.buckets where id='offer-images' and public and file_size_limit=3145728"
+TIER=$($P -c "select id from public.subscription_tiers limit 1")
+check deny authenticated $A "kund aktiverar abonnemang själv" "insert into public.subscriptions (owner_id,tier_id,status) values ('$A','$TIER','active')"
+check ok   authenticated:aal2 $ST "personal (MFA) kan registrera abonnemang" "insert into public.subscriptions (id,owner_id,tier_id,status) values ('40000000-0000-0000-0000-000000000001','$A','$TIER','active')"
+check deny authenticated $A "kund ändrar abonnemang" "$(cnt "update public.subscriptions set status='cancelled' where id='40000000-0000-0000-0000-000000000001'")"
+check ok   postgres ""     "touch_offer är inte körbar för anon/authenticated" "do \$\$ begin if has_function_privilege('authenticated','public.touch_offer()','execute') then raise exception 'exposed'; end if; end \$\$"
 rl=$($P <<'RL'
 begin; set local role service_role;
 select string_agg(public.check_rate_limit('t:key', 2, 3600)::text, ',') from generate_series(1, 3);

@@ -7,7 +7,7 @@ import { SocialPreviews } from "@/components/social-previews";
 
 const NAV_KEYS: Record<string, string> = {
   "/services": "services",
-  "/pricing": "pricing",
+  "/offers": "offers",
   "/about": "about",
   "/faq": "faq",
   "/contact": "contact",

@@ -32,7 +32,7 @@
   },
   "nav": {
     "services": "Services",
-    "pricing": "Membership",
+    "offers": "Offers",
     "about": "About",
     "faq": "FAQ",
     "contact": "Contact",
@@ -59,8 +59,8 @@
       "services": {
         "keywords": "treatments procedures care"
       },
-      "pricing": {
-        "keywords": "pricing price cost fees membership plans monthly"
+      "offers": {
+        "keywords": "offers offer deal deals discount campaign monthly deal of the month membership pricing"
       },
       "about": {
         "keywords": "about team staff clinic story"
@@ -144,13 +144,13 @@
       "bullets": [
         "Book, reschedule, or cancel appointments in a few taps",
         "Keep every pet's profile, vaccine history, and notes in one place",
-        "Manage your membership plan and view billing history",
+        "See member offers and collect reward points",
         "Message the clinic and get appointment reminders"
       ],
       "createAccount": "Create your account",
-      "memberPlansTitle": "Member plans",
-      "memberPlansBody": "Simple pricing, cancel anytime.",
-      "comparePlans": "Compare plans"
+      "dealTitle": "Deal of the month",
+      "dealBody": "A new offer every month, chosen by the clinic.",
+      "dealLink": "See this month's deal"
     },
     "hero": {
       "slides": {
@@ -253,14 +253,23 @@
     "durationMin": "~{minutes} min",
     "priceIncluded": "Included"
   },
-  "pricing": {
-    "eyebrow": "Membership",
-    "title": "Preventive care shouldn't be a surprise expense",
-    "body": "Pick a monthly plan and spread the cost of routine care across the year. Cancel or switch plans anytime from your member portal.",
-    "mostPopular": "Most popular",
-    "perMonth": "/month",
-    "choosePlan": "Choose {name}",
-    "demoDisclaimer": "This is a demo pricing page — checkout is simulated and no real payment is processed. Final plans and pricing will be confirmed with the clinic before launch."
+  "offers": {
+    "eyebrow": "Offers",
+    "title": "This month at the clinic",
+    "body": "Our deal of the month and other current offers. Book a visit, or mention the offer at your next appointment.",
+    "dealEyebrow": "Deal of the month",
+    "validThrough": "Valid through {date}",
+    "validRange": "{start} – {end}",
+    "membersOnly": "Members only",
+    "termsLabel": "Terms",
+    "bookCta": "Book a visit",
+    "serviceLink": "About the service",
+    "otherHeading": "More offers",
+    "emptyTitle": "No offers right now",
+    "emptyBody": "There's no offer running at the moment. Check back next month!",
+    "membersTeaserTitle": "More offers for customers with an account",
+    "membersTeaserBody": "Some offers are only for signed-in customers. Sign in, or create a free account, to see them.",
+    "membersTeaserCta": "Sign in"
   },
   "about": {
     "eyebrow": "About us",
@@ -430,7 +439,7 @@
       "pets": "Pets",
       "appointments": "Appointments",
       "rewards": "Rewards",
-      "membership": "Membership",
+      "offers": "Offers",
       "profile": "Profile",
       "account": "Account"
     },
@@ -530,25 +539,10 @@
         "note": "We'll confirm by email — this creates a pending request."
       }
     },
-    "subscription": {
-      "eyebrow": "Membership",
-      "title": "Your membership",
-      "subtitle": "Simple monthly plans. Cancel any time — this is a demo checkout, no real charge.",
-      "loadingLabel": "Fetching your membership…",
-      "activePlan": "Active plan",
-      "perMonthLong": "/month",
-      "perMonthShort": "/mo",
-      "cancelMembership": "Cancel membership",
-      "choosePlan": "Choose {name}",
-      "checkout": {
-        "title": "Confirm membership",
-        "billedMonthly": "/month · billed monthly",
-        "cardNumber": "Card number",
-        "expiry": "Expiry",
-        "cvc": "CVC",
-        "confirm": "Confirm {amount} kr/month",
-        "demoNote": "Demo checkout — no real payment is processed."
-      }
+    "offers": {
+      "eyebrow": "Offers",
+      "title": "Offers for you",
+      "subtitle": "The deal of the month and offers for customers with an account. Mention the offer when you book or visit."
     },
     "profile": {
       "eyebrow": "Profile",
@@ -696,6 +690,7 @@
       "dashboard": "Dashboard",
       "customers": "Customers",
       "leads": "Leads",
+      "offers": "Offers",
       "pricing": "Pricing",
       "team": "Team"
     },
@@ -763,6 +758,57 @@
       "markConverted": "Mark converted",
       "dismiss": "Dismiss"
     },
+    "offers": {
+      "eyebrow": "Staff CRM",
+      "title": "Offers",
+      "subtitle": "Create the deal of the month and other offers. Published offers show on the site and in the customer portal between their start and end dates.",
+      "newDeal": "New deal of the month",
+      "newOffer": "New offer",
+      "empty": "No offers yet. Start with this month's deal.",
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "active": "Live now",
+        "ended": "Ended"
+      },
+      "kind": {
+        "monthly_deal": "Deal of the month",
+        "offer": "Offer"
+      },
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete \"{title}\"? This can't be undone.",
+      "membersOnly": "Members only",
+      "form": {
+        "titleNew": "New offer",
+        "titleEdit": "Edit offer",
+        "kind": "Type",
+        "swedish": "Swedish",
+        "english": "English (optional, Swedish is shown if empty)",
+        "title": "Title",
+        "body": "Description",
+        "terms": "Terms",
+        "badge": "Badge (e.g. \"-20%\")",
+        "service": "Linked service (optional)",
+        "noService": "No service",
+        "startsOn": "Starts",
+        "endsOn": "Ends",
+        "thisMonth": "This month",
+        "nextMonth": "Next month",
+        "membersOnly": "Only for signed-in customers",
+        "published": "Published (visible between the dates)",
+        "image": "Image",
+        "imageHint": "JPEG, PNG or WebP, max 3 MB. Save the offer first.",
+        "uploadImage": "Upload image",
+        "removeImage": "Remove image",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "saved": "Saved.",
+        "invalidDates": "The end date must be on or after the start date.",
+        "overlapWarning": "Another published deal of the month overlaps these dates. The one that starts latest is shown."
+      }
+    },
     "compose": {
       "title": "Compose outreach email",
       "close": "Close",
@@ -794,13 +840,11 @@
     "pricing": {
       "eyebrow": "Staff CRM",
       "title": "Pricing",
-      "subtitle": "Edit service and membership prices — changes go live on the site immediately.",
+      "subtitle": "Edit service prices — changes go live on the site immediately.",
       "servicesHeading": "Services",
-      "plansHeading": "Membership plans",
       "save": "Save",
       "cancel": "Cancel",
-      "invalidPrice": "Enter a valid price (\"to\" must be at least \"from\").",
-      "perMonth": "/month"
+      "invalidPrice": "Enter a valid price (\"to\" must be at least \"from\")."
     },
     "team": {
       "title": "Team and access",
@@ -1248,43 +1292,6 @@
             }
           ]
         }
-      }
-    }
-  },
-  "plans": {
-    "tiers": {
-      "essential": {
-        "name": "Essential",
-        "tagline": "For healthy pets that just need the basics covered.",
-        "features": [
-          "1 wellness exam per year",
-          "10% off vaccinations",
-          "Member-only booking priority",
-          "Email appointment reminders"
-        ]
-      },
-      "wellness": {
-        "name": "Wellness Plus",
-        "tagline": "Our most popular plan for ongoing preventive care.",
-        "features": [
-          "2 wellness exams per year",
-          "20% off vaccinations & dental cleanings",
-          "Free annual bloodwork panel",
-          "Priority booking + same-week appointments",
-          "24/7 after-hours triage line"
-        ]
-      },
-      "complete": {
-        "name": "Complete Care",
-        "tagline": "Comprehensive coverage for senior pets or multi-pet households.",
-        "features": [
-          "Unlimited wellness exams",
-          "30% off surgery, dental & imaging",
-          "Free annual bloodwork + urinalysis",
-          "Dedicated care coordinator",
-          "24/7 after-hours triage line",
-          "Multi-pet discount eligible"
-        ]
       }
     }
   },
