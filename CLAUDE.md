@@ -3,7 +3,7 @@
 ## Referensdokument
 
 - `projektdokument/genomforandeplan.md`: plan och status per steg.
-- `projektdokument/loggbok.md`: vad som gjorts i varje steg.
+- `projektdokument/loggbok.md`: vad som gjorts i varje steg, och **beslutsloggen** (alla beslut, det senaste överst).
 - `projektdokument/masterprompt.md`: masterprompten (riktlinje, se fråga 2 i frågor och svar).
 - `projektdokument/fragor-och-svar.md`: beställarens svar på frågorna om masterprompten, och senare beslut. Läs det innan större beslut och uppdatera det när ett nytt beslut tas.
 
@@ -11,5 +11,6 @@
 
 Efter varje genomfört steg i `projektdokument/genomforandeplan.md`:
 1. Lägg till en post överst i `projektdokument/loggbok.md` enligt mallen där. Ange vad som gjordes, hur det verifierades, vad som återstår och vilka driftåtgärder som behövs.
-2. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
-3. Gör en commit och pusha.
+2. För in nya beslut i beslutsloggen överst i `projektdokument/loggbok.md`. Det gäller också beslut som tas mellan stegen.
+3. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
+4. Gör en commit och pusha.

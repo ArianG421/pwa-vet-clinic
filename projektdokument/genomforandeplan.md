@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Steg 0, 1 och 2 är genomförda. Resten inväntar godkännande per steg.
+**Status:** Steg 0–3 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 **Loggbok:** [loggbok.md](loggbok.md) · **Frågor och svar:** [fragor-och-svar.md](fragor-och-svar.md)
 
@@ -38,7 +38,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 3. ~~**Kontaktformuläret kunde kringgås** genom att skriva direkt till `contact_messages` via Supabase-API:t.~~ Åtgärdat. Skrivningar sker nu bara via `/api/contact` med en servernyckel, och längdgränser finns även i databasen.
 4. ~~**Webbläsaren skrev direkt till databasen** i 33 anrop.~~ Åtgärdat i steg 1: alla data- och lagringsanrop går via server actions. Inloggningen flyttades till servern i steg 2. Kvar i webbläsaren är bara utloggningen när "Håll mig inloggad" är avbockat.
 5. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
-6. **Profilbilder** ligger i en publik lagringsbehållare.
+6. ~~**Profilbilder** låg i en publik lagringsbehållare.~~ Åtgärdat i steg 3: privat lagring med signerade länkar.
 7. ~~**Rate limiting och säkerhetsheaders** saknades.~~ Åtgärdat i steg 1.
 8. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
@@ -140,7 +140,7 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 | ✅ **Klart (steg 1):** säkerhetsheaders. CSP (statisk, med explicita källor för Supabase, Provet och de sociala inbäddningarna), HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP. | XSS, clickjacking |
 | ✅ **Klart (steg 1):** rate limiting på kontaktformulär (5/10 min), AI-assistent (20/10 min per IP och 1000/dygn totalt) och e-postutskick (30/h per personal). Inloggning skyddas av Supabase Auths inbyggda gränser. | Brute force, spam, kostnadsmissbruk |
 | ✅ **Klart (steg 2):** MFA (TOTP) obligatorisk för personal och admin. Kontrolleras både i `proxy.ts` och i RLS (`aal2` krävs i `is_staff()` och `is_admin()`). | Kontokapning av personalkonton |
-| Privat lagring för profil- och djurbilder, signerade URL:er, typ- och storleksgräns i behållaren och på servern. | Filuppladdningsattacker, informationsläckor |
+| ✅ **Klart (steg 3):** privat lagring för profil- och djurbilder, signerade URL:er, typ- och storleksgräns i behållaren och på servern. | Filuppladdningsattacker, informationsläckor |
 | Hemligheter bara i miljövariabler, separata för utveckling och produktion. Service-role-nyckeln bara på servern. | Läckta nycklar |
 | ✅ **Klart (steg 2):** `noindex` (via `X-Robots-Tag`) på `/portal`, `/crm` `/login`, `/register`, `/reset-password`, `/mfa` och `/auth/*`, utöver autentisering. | Indexering av privata sidor |
 
@@ -320,7 +320,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ✅ | 0 | Klart: rollbuggen, bokningsbuggen och direktvägen till kontaktformuläret är rättade | — (buggrättning) | S | — | Godkänt 2026-12-18 |
 | ✅ | 1 | Klart: serverlager, testramverk, säkerhetsheaders, rate limiting. Separat produktionsmiljö väntar på beslut 10. | Fördelas på samtliga | L | 0 | Godkänt 2026-12-18 |
 | ✅ | 2 | Klart: lösenord, återställning, e-postverifiering, adminroll med kontohantering (`/crm/team`), MFA för personal och admin, `noindex`, stängda privata sidor vid saknade nycklar. Egna e-postmallar väntar på SMTP (rek. 5). | Fördelas (portal/CRM) | M | 1 | Godkänt 2026-12-18 |
-| ⬜ | 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
+| ✅ | 3 | Klart: nya djurfält, privat bildlagring med signerade länkar, kontoinställningar (lösenord, e-post), GDPR-export och radering. Lagringstid för kontaktmeddelanden beslutas med kliniken. | Gratis medlemskap | M | 1, 2 | Godkänt 2026-12-18 |
 | ⬜ | 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
 | ⬜ | 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
 | ⬜ | 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |

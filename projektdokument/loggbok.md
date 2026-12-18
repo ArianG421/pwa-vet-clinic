@@ -4,12 +4,34 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Rutin efter varje steg:**
 1. Lägg till en post här enligt mallen längst ner.
-2. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
-3. Gör en commit och pusha.
+2. För in nya beslut i **beslutsloggen** nedan.
+3. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
+4. Gör en commit och pusha.
 
 ---
 
-## Steg 3 — Kundportal och djurprofiler (koden är klar, driftsättning väntar)
+## Beslutslogg
+
+Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det senaste överst. Svaren på de ursprungliga 12 frågorna finns i [fragor-och-svar.md](fragor-och-svar.md).
+
+| Datum | Beslut | Vem | Påverkar |
+|---|---|---|---|
+| 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
+| 2026-12-18 | Beslut dokumenteras från och med nu i den här separata beslutsloggen i loggboken. | Beställaren | Arbetsrutin |
+| 2026-12-18 | En **admin**-roll läggs till för oss som bygger hemsidan och för klinikchefen. "Kom alltid med rekommendationer där du kan." | Beställaren, efter genomgången av planen | — |
+| 2026-12-18 | Steg 0 och steg 1 är godkända och genomförda. | "Starta steg 1" | — |
+| 2026-12-18 | Claude har fått åtkomst till Supabase (Vetbonus). Läsning är fri. Allt som skriver eller ändrar körs **bara efter beställarens godkännande av just den ändringen**. | Beställaren: "Det är okej att du kan göra det så länge du frågar mig först." | — |
+| 2026-12-18 | "Kör allt enligt dina senaste rekommendationer": SQL-filerna är körda på Vetbonus. **Vetbonus är utvecklings- och demoprojekt**, och ett separat produktionsprojekt skapas före lansering, innan riktiga kunddata läggs in. Supabase-projektet flyttas på sikt till en gemensam organisation (ni båda). Claude frågar igen vid varje nytt set av rekommendationer. | Beställaren | — |
+| 2026-12-18 | Supabases nya nycklar används (secret och publishable). Triggerfunktionerna är stängda för API:t, förhandsadresserna är tillåtna och lösenord kräver minst 8 tecken. **Resend som e-posttjänst för Supabase Auth väntar.** | Beställaren | — |
+| 2026-12-18 | Branchen är mergad till `main` och driftsatt ("Preview fungerar, merga"). De gamla Supabase-nycklarna är avstängda. Produktionen använder bara publishable- och secret-nyckeln. | Beställaren | — |
+| 2026-12-18 | Steg 2 är driftsatt ("Kör alla fyra"). Beställarens konto är admin. MFA krävs för personal och admin. Egna e-postmallar kräver SMTP och väntar därför på beslutet om Resend. | Beställaren | — |
+| 2026-12-18 | Resend väntar tills en egen domän finns (klinikens befintliga domän eller en nyköpt domän, som då också används för sajten). Under tiden skapas testkonton manuellt i Supabase (Authentication → Users → Add user → Auto Confirm), och e-postverifieringen för vanlig registrering behålls. Steg 3 startas. | Beställaren | — |
+| Tidigare | "Månadens deal" ersätter abonnemangssystemet och redigeras av kliniken själv. | Beställaren | — |
+| Tidigare | Ingen betalning nu, men arkitekturen ska klara betalningar senare. | Beställaren och masterprompten | — |
+
+---
+
+## Steg 3 — Kundportal och djurprofiler ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Vi kör vidare") · **Offertpost:** Gratis medlemskap
 
@@ -34,9 +56,18 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 - `npm run test:e2e`: 72/72. `/portal/account` kräver inloggning.
 - `tsc` och `eslint` ger 0 fel. Kontosidan är granskad i mobilvy.
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Kör `supabase/add-pet-fields-and-private-storage.sql` på Vetbonus. Det gör befintliga profilbilder privata.
-2. Merga till `main`, direkt efter steg 1, eftersom den gamla koden visar profilbilder via publika länkar.
+**Driftsättning** (godkänd: "Kör")
+- ✅ Säkerhetskopierade buckets, lagringspolicyer, profilbildslänkar och profilguarden.
+- ✅ Körde SQL-filen på Vetbonus. Verifierat:
+  - Båda bucketarna är privata med en gräns på 3 MB, och den publika läsregeln är borta.
+  - Triggrarna `pets_guard_write` och `on_auth_user_email_changed` finns, liksom de fyra nya djurkolumnerna.
+  - Den befintliga profilbilden är migrerad till `avatar_path`, och filen finns kvar.
+  - Den gamla publika länken till bilden svarar nu 400.
+- ✅ Fast-forward av `main` till `f006f95`. Produktionsbygget lyckades, och `/portal/account`, `/sv/portal/pets` och `/crm` kräver inloggning.
+
+**Kvar**
+- Lagringstid för kontaktmeddelanden, till exempel 12 månader, ska beslutas med kliniken.
+- Inloggat test av djurfoto, export och radering i produktion görs av beställaren, eftersom Claude inte har något inloggat konto.
 
 ---
 
@@ -306,3 +337,5 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Commits:** …
 ```
+
+Nya beslut förs in i beslutsloggen överst, inte i stegposten.
