@@ -93,7 +93,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 **Driftåtgärder (beställaren)**
 - Inga databasändringar. Den nya service workern tar över automatiskt vid nästa besök.
 
-**Commits:** se nedan
+**Commits:** `028def2`
 
 ---
 
