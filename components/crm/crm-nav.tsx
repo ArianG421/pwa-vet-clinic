@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Target, Tag, DollarSign, ShieldCheck, Newspaper } from "lucide-react";
+import { LayoutDashboard, Users, Target, Tag, DollarSign, ShieldCheck, Newspaper, ScrollText } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
 
 const CRM_NAV = [
@@ -14,7 +14,10 @@ const CRM_NAV = [
 ] as const;
 
 // Visible to admins only; the page and its actions check the role again.
-const ADMIN_NAV = [{ href: "/crm/team", key: "team", icon: ShieldCheck }] as const;
+const ADMIN_NAV = [
+  { href: "/crm/team", key: "team", icon: ShieldCheck },
+  { href: "/crm/audit", key: "audit", icon: ScrollText },
+] as const;
 
 export function CrmNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const t = useTranslations("crm.nav");

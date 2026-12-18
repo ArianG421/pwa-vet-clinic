@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Steg 0–4, 7 och 12 är genomförda, och den publika sajten, portalen och CRM har fått klinikens design. Steg 8 är pausat. Resten inväntar godkännande per steg.
+**Status:** Steg 0–4, 7 och 12 är genomförda, och den publika sajten, portalen och CRM har fått klinikens design. Steg 8 är byggt utom journalen (K6). SQL-filen väntar på att köras. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 **Loggbok:** [loggbok.md](loggbok.md) · **Frågor och svar:** [fragor-och-svar.md](fragor-och-svar.md)
 
@@ -119,7 +119,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 | `crm_notes` | Börjar användas | Anteckningar per kund och djur, bara för personal. **Inte** en journal. |
 | `contact_messages` | Ändras | Insert endast via servern (stänger direktvägen). Lagringstid, t.ex. 12 månader. **[Beslut]** |
 | `crm_emails` | Behålls | |
-| `audit_log`, ny | Ny | Vem, vad, när och vilket objekt, utan känsligt innehåll. Skrivs bara av servern och läses bara av personal. |
+| `audit_log`, ny | Ny | Vem, vad, när och vilket objekt, utan känsligt innehåll. Skrivs bara av servern, går bara att lägga till i och läses bara av admin (C58). |
 | `rate_limits`, ny | Ny (om alternativ A i §4 väljs) | Räknare per nyckel och tidsfönster. |
 | `content_*`, nya | Ny (Steg 9–10) | Redigerbart innehåll: FAQ, öppettider, personal, råd och artiklar, produktkatalog. Utformas generellt så att en och samma redigerare räcker. |
 
@@ -147,7 +147,7 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 
 ### P1 — under utvecklingen
 - **Audit-logg** för personalens ändringar: priser, erbjudanden, lead-status, utskick och visning av kundprofil.
-- **Automatisk utloggning** av personal efter inaktivitet. **[Info]** vissa sessionsinställningar i Supabase kan kräva betald plan.
+- **Automatisk utloggning** av personal efter inaktivitet: varning efter 25 och utloggning efter 30 minuter, i webbläsaren (C60). Supabases tidsgränser för sessioner kräver betald plan och behövs inte.
 - **Lösenordspolicy:** minsta längd och skydd mot läckta lösenord. **[Info]** det senare kan också kräva betald plan.
 - **Behörighetstester** som visar att kund A inte når kund B:s data och att en kund inte når personalfunktioner.
 - **Beroendeuppdateringar** med `npm audit` i CI.
@@ -329,7 +329,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ✅ | 7b | Klart: klinikens design återskapad på den publika sajten (sidhuvud, sidfot, alla publika sidor, ny personalsida `/team`), tillgängliga färger, klinikens bilder och texter. Tillägg utöver offerten i K13. | Design, Personalsida, Animationer/färger | M | 7 | Godkänt 2026-12-18 |
 | ✅ | 7c | Klart: portal, CRM och inloggningssidor i klinikens design, laddningsskärm med tassar vid inloggning, PWA-installation och offlinesida. | Design, Animationer/färger | M | 7b | Godkänt 2026-12-18 |
 | ⬜ | 7d | Tillägg (K13): Inför ett besök, Butik, Remiss och blogg i CRM. Koden är klar; `supabase/add-blog.sql` ska köras och de tre inläggen läggas in. | Utanför offerten | M | 7c | **Ja**: databas, godkänt 2026-12-18 |
-| ⬜ | 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
+| ⬜ | 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden. Koden är klar utom journalen (K6); `supabase/add-audit-and-notes.sql` ska köras. | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
 | ⬜ | 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
 | ⬜ | 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |
 | ⬜ | 11 | Vaccinationspåminnelser via Provet | Vaccinationspåminnelser | M | 6, [Info] om Provet | **Ja**: integration |

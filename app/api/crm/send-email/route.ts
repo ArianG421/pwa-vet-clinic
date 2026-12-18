@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAuthContext } from "@/lib/server/auth";
 import { isStaffRole } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { logAudit } from "@/lib/server/audit";
 import { RATE_LIMITS, checkRateLimit, tooManyRequests } from "@/lib/server/rate-limit";
 
 const sendEmailSchema = z.object({
@@ -95,5 +96,11 @@ export async function POST(request: Request) {
   }
 
   await supabase.from("crm_emails").insert({ ...logRow, status: "sent" });
+  // Who sent to whom is logged, not the subject or the text.
+  await logAudit(
+    auth,
+    "email.send",
+    profileId ? { type: "profile", id: profileId } : contactMessageId ? { type: "contact_message", id: contactMessageId } : null
+  );
   return NextResponse.json({ ok: true });
 }

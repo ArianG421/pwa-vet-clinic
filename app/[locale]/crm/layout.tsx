@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "@/lib/i18n/navigation";
 import { AppFooter } from "@/components/app-footer";
 import { CrmNav } from "@/components/crm/crm-nav";
+import { IdleGuard } from "@/components/crm/idle-guard";
 import { SignOutButton } from "@/components/sign-out-button";
 import { isAdminRole, isStaffRole } from "@/lib/auth/roles";
 import { getAuthContext } from "@/lib/server/auth";
@@ -30,6 +31,7 @@ export default async function CrmLayout({
 
   return (
     <>
+      {auth && <IdleGuard />}
       <CrmNav isAdmin={isAdminRole(auth?.role)} />
       <div className="bg-night text-white/75">
         <div className="site-container flex flex-wrap items-center justify-between gap-2 py-2 text-sm">

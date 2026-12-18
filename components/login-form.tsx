@@ -20,6 +20,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const redirect = safeRedirectPath(searchParams.get("redirect"));
   const linkError = searchParams.get("error") === "link";
+  const idleSignOut = searchParams.get("reason") === "idle";
 
   const [mode, setMode] = useState<Mode>("password");
   const [email, setEmail] = useState("");
@@ -120,6 +121,11 @@ export function LoginForm() {
     <AuthShell>
       <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-sm text-ink-muted">{t("subtitle")}</p>
+      {idleSignOut && (
+        <p role="status" className="mt-4 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          {t("idleSignedOut")}
+        </p>
+      )}
 
       <form onSubmit={isCode ? handleSendCode : handlePassword} className="mt-6 space-y-4">
         <Field id="email" label={t("email")}>

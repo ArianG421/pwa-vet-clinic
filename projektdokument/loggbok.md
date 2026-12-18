@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | **Steg 8 startat** med audit-logg, anteckningshistorik och automatisk utloggning av personal (varning efter 25 och utloggning efter 30 minuter). Journalens innehåll väntar på K6. | Beställaren | CRM, Säkerhet, Databas |
 | 2026-12-18 | **K13 delvis besvarad:** Inför ett besök, Butik (informationssida, ingen e-handel), Remiss och en blogg som personalen skriver i CRM byggs utöver offerten. Jobba hos oss, prislistan, nyhetsbrev och Instagramflöde står kvar i K13. | Beställaren | Omfattning, Design, Databas |
 | 2026-12-18 | Tvåstegsverifieringen behålls som den är: koden krävs vid varje ny inloggning, och en inloggad session behåller verifieringen. Ingen "kom ihåg enheten", eftersom den skulle kräva att databasens MFA-krav för personal lättas. | Beställaren | Säkerhet |
 | 2026-12-18 | Fixen för felsidan vid inloggning och utloggning (`217d72b`) mergas till main. | Beställaren | Drift, Portal |
@@ -57,6 +58,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 | # | Fråga | Typ | Varför det spelar roll | Vår rekommendation | Blockerar | Tillagd |
 |---|---|---|---|---|---|---|
+| K16 | **Hur länge audit-loggen sparas:** loggen visar vem i personalen som öppnat och ändrat vad. Den innehåller personuppgifter om personalen och kunderna. | Beslut | GDPR kräver att uppgifter inte sparas längre än nödvändigt. Vården behöver samtidigt kunna utreda incidenter i efterhand. | Spara loggen i 24 månader och radera äldre rader automatiskt. Tills kliniken har bestämt sig raderas ingenting. | Inget | 2026-12-18 |
 | K14 | **Remissadressen:** dagens sajt skickar remisser till `vellinge@veterinarkliniken.se`, en annan domän än klinikens `info@oresundsveterinarklinik.se`. | Info | Remisser innehåller journaler och ska komma fram till rätt inkorg. | Kliniken bekräftar adressen. Den ändras på ett ställe (`referralEmail` i `lib/site.ts`). | Inget | 2026-12-18 |
 | K15 | **Bloggbilderna:** omslaget till munhälsoinlägget kommer från Adobe Stock, och nyårsinlägget har kampanjbilder. | Info | Licensen för bilderna bör följa med till den nya sajten. | Kliniken bekräftar licensen, annars byter personalen bild i CRM. | Inget | 2026-12-18 |
 | K1 | **Domän:** har kliniken en egen domän som vi kan använda, eller ska en köpas? | Beslut och info | Utan domän kan vi inte koppla Resend. Inloggnings- och återställningsmejlen går då via Supabases inbyggda utskick (cirka 2 mejl per timme, på engelska, med Supabases avsändare). Domänen blir också sajtens adress. | Använd klinikens befintliga domän om den finns. Annars köp en (cirka 150–200 kr per år). Kliniken ska äga domänen. | Resend, svenska e-postmallar, lansering | 2026-12-18 |
@@ -72,6 +74,32 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
 | ~~K12~~ | ~~**Ny design enligt nuvarande sajt**~~ | — | — | **Besvarad 2026-12-18**, se beslutsloggen. | — | 2026-12-18 |
 | K13 | **Utöver offerten i designbygget (Inför ett besök, Butik, Remiss och Blogg är beslutade, se beslutsloggen):** fullständig prislista ("Våra priser"), Jobba hos oss, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+
+---
+
+## Steg 8 — CRM: audit-logg, anteckningshistorik och automatisk utloggning (pågår)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 8") · **Offertpost:** Personligt CRM
+
+**Gjort**
+- **Audit-logg:** servern loggar vem i personalen som gjort vad. Det gäller öppnade kundprofiler, lead-status, utskick, anteckningar, priser, erbjudanden, blogginlägg och teamändringar. Loggen sparar vem, vad, när och vilket objekt, men aldrig texten i anteckningar eller e-post (C58).
+- **Databasen** (`supabase/add-audit-and-notes.sql`): tabellen `audit_log` går bara att lägga till i. Ingen roll kan ändra rader, och bara admin med tvåstegsverifiering kan läsa dem. Filen har en rollback-del.
+- **CRM → Logg** (bara admin): händelserna, nyast först, med filter på händelse och personal och knappen "Visa fler".
+- **Anteckningar** i kundprofilen: personalen skriver interna anteckningar om kunden eller ett visst djur och ser vem som skrev vad och när. Anteckningar kan inte ändras i efterhand. Den som skrev en anteckning, eller en admin, kan ta bort den (C61). Databasen sätter författare och tid själv, så de går inte att förfalska.
+- **Automatisk utloggning:** personal får en varning efter 25 minuters inaktivitet och loggas ut efter 30. Aktivitet i en flik räknas för alla flikar. Inloggningssidan förklarar varför man loggades ut (C60). Utloggningen gäller i CRM och för personal i portalen, men inte för kunder.
+
+**Verifierat**
+- `tsc` och `eslint` utan fel, 185 enhetstester (8 nya för loggens filter av känsliga värden och inaktivitetstimern) och 154 av 154 e2e-tester gröna. Testerna täcker att `/crm/audit` och `/crm/blog` skickar utloggade till inloggningen och att meddelandet efter inaktivitet visas.
+
+**Avvikelser och kvar**
+- **SQL-filen är inte körd.** Supabase-verktyget svarar fortfarande "fetch failed". Tills filen är körd misslyckas loggskrivningen tyst (C59), och anteckningar och loggsidan visar fel. Efter körningen testar vi flödena med testkontot.
+- **Journalens innehåll** väntar på dialogen med kliniken (K6). Steget bockas därför inte av helt.
+- **Hur länge loggen sparas** är en fråga till kliniken (K16).
+
+**Driftåtgärder (beställaren)**
+- Kör `supabase/add-audit-and-notes.sql`, via Claude när verktyget fungerar eller i Supabase SQL-editorn. Kör `add-blog.sql` först om den inte redan är körd. Ordningen spelar ingen roll tekniskt.
+
+**Commits:** se git-loggen för denna post.
 
 ---
 

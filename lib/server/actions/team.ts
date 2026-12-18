@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/server/auth";
+import { logAudit } from "@/lib/server/audit";
 import { runAction, must, UserFacingError, type ActionResult } from "@/lib/server/action-result";
 import { RATE_LIMITS, checkRateLimit } from "@/lib/server/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -49,7 +50,8 @@ async function loadTarget(admin: ReturnType<typeof createAdminClient>, id: strin
 
 export async function getTeam(): Promise<ActionResult<TeamMember[]>> {
   return runAction("getTeam", async () => {
-    const { user } = await requireAdmin();
+    const ctx = await requireAdmin();
+    const { user } = ctx;
     const admin = createAdminClient();
     const rows = must(
       "getTeam",
@@ -90,7 +92,8 @@ export async function inviteTeamMember(input: {
   role: "staff" | "admin";
 }): Promise<ActionResult<{ invited: boolean }>> {
   return runAction("inviteTeamMember", async () => {
-    const { user } = await requireAdmin();
+    const ctx = await requireAdmin();
+    const { user } = ctx;
     const parsed = z
       .object({
         email: z.string().trim().toLowerCase().email().max(254),
@@ -127,13 +130,15 @@ export async function inviteTeamMember(input: {
       "inviteTeamMember.setRole",
       await admin.from("profiles").update({ role: parsed.role, disabled_at: null }).eq("id", targetId)
     );
+    await logAudit(ctx, "team.invite", { type: "profile", id: targetId }, { role: parsed.role, new_account: invited });
     return { invited };
   });
 }
 
 export async function setTeamRole(input: { userId: string; role: Role }): Promise<ActionResult<null>> {
   return runAction("setTeamRole", async () => {
-    const { user } = await requireAdmin();
+    const ctx = await requireAdmin();
+    const { user } = ctx;
     const parsed = z.object({ userId, role: teamRole }).parse(input);
     if (parsed.userId === user.id) throw new UserFacingError("You can't change your own role.");
 
@@ -147,6 +152,7 @@ export async function setTeamRole(input: { userId: string; role: Role }): Promis
     if (parsed.role === "client" && target.role !== "client") {
       must("setTeamRole.revoke", await admin.rpc("revoke_user_sessions", { p_user_id: parsed.userId }));
     }
+    await logAudit(ctx, "team.role", { type: "profile", id: parsed.userId }, { role_before: target.role, role_after: parsed.role });
     return null;
   });
 }
@@ -155,7 +161,8 @@ export async function setTeamRole(input: { userId: string; role: Role }): Promis
 // marks the profile, so staff powers end immediately.
 export async function setTeamMemberDisabled(input: { userId: string; disabled: boolean }): Promise<ActionResult<null>> {
   return runAction("setTeamMemberDisabled", async () => {
-    const { user } = await requireAdmin();
+    const ctx = await requireAdmin();
+    const { user } = ctx;
     const parsed = z.object({ userId, disabled: z.boolean() }).parse(input);
     if (parsed.userId === user.id) throw new UserFacingError("You can't disable your own account.");
 
@@ -182,6 +189,7 @@ export async function setTeamMemberDisabled(input: { userId: string; disabled: b
     if (parsed.disabled) {
       must("setTeamMemberDisabled.revoke", await admin.rpc("revoke_user_sessions", { p_user_id: parsed.userId }));
     }
+    await logAudit(ctx, parsed.disabled ? "team.disable" : "team.enable", { type: "profile", id: parsed.userId });
     return null;
   });
 }
@@ -190,7 +198,8 @@ export async function setTeamMemberDisabled(input: { userId: string; disabled: b
 // factors and signs them out. At the next sign-in they set up a new one.
 export async function resetTeamMemberMfa(input: { userId: string }): Promise<ActionResult<null>> {
   return runAction("resetTeamMemberMfa", async () => {
-    const { user } = await requireAdmin();
+    const ctx = await requireAdmin();
+    const { user } = ctx;
     const parsed = z.object({ userId }).parse(input);
     if (parsed.userId === user.id) throw new UserFacingError("You can't reset your own two-step verification.");
 
@@ -202,6 +211,7 @@ export async function resetTeamMemberMfa(input: { userId: string }): Promise<Act
       if (deleteError) throw new UserFacingError("The account could not be updated. Please try again.");
     }
     must("resetTeamMemberMfa.revoke", await admin.rpc("revoke_user_sessions", { p_user_id: parsed.userId }));
+    await logAudit(ctx, "team.reset_mfa", { type: "profile", id: parsed.userId });
     return null;
   });
 }

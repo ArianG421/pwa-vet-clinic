@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/server/auth";
+import { logAudit } from "@/lib/server/audit";
 import { must, runAction, UserFacingError, type ActionResult } from "@/lib/server/action-result";
 import { readImageUpload } from "@/lib/server/storage";
 import { POST_IMAGE_BUCKET, SLUG_PATTERN, slugify, type PostRow } from "@/lib/blog";
@@ -70,7 +71,8 @@ export async function getCrmPosts(): Promise<ActionResult<PostRow[]>> {
 // Creates a post when postId is null, otherwise updates it. Returns the row.
 export async function savePost(postId: string | null, input: PostInput): Promise<ActionResult<PostRow>> {
   return runAction("savePost", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const values = postInput.parse(input);
     const result =
       postId === null
@@ -79,6 +81,10 @@ export async function savePost(postId: string | null, input: PostInput): Promise
     if ((result.error as { code?: string } | null)?.code === "23505") throw new UserFacingError(SLUG_TAKEN);
     const row = must("savePost", result) as PostRow;
     refreshBlog();
+    await logAudit(ctx, postId === null ? "post.create" : "post.update", { type: "post", id: row.id }, {
+      title: row.title_sv,
+      published: row.published,
+    });
     return row;
   });
 }
@@ -94,19 +100,22 @@ async function currentImagePath(supabase: Client, postId: string) {
 
 export async function deletePost(postId: string): Promise<ActionResult<null>> {
   return runAction("deletePost", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(postId);
     const imagePath = await currentImagePath(supabase, target);
     must("deletePost", await supabase.from("posts").delete().eq("id", target));
     if (imagePath) await supabase.storage.from(POST_IMAGE_BUCKET).remove([imagePath]);
     refreshBlog();
+    await logAudit(ctx, "post.delete", { type: "post", id: target });
     return null;
   });
 }
 
 export async function uploadPostImage(postId: string, formData: FormData): Promise<ActionResult<string>> {
   return runAction("uploadPostImage", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(postId);
     const { bytes, type } = await readImageUpload(formData);
     const oldPath = await currentImagePath(supabase, target);
@@ -119,18 +128,21 @@ export async function uploadPostImage(postId: string, formData: FormData): Promi
     must("uploadPostImage", await supabase.from("posts").update({ image_path: path }).eq("id", target));
     if (oldPath) await supabase.storage.from(POST_IMAGE_BUCKET).remove([oldPath]);
     refreshBlog();
+    await logAudit(ctx, "post.image", { type: "post", id: target }, { change: "uploaded" });
     return path;
   });
 }
 
 export async function removePostImage(postId: string): Promise<ActionResult<null>> {
   return runAction("removePostImage", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(postId);
     const oldPath = await currentImagePath(supabase, target);
     must("removePostImage", await supabase.from("posts").update({ image_path: null }).eq("id", target));
     if (oldPath) await supabase.storage.from(POST_IMAGE_BUCKET).remove([oldPath]);
     refreshBlog();
+    await logAudit(ctx, "post.image", { type: "post", id: target }, { change: "removed" });
     return null;
   });
 }

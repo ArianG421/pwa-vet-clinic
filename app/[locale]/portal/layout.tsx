@@ -2,6 +2,7 @@ import { LayoutDashboard } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { AppFooter } from "@/components/app-footer";
+import { IdleGuard } from "@/components/crm/idle-guard";
 import { PortalNav } from "@/components/portal/portal-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { isStaffRole } from "@/lib/auth/roles";
@@ -17,6 +18,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <>
+      {isStaffRole(role) && <IdleGuard />}
       <PortalNav />
       {user && (
         <div className="border-b border-black/5 bg-beige">

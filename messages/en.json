@@ -435,7 +435,8 @@
     "linkError": "That link has expired or was already used. Log in, or ask for a new link.",
     "backToSite": "← Back to the site",
     "notConfigured": "This demo's backend isn't connected yet — check back shortly.",
-    "completing": "Signing you in…"
+    "completing": "Signing you in…",
+    "idleSignedOut": "You were signed out after 30 minutes of inactivity. Sign in again to continue."
   },
   "portal": {
     "nav": {
@@ -699,7 +700,8 @@
       "pricing": "Pricing",
       "team": "Team",
       "sectionLabel": "Staff",
-      "blog": "Blog"
+      "blog": "Blog",
+      "audit": "Log"
     },
     "layout": {
       "staffTools": "Staff tools — visible to staff accounts only"
@@ -927,6 +929,57 @@
         "saving": "Saving…",
         "saved": "Saved.",
         "cancel": "Close"
+      }
+    },
+    "notes": {
+      "title": "Notes",
+      "hint": "Internal notes. The customer can't see them. They can't be edited afterwards, only deleted by the author or an administrator.",
+      "newNote": "New note",
+      "placeholder": "Write a note…",
+      "about": "About",
+      "wholeCustomer": "The whole customer",
+      "add": "Save note",
+      "empty": "No notes yet.",
+      "formerStaff": "Former staff",
+      "delete": "Delete",
+      "confirmDelete": "Delete this note? This can't be undone."
+    },
+    "idle": {
+      "title": "Are you still there?",
+      "body": "You've been inactive for a while. For security you'll be signed out automatically when the time below runs out.",
+      "stay": "Keep working",
+      "signOut": "Sign out now"
+    },
+    "audit": {
+      "title": "Log",
+      "intro": "See which staff member did what in the CRM: opened customer profiles, changes, emails and notes. The log can't be edited. The content of notes and emails isn't stored here.",
+      "filterAction": "Event",
+      "filterActor": "Staff",
+      "all": "All",
+      "empty": "No events.",
+      "loadMore": "Show more",
+      "unknownActor": "Unknown",
+      "deletedCustomer": "Deleted customer",
+      "actions": {
+        "customer_view": "Opened customer profile",
+        "lead_status": "Changed lead status",
+        "email_send": "Sent email",
+        "note_add": "Added note",
+        "note_delete": "Deleted note",
+        "price_update": "Changed price",
+        "offer_create": "Created offer",
+        "offer_update": "Updated offer",
+        "offer_delete": "Deleted offer",
+        "offer_image": "Changed offer image",
+        "post_create": "Created blog post",
+        "post_update": "Updated blog post",
+        "post_delete": "Deleted blog post",
+        "post_image": "Changed blog image",
+        "team_invite": "Invited staff",
+        "team_role": "Changed role",
+        "team_disable": "Disabled account",
+        "team_enable": "Enabled account",
+        "team_reset_mfa": "Reset two-step verification"
       }
     }
   },

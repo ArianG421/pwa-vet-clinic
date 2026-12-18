@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { requireStaff } from "@/lib/server/auth";
+import { logAudit } from "@/lib/server/audit";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { readImageUpload } from "@/lib/server/storage";
 import { updateTag } from "next/cache";
@@ -71,7 +72,8 @@ export async function getCrmOffers(): Promise<ActionResult<CrmOffersData>> {
 // Creates an offer when offerId is null, otherwise updates it. Returns the id.
 export async function saveOffer(offerId: string | null, input: OfferInput): Promise<ActionResult<string>> {
   return runAction("saveOffer", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const values = offerInput.parse(input);
     let savedId: string;
     if (offerId === null) {
@@ -82,6 +84,10 @@ export async function saveOffer(offerId: string | null, input: OfferInput): Prom
       must("saveOffer", await supabase.from("offers").update(values).eq("id", savedId).select("id").single());
     }
     updateTag(ASSISTANT_INDEX_TAG);
+    await logAudit(ctx, offerId === null ? "offer.create" : "offer.update", { type: "offer", id: savedId }, {
+      title: values.title_sv,
+      published: values.published,
+    });
     return savedId;
   });
 }
@@ -96,19 +102,22 @@ async function currentImagePath(supabase: Awaited<ReturnType<typeof requireStaff
 
 export async function deleteOffer(offerId: string): Promise<ActionResult<null>> {
   return runAction("deleteOffer", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(offerId);
     const imagePath = await currentImagePath(supabase, target);
     must("deleteOffer", await supabase.from("offers").delete().eq("id", target));
     if (imagePath) await supabase.storage.from("offer-images").remove([imagePath]);
     updateTag(ASSISTANT_INDEX_TAG);
+    await logAudit(ctx, "offer.delete", { type: "offer", id: target });
     return null;
   });
 }
 
 export async function uploadOfferImage(offerId: string, formData: FormData): Promise<ActionResult<null>> {
   return runAction("uploadOfferImage", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(offerId);
     const { bytes, type } = await readImageUpload(formData);
     const oldPath = await currentImagePath(supabase, target);
@@ -122,17 +131,20 @@ export async function uploadOfferImage(offerId: string, formData: FormData): Pro
     );
     must("uploadOfferImage", await supabase.from("offers").update({ image_path: path }).eq("id", target));
     if (oldPath) await supabase.storage.from("offer-images").remove([oldPath]);
+    await logAudit(ctx, "offer.image", { type: "offer", id: target }, { change: "uploaded" });
     return null;
   });
 }
 
 export async function removeOfferImage(offerId: string): Promise<ActionResult<null>> {
   return runAction("removeOfferImage", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
     const target = id.parse(offerId);
     const oldPath = await currentImagePath(supabase, target);
     must("removeOfferImage", await supabase.from("offers").update({ image_path: null }).eq("id", target));
     if (oldPath) await supabase.storage.from("offer-images").remove([oldPath]);
+    await logAudit(ctx, "offer.image", { type: "offer", id: target }, { change: "removed" });
     return null;
   });
 }

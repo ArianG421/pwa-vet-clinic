@@ -50,7 +50,7 @@ test.describe("public pages", () => {
 });
 
 test.describe("private pages fail closed when signed out", () => {
-  for (const path of ["/portal", "/portal/account", "/portal/offers", "/crm", "/crm/team", "/crm/offers", "/mfa", "/sv/portal", "/sv/crm"]) {
+  for (const path of ["/portal", "/portal/account", "/portal/offers", "/crm", "/crm/team", "/crm/offers", "/crm/blog", "/crm/audit", "/mfa", "/sv/portal", "/sv/crm"]) {
     test(`${path} redirects to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?redirect=/);
@@ -68,6 +68,13 @@ test.describe("private pages fail closed when signed out", () => {
 });
 
 test.describe("account pages", () => {
+  test("login explains an automatic sign-out after inactivity", async ({ page }) => {
+    await page.goto("/sv/login?reason=idle");
+    await expect(page.getByRole("status")).toContainText("inaktiv i 30 minuter");
+    await page.goto("/sv/login");
+    await expect(page.getByText("inaktiv i 30 minuter")).toHaveCount(0);
+  });
+
   test("login asks for email and password and links to sign-up and reset", async ({ page }) => {
     await page.goto("/sv/login");
     await expect(page.getByLabel("E-post")).toBeVisible();

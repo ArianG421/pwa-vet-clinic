@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone, ShieldAlert, User, X } from "lucide-react";
 import { getCustomerPets } from "@/lib/server/actions/crm";
 import { PawLoader } from "@/components/paw-loader";
+import { CustomerNotes } from "@/components/crm/customer-notes";
 import type { CustomerActivity } from "@/lib/crm-activity";
 import type { Pet } from "@/lib/supabase/types";
 
@@ -30,10 +31,10 @@ export function CustomerProfileModal({
   }, [profile.id]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg rounded-3xl bg-surface p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="customer-profile-title">
+      <div className="max-h-[calc(100vh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl bg-surface p-6 shadow-xl">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-ink">{t("title")}</h2>
+          <h2 id="customer-profile-title" className="text-lg font-semibold text-ink">{t("title")}</h2>
           <button type="button" onClick={onClose} aria-label={t("close")} className="text-ink-muted hover:text-ink">
             <X className="h-5 w-5" />
           </button>
@@ -101,6 +102,8 @@ export function CustomerProfileModal({
             </div>
           )}
         </div>
+
+        <CustomerNotes ownerId={profile.id} pets={pets ?? []} />
       </div>
     </div>
   );

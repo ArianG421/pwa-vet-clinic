@@ -435,7 +435,8 @@
     "linkError": "Länken har gått ut eller redan använts. Logga in, eller be om en ny länk.",
     "backToSite": "← Tillbaka till webbplatsen",
     "notConfigured": "Den här demons backend är inte ansluten än — kom tillbaka snart.",
-    "completing": "Loggar in…"
+    "completing": "Loggar in…",
+    "idleSignedOut": "Du loggades ut eftersom du varit inaktiv i 30 minuter. Logga in igen för att fortsätta."
   },
   "portal": {
     "nav": {
@@ -699,7 +700,8 @@
       "pricing": "Priser",
       "team": "Team",
       "sectionLabel": "Personal",
-      "blog": "Blogg"
+      "blog": "Blogg",
+      "audit": "Logg"
     },
     "layout": {
       "staffTools": "Personalverktyg — synligt endast för personalkonton"
@@ -927,6 +929,57 @@
         "saving": "Sparar…",
         "saved": "Sparat.",
         "cancel": "Stäng"
+      }
+    },
+    "notes": {
+      "title": "Anteckningar",
+      "hint": "Interna anteckningar. Kunden ser dem inte. De kan inte ändras i efterhand, bara tas bort av den som skrev dem eller av en administratör.",
+      "newNote": "Ny anteckning",
+      "placeholder": "Skriv en anteckning…",
+      "about": "Gäller",
+      "wholeCustomer": "Hela kunden",
+      "add": "Spara anteckning",
+      "empty": "Inga anteckningar ännu.",
+      "formerStaff": "Tidigare personal",
+      "delete": "Ta bort",
+      "confirmDelete": "Ta bort anteckningen? Det går inte att ångra."
+    },
+    "idle": {
+      "title": "Är du kvar?",
+      "body": "Du har varit inaktiv en stund. Av säkerhetsskäl loggas du ut automatiskt när tiden nedan har gått ut.",
+      "stay": "Fortsätt arbeta",
+      "signOut": "Logga ut nu"
+    },
+    "audit": {
+      "title": "Logg",
+      "intro": "Här ser du vem i personalen som har gjort vad i CRM: öppnade kundprofiler, ändringar, utskick och anteckningar. Loggen kan inte ändras. Innehållet i anteckningar och e-post sparas inte här.",
+      "filterAction": "Händelse",
+      "filterActor": "Personal",
+      "all": "Alla",
+      "empty": "Inga händelser.",
+      "loadMore": "Visa fler",
+      "unknownActor": "Okänd",
+      "deletedCustomer": "Borttagen kund",
+      "actions": {
+        "customer_view": "Öppnade kundprofil",
+        "lead_status": "Ändrade lead-status",
+        "email_send": "Skickade e-post",
+        "note_add": "Lade till anteckning",
+        "note_delete": "Tog bort anteckning",
+        "price_update": "Ändrade pris",
+        "offer_create": "Skapade erbjudande",
+        "offer_update": "Ändrade erbjudande",
+        "offer_delete": "Tog bort erbjudande",
+        "offer_image": "Ändrade erbjudandebild",
+        "post_create": "Skapade blogginlägg",
+        "post_update": "Ändrade blogginlägg",
+        "post_delete": "Tog bort blogginlägg",
+        "post_image": "Ändrade bloggbild",
+        "team_invite": "Bjöd in personal",
+        "team_role": "Ändrade roll",
+        "team_disable": "Stängde av konto",
+        "team_enable": "Aktiverade konto",
+        "team_reset_mfa": "Återställde tvåstegsverifiering"
       }
     }
   },

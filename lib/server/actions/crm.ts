@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { requireStaff } from "@/lib/server/auth";
+import { logAudit } from "@/lib/server/audit";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { computeCustomerActivity, type CustomerActivity } from "@/lib/crm-activity";
 import { buildLeads, type Lead } from "@/lib/crm-leads";
@@ -75,21 +76,28 @@ const leadStatusInput = z.object({
 
 export async function setLeadStatus(source: Lead["source"], leadId: string, status: LeadStatus): Promise<ActionResult<null>> {
   return runAction("setLeadStatus", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
     const input = leadStatusInput.parse({ source, id: leadId, status });
     const table = input.source === "customer" ? "profiles" : "contact_messages";
-    must("setLeadStatus", await supabase.from(table).update({ lead_status: input.status }).eq("id", input.id));
+    must("setLeadStatus", await ctx.supabase.from(table).update({ lead_status: input.status }).eq("id", input.id));
+    await logAudit(ctx, "lead.status", { type: input.source === "customer" ? "profile" : "contact_message", id: input.id }, {
+      status: input.status,
+    });
     return null;
   });
 }
 
 export async function getCustomerPets(ownerId: string): Promise<ActionResult<Pet[]>> {
   return runAction("getCustomerPets", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
+    const { supabase } = ctx;
+    const owner = id.parse(ownerId);
     const pets = must(
       "getCustomerPets",
-      await supabase.from("pets").select("*").eq("owner_id", id.parse(ownerId)).order("created_at", { ascending: true })
+      await supabase.from("pets").select("*").eq("owner_id", owner).order("created_at", { ascending: true })
     ) as Pet[];
+    // Opening a customer's profile is logged: it shows personal data.
+    await logAudit(ctx, "customer.view", { type: "profile", id: owner });
     const urls = await signPaths(supabase, "pet-photos", pets.map((p) => p.photo_path));
     return pets.map((p) => ({ ...p, photo_url: p.photo_path ? (urls.get(p.photo_path) ?? null) : null }));
   });
@@ -122,12 +130,23 @@ const servicePriceInput = z
 
 export async function updateServicePrice(serviceId: string, priceFrom: number, priceTo: number): Promise<ActionResult<null>> {
   return runAction("updateServicePrice", async () => {
-    const { supabase } = await requireStaff();
+    const ctx = await requireStaff();
     const input = servicePriceInput.parse({ id: serviceId, priceFrom, priceTo });
+    const before = must(
+      "updateServicePrice",
+      await ctx.supabase.from("services").select("name, price_from, price_to").eq("id", input.id).single()
+    ) as { name: string; price_from: number | null; price_to: number | null };
     must(
       "updateServicePrice",
-      await supabase.from("services").update({ price_from: input.priceFrom, price_to: input.priceTo }).eq("id", input.id)
+      await ctx.supabase.from("services").update({ price_from: input.priceFrom, price_to: input.priceTo }).eq("id", input.id)
     );
+    await logAudit(ctx, "price.update", { type: "service", id: input.id }, {
+      service: before.name,
+      from_before: before.price_from,
+      to_before: before.price_to,
+      from_after: input.priceFrom,
+      to_after: input.priceTo,
+    });
     // The AI assistant quotes prices; drop its cached copy.
     updateTag(ASSISTANT_INDEX_TAG);
     return null;
