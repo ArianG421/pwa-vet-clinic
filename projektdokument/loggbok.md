@@ -9,7 +9,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
-## Steg 2 — Inloggning och roller (koden är klar, driftsättning väntar)
+## Steg 2 — Inloggning och roller ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 2") · **Offertpost:** fördelas (portal/CRM)
 
@@ -52,11 +52,24 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
   - Att `/mfa` och `/crm/team` kräver inloggning.
 - `tsc` och `eslint` ger 0 fel. Sidorna är granskade i mobilvy.
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Kör `supabase/add-roles-and-mfa.sql` på Vetbonus.
-2. Gör beställarens personalkonto till admin.
-3. Lägg in e-postmallarna och de tillåtna adresserna enligt `supabase/auth-email-templates.md`.
-4. Merga till `main`. Steg 1 och 4 ska göras tätt efter varandra, eftersom den gamla koden saknar MFA-flödet och den nya koden läser `disabled_at`.
+**Driftsättning** (godkänd: "Kör alla fyra")
+1. ✅ Säkerhetskopierade funktionerna `is_staff` och `guard_profile_update` samt hela Auth-konfigurationen för e-post och adresser.
+2. ✅ Körde `add-roles-and-mfa.sql` på Vetbonus. Beställarens personalkonto blev admin i samma transaktion. Verifierat: de tre nya funktionerna och kolumnen `disabled_at` finns, rollvillkoret tillåter `admin` och kontot har rollen `admin`.
+3. ⚠️ **E-postmallarna gick inte att spara.** Supabases gratisplan kräver en egen SMTP-tjänst för egna mallar. Lösningen:
+   - `/auth/confirm` hanterar också standardmallarnas länkformat: `?code=` för registrering och återställning, och `#access_token=` för inbjudningar via `/auth/complete`.
+   - De tillåtna adresserna är uppdaterade (`localhost/**`, `pwa-vet-clinic-tan.vercel.app/auth/**` och förhandsmönstret).
+   - Mallarna läggs in när Resend-SMTP är på plats (rek. 5).
+4. ✅ Fast-forward av `main` till `a89036b`, och Vercels produktionsbygge lyckades. Kontrollerat på produktionen:
+   - Alla privata sidor skickar till inloggningen och har `noindex`.
+   - En ogiltig länk och ett försök att omdirigera till en annan sajt leder båda till `/login?error=link`.
+   - Inloggning med fel lösenord ger "E-postadressen eller lösenordet stämmer inte".
+   - Sidan för lösenordsåterställning laddar.
+- E2E-testerna är fler sedan tidigare: 70/70.
+
+**Kvar**
+- Beställaren loggar in, aktiverar MFA och bjuder in Daniel och klinikchefen från `/crm/team`.
+- Supabases inbyggda e-post klarar bara några få mejl i timmen. Resend-SMTP behövs innan riktiga kunder registrerar sig (rek. 5).
+- Standardmejlen är på engelska tills egna mallar kan sparas.
 
 ---
 
