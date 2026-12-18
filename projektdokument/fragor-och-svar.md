@@ -29,7 +29,7 @@ Om ett svar ändras: uppdatera det här, skriv det nya svaret och datumet under 
 
 > Ja det kan du göra, tänk på att allt vi har pratat om fram tills nu också spelar roll men att vi gör viktiga justeringar.
 
-**Tillämpning:** planen finns i `docs/genomforandeplan.md`. Den tar också hänsyn till det vi bestämde tidigare: betalningsberedskap, månadens deal, möjligheten att flytta från Supabase och hosting.
+**Tillämpning:** planen finns i `projektdokument/genomforandeplan.md`. Den tar också hänsyn till det vi bestämde tidigare: betalningsberedskap, månadens deal, möjligheten att flytta från Supabase och hosting.
 
 ## Provet
 
