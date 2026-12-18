@@ -13,8 +13,7 @@ export function useSubscription() {
   const [subscription, setSubscription] = useState<SubscriptionRow | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getMySubscription();
+  const apply = useCallback((result: Awaited<ReturnType<typeof getMySubscription>>) => {
     if (result.error !== null) {
       setError(result.error);
       setSubscription(null);
@@ -24,9 +23,18 @@ export function useSubscription() {
     setSubscription(result.data.subscription);
   }, []);
 
+  const load = useCallback(async () => apply(await getMySubscription()), [apply]);
+
+  // Fetch on mount. The flag drops a response that arrives after unmount.
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getMySubscription().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
 
   const subscribe = useCallback(
     async (tierId: string) => {

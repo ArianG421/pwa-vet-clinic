@@ -14,8 +14,7 @@ export function useCrmPricing() {
   const [tiers, setTiers] = useState<SubscriptionTierRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getCrmPricing();
+  const apply = useCallback((result: Awaited<ReturnType<typeof getCrmPricing>>) => {
     if (result.error !== null) {
       setError(result.error);
       return;
@@ -25,9 +24,18 @@ export function useCrmPricing() {
     setTiers(result.data.tiers);
   }, []);
 
+  const load = useCallback(async () => apply(await getCrmPricing()), [apply]);
+
+  // Fetch on mount. The flag drops a response that arrives after unmount.
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getCrmPricing().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
 
   // The server action also refreshes the AI assistant's cached prices.
   const updateServicePrice = useCallback(

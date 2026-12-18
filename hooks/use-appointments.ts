@@ -14,8 +14,7 @@ export function useAppointments() {
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getMyAppointments();
+  const apply = useCallback((result: Awaited<ReturnType<typeof getMyAppointments>>) => {
     if (result.error !== null) {
       setError(result.error);
       return;
@@ -25,9 +24,18 @@ export function useAppointments() {
     setServices(result.data.services);
   }, []);
 
+  const load = useCallback(async () => apply(await getMyAppointments()), [apply]);
+
+  // Fetch on mount. The flag drops a response that arrives after unmount.
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getMyAppointments().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
 
   const bookAppointment = useCallback(
     async (petId: string, serviceId: string, requestedAtIso: string) => {

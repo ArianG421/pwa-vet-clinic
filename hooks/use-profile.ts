@@ -17,16 +17,24 @@ export function useProfile() {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getMyProfile();
+  const apply = useCallback((result: Awaited<ReturnType<typeof getMyProfile>>) => {
     if (result.error !== null) setError(result.error);
     else setProfile(result.data);
     setLoaded(true);
   }, []);
 
+  const load = useCallback(async () => apply(await getMyProfile()), [apply]);
+
+  // Fetch on mount. The flag drops a response that arrives after unmount.
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getMyProfile().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
 
   const updateProfile = useCallback(
     async (input: ProfileInput) => {

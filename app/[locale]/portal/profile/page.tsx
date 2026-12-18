@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Camera, Loader2, PawPrint, User } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
@@ -28,15 +28,21 @@ export default function ProfilePage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    if (!profile) return;
-    setFullName(profile.full_name ?? "");
-    setPhone(profile.phone ?? "");
-    setAddress(profile.address ?? "");
-    setEmergencyName(profile.emergency_contact_name ?? "");
-    setEmergencyPhone(profile.emergency_contact_phone ?? "");
-    setPreferredContact(profile.preferred_contact);
-  }, [profile]);
+  // Copy the loaded profile into the form whenever a new one arrives. Done
+  // during render (React's "adjust state when a prop changes" pattern) rather
+  // than in an effect, which would render the empty form once first.
+  const [formProfile, setFormProfile] = useState(profile);
+  if (profile !== formProfile) {
+    setFormProfile(profile);
+    if (profile) {
+      setFullName(profile.full_name ?? "");
+      setPhone(profile.phone ?? "");
+      setAddress(profile.address ?? "");
+      setEmergencyName(profile.emergency_contact_name ?? "");
+      setEmergencyPhone(profile.emergency_contact_phone ?? "");
+      setPreferredContact(profile.preferred_contact);
+    }
+  }
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

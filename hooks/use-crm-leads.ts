@@ -12,8 +12,7 @@ export function useCrmLeads() {
   const [emailLog, setEmailLog] = useState<CrmEmailRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getCrmLeads();
+  const apply = useCallback((result: Awaited<ReturnType<typeof getCrmLeads>>) => {
     if (result.error !== null) {
       setError(result.error);
       return;
@@ -22,9 +21,18 @@ export function useCrmLeads() {
     setEmailLog(result.data.emailLog);
   }, []);
 
+  const load = useCallback(async () => apply(await getCrmLeads()), [apply]);
+
+  // Fetch on mount. The flag drops a response that arrives after unmount.
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getCrmLeads().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
 
   const setLeadStatus = useCallback(
     async (lead: Lead, status: LeadStatus) => {

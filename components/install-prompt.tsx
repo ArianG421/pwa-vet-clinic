@@ -44,7 +44,10 @@ export function InstallPrompt() {
     if (isStandalone()) return;
     if (window.localStorage.getItem(DISMISS_KEY) === "1") return;
 
+    // Browser-only checks (user agent, display mode, localStorage) have to
+    // run after hydration, so the state is set here rather than initially.
     if (isIOS()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setManual("ios");
       setVisible(true);
       return;

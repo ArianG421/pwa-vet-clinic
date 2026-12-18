@@ -24,7 +24,10 @@ export function useLoyalty() {
     }
   }, [t]);
 
+  // localStorage only exists in the browser, so it is read after hydration.
+  // Temporary: loyalty moves to the database in step 5.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTransactions(loadTransactions());
     // Only load once on mount — re-running on every `t` identity change
     // (new function reference each render) would clobber in-progress state.
