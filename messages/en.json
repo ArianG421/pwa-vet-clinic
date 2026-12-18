@@ -36,23 +36,34 @@
     "offers": "Offers",
     "about": "About",
     "faq": "FAQ",
-    "contact": "Contact",
-    "clientLogin": "Client Login",
+    "contact": "Contact & opening hours",
+    "clientLogin": "Log in",
     "bookVisit": "Book a visit",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "home": "Home",
+    "weOffer": "Our services",
+    "allServices": "All services",
+    "aboutMenu": "About us",
+    "aboutClinic": "About the clinic",
+    "team": "Our team",
+    "primary": "Main menu",
+    "topBarHours": "Monday–Friday: 8 AM–5 PM",
+    "onlineBooking": "Book online",
+    "callUs": "Call us {phone}"
   },
   "footer": {
-    "explore": "Explore",
-    "hours": "Hours",
     "contact": "Contact",
-    "latestFromSocial": "Follow us on social media",
-    "demoNotice": "© {year} {siteName}. Demo build — not a real clinic.",
     "social": {
       "instagram": "Photos from the clinic and our patients.",
       "facebook": "News, opening hours and pet care tips.",
       "opensNewTab": "(opens in a new tab)"
     },
-    "findUs": "Find us"
+    "findUs": "Find us",
+    "tagline": "Personal, reliable veterinary care in Vellinge since 2016, just 15 minutes from Malmö.",
+    "opensNewTab": "(opens in a new tab)",
+    "linksHeading": "Links",
+    "hoursLine": "Monday – Friday: 8:00 AM – 5:00 PM",
+    "copyright": "© {year} {siteName} Vellinge. All rights reserved."
   },
   "assistant": {
     "trigger": "Search or ask a question",
@@ -84,6 +95,9 @@
       "login": {
         "title": "Log in or create account",
         "keywords": "login log in sign up create account member portal client account register"
+      },
+      "team": {
+        "keywords": "team staff veterinarians nurses who works"
       }
     },
     "tabs": {
@@ -115,41 +129,60 @@
     }
   },
   "home": {
-    "badge": "Now booking online, 24/7",
-    "heroBody": "From wellness checks to emergency care, {siteName} pairs modern medicine with a client portal that keeps your pets, appointments and reminders in one place.",
-    "loginOrCreateAccount": "Log in or create account",
-    "bookAppointment": "Book an appointment",
-    "exploreServices": "Explore services",
-    "features": {
-      "sameWeek": {
-        "label": "Same-week appointments",
-        "detail": "Book online around the clock"
-      },
-      "inHouse": {
-        "label": "In-house diagnostics",
-        "detail": "Results in under an hour"
-      },
-      "memberPlans": {
-        "label": "Deal of the month",
-        "detail": "A new offer every month"
-      },
-      "triageLine": {
-        "label": "24/7 triage line",
-        "detail": "For existing clients"
-      }
+    "hero": {
+      "slides": [
+        {
+          "eyebrow": "Welcome to",
+          "heading": "Öresunds Veterinärklinik in Vellinge"
+        },
+        {
+          "eyebrow": "For your pet",
+          "heading": "Veterinary care with compassion and expertise"
+        },
+        {
+          "eyebrow": "What we offer",
+          "heading": "Advanced veterinary and preventive care for your pet"
+        }
+      ],
+      "region": "Slideshow about the clinic",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "goTo": "Show slide {number}",
+      "pause": "Pause the slideshow",
+      "play": "Play the slideshow",
+      "cta": "Book online"
     },
-    "whySection": {
-      "eyebrow": "Why Öresunds",
-      "heading": "A few reasons pet parents stick around"
+    "intro": {
+      "heading": "Öresunds Veterinärklinik in Vellinge",
+      "lead": "Welcome to us with your pet!",
+      "body": "Whether your pet is ill or needs preventive care, we want to be your natural choice. We are a well-equipped veterinary clinic whose expertise and long combined experience let us give you and your four-legged friend caring, reliable treatment. From vaccinations, dental care and neutering to advanced surgery. <contact>Contact us</contact> with your questions and we will help!",
+      "hoursHeading": "Opening hours",
+      "hours": "Mon–Fri 8:00 AM–5:00 PM (phones open from 7:45 AM)",
+      "emergency": "Emergency care",
+      "call": "Call us {phone}",
+      "imageAlt": "A vet at the clinic hugging a black dog"
     },
-    "categories": {
-      "heading": "Care, organized by category",
-      "body": "Everything from routine wellness to advanced orthopedic surgery, under one roof.",
-      "viewAll": "View all"
+    "about": {
+      "eyebrow": "Complete care for your pet",
+      "heading": "Services and care with your pet in focus",
+      "p1": "Öresunds Veterinärklinik in Vellinge offers high-quality veterinary care at fair prices, where both you and your pet feel seen and looked after.",
+      "p2": "We opened in autumn 2016 as an independent clinic in modern premises.",
+      "bullets": [
+        "Separate waiting rooms for dogs and cats",
+        "Care tailored to your pet's needs",
+        "Advanced equipment, like an animal hospital's, and our own laboratory for fast diagnosis and treatment"
+      ],
+      "p3": "Our dedicated, experienced team makes patients and their owners feel safe, and involves you in every decision. Even pets who are nervous of the vet find it calm here.",
+      "p4": "We are proud of our expertise and service and look forward to becoming your natural choice for your four-legged friends.",
+      "more": "More about the clinic"
+    },
+    "services": {
+      "eyebrow": "What Öresunds Veterinärklinik offers",
+      "heading": "High-quality, caring veterinary medicine in Vellinge"
     },
     "portalPitch": {
-      "heading": "A client portal that actually saves you a phone call",
-      "body": "Install {shortName} to your home screen and manage everything from your phone — no app store required.",
+      "heading": "Everything about your pet, on your phone",
+      "body": "Add {shortName} to your home screen and handle most things yourself, without downloading an app.",
       "bullets": [
         "Book, reschedule, or cancel appointments in a few taps",
         "Keep every pet's profile, vaccine history, and notes in one place",
@@ -158,103 +191,23 @@
       ],
       "createAccount": "Create your account",
       "dealTitle": "Deal of the month",
-      "dealBody": "A new offer every month, chosen by the clinic.",
-      "dealLink": "See this month's deal"
+      "dealBody": "Each month the clinic picks an offer, for example on vaccination or dental care. Customers with an account sometimes see more offers.",
+      "dealLink": "See this month's deal",
+      "eyebrow": "My pages",
+      "dealHeading": "A new offer every month"
     },
-    "hero": {
-      "slides": {
-        "vetExamDachshund": {
-          "alt": "A veterinarian gently examining a dachshund on an exam table",
-          "eyebrow": "Thorough, unhurried exams",
-          "title": "Every visit gets a full nose-to-tail check",
-          "body": "No rushing, no guessing — just a vet who takes the time to look closely."
-        },
-        "puppiesTugOfWar": {
-          "alt": "Three puppies playing tug-of-war with a stick outdoors",
-          "eyebrow": "Endearing, every time",
-          "title": "Happy, healthy, and a little bit wild",
-          "body": "Preventive care today means more zoomies and tug-of-war tomorrow."
-        },
-        "vetInjectionDog": {
-          "alt": "A veterinarian giving a small dog an injection",
-          "eyebrow": "Fear-free handling",
-          "title": "Vaccinations, without the drama",
-          "body": "Low-stress techniques keep even the most nervous patients calm."
-        },
-        "whiteCatBlueEyes": {
-          "alt": "A close-up of a fluffy white cat with blue eyes",
-          "eyebrow": "Cats welcome, calmly",
-          "title": "A separate, quieter space just for cats",
-          "body": "No barking waiting rooms — just a calmer visit from door to door."
-        },
-        "beaglePuppyBall": {
-          "alt": "A beagle puppy playing with a ball in the grass",
-          "eyebrow": "Prices that don't bite",
-          "title": "A new offer every month",
-          "body": "The deal of the month saves you money on care your pet needs anyway."
-        },
-        "goldenRetrieverBokeh": {
-          "alt": "A golden retriever in soft outdoor light",
-          "eyebrow": "For every stage of life",
-          "title": "From first vaccine to golden years",
-          "body": "Care that grows and adjusts with your pet, at every age."
-        },
-        "orangeTabbyFace": {
-          "alt": "Close-up of an orange tabby cat's face",
-          "eyebrow": "In-house diagnostics",
-          "title": "Answers in under an hour, most days",
-          "body": "On-site bloodwork and imaging mean less waiting and less worrying."
-        },
-        "labPuppiesContainer": {
-          "alt": "Yellow labrador puppies in a green container",
-          "eyebrow": "Same-week appointments",
-          "title": "Book when it suits you",
-          "body": "Online booking around the clock means less time on hold, more time together."
-        }
-      }
-    },
-    "infoPager": {
-      "heading": "A few reasons pet parents stick around",
-      "cards": {
-        "labPuppiesContainer": {
-          "alt": "Yellow labrador puppies",
-          "title": "Priced for peace of mind",
-          "body": "Clear service prices and a new deal every month — no surprise bills."
-        },
-        "vetExamTable": {
-          "alt": "A veterinarian examining a dog on an exam table",
-          "title": "Same-week appointments",
-          "body": "Book online around the clock, so a check-up doesn't mean a two-week wait."
-        },
-        "orangeTabbyFace": {
-          "alt": "An orange tabby cat's face",
-          "title": "In-house diagnostics",
-          "body": "Bloodwork and imaging results in under an hour, most days — answers while you wait."
-        },
-        "rabbitGrassField": {
-          "alt": "A rabbit sitting in a grass field",
-          "title": "Loved like family",
-          "body": "From the first wag to the quietest purr, every patient gets the care we'd want for our own pets."
-        },
-        "whiteCatBlueEyes": {
-          "alt": "A fluffy white cat with blue eyes",
-          "title": "24/7 peace of mind",
-          "body": "Because worry about a limping dog or an off-food cat doesn't wait for office hours."
-        }
-      }
-    },
-    "carousel": {
-      "label": "Photos of pets and care at {siteName}",
-      "previous": "Previous photo",
-      "next": "Next photo",
-      "goTo": "Go to photo {number}"
+    "social": {
+      "heading": "Find us on Instagram",
+      "body": "Follow us for photos from the clinic and our patients, changes to opening hours and pet care tips."
     }
   },
   "servicesPage": {
-    "eyebrow": "Services",
-    "title": "Complete veterinary care, organized so it's easy to find",
-    "body": "Every category below links to the treatments we offer, typical pricing, and estimated visit length — so you know what to expect before you book.",
-    "treatmentsCount": "{count} treatments"
+    "eyebrow": "Our services",
+    "title": "High-quality, caring veterinary medicine in Vellinge",
+    "body": "Öresunds Veterinärklinik offers everything from vaccinations and preventive care to advanced surgery, orthopaedics and emergency care. Choose an area to read more and see our prices.",
+    "bookNote": "Already know what your pet needs? Book online or get in touch.",
+    "book": "Book online",
+    "contact": "Contact us"
   },
   "serviceCategory": {
     "servicesCrumb": "Services",
@@ -266,7 +219,9 @@
     "pricingDisclaimer": "Pricing shown is a typical range for demo purposes and may vary based on your pet's size, condition, and required anaesthesia or medication.",
     "durationHr": "~{hours} hr",
     "durationMin": "~{minutes} min",
-    "priceIncluded": "Included"
+    "priceIncluded": "Included",
+    "contactMore": "<contact>Contact us</contact> for more information.",
+    "photoAlt": "At the clinic: {category}"
   },
   "offers": {
     "eyebrow": "Offers",
@@ -287,10 +242,25 @@
     "membersTeaserCta": "Sign in"
   },
   "about": {
-    "eyebrow": "About us",
-    "title": "Built around compassion, backed by modern medicine",
-    "intro": "{siteName} opened with a simple goal: give every pet the kind of unhurried, thorough care we'd want for our own animals — and give owners a modern way to stay on top of it.",
-    "facilityHeading": "Our facility",
+    "eyebrow": "About Öresunds Veterinärklinik Vellinge",
+    "title": "The best possible care and service for you and your pet",
+    "vision": "Our vision is high-standard veterinary care at a fair price, where both pets and owners feel seen, heard and well looked after.",
+    "paragraphs": [
+      "Öresunds Veterinärklinik Vellinge opened in autumn 2016 in newly renovated premises in central Vellinge. It is a medium-sized clinic with a high level of expertise and the same kind of equipment as a large animal hospital. We are a close-knit team who do our utmost to make patients and owners feel safe and well cared for.",
+      "The clinic is owned by head veterinarian Dragan Panic. We are fully independent, with no ties to a chain or larger company. We offer high-quality veterinary care in many areas, and it matters to us that owners take part in the decisions made in every case. Our goal is always the best possible care combined with the best possible service.",
+      "We carry out medical investigations and have both X-ray and ultrasound for further diagnosis. We also have our own laboratory, fully equipped operating theatres, an orthopaedic theatre and a high-quality dental department with digital dental X-ray.",
+      "All of us at Öresunds Veterinärklinik Vellinge are proud of the expertise, commitment and service we offer, and hope it makes us your natural choice of care for your pet."
+    ],
+    "welcome": "A warm welcome to you!",
+    "teamLink": "Meet our team",
+    "contactLink": "Contact & opening hours",
+    "imageAlt": "A member of staff at Öresunds Veterinärklinik with a dog",
+    "facilityEyebrow": "The clinic",
+    "facilityHeading": "A clinic built for calm visits",
+    "teamHeading": "Our team",
+    "teamBody": "Veterinarians, veterinary nurses, animal care staff and administration: a close-knit, experienced team that knows your pets.",
+    "teamCta": "Want to meet us? Book online or call the clinic.",
+    "teamBook": "Book online",
     "facilityBody": "Our clinic was designed around reducing stress for anxious patients — from separate waiting areas for dogs and cats to quiet exam rooms and equipment that keeps most diagnostics in-house, so your pet isn't waiting days for answers.",
     "facilityHighlights": {
       "dogCatAreas": {
@@ -310,8 +280,6 @@
         "detail": "Staff trained in low-stress handling for anxious or reactive pets."
       }
     },
-    "teamHeading": "Meet the team",
-    "teamBody": "A small, experienced team that knows your pets by name — not just by chart number.",
     "team": {
       "members": {
         "johanna-wadstrom": {
@@ -377,6 +345,7 @@
         }
       },
       "groups": {
+        "vets": "Veterinarians",
         "nurses": "Veterinary Nurses",
         "care": "Animal Care Team",
         "operations": "Clinic Operations"
@@ -385,14 +354,13 @@
   },
   "contact": {
     "eyebrow": "Contact",
-    "title": "We're happy to help",
+    "title": "Contact us",
     "body": "Questions about a treatment, an offer, or your pet? Reach out below, or call us directly during clinic hours.",
     "phone": "Phone",
     "email": "Email",
     "address": "Address",
-    "getDirections": "Get directions →",
     "hours": "Hours",
-    "sendMessage": "Send us a message",
+    "sendMessage": "We'd love to hear from you",
     "respondNote": "We typically respond within one business day.",
     "form": {
       "name": "Your name",
@@ -410,7 +378,10 @@
       "google": "Open in Google Maps",
       "apple": "Open in Apple Maps",
       "note": "The map opens in a new tab with the map provider."
-    }
+    },
+    "detailsHeading": "Contact & opening hours",
+    "phoneHours": "Phones open from 7:45 AM",
+    "formEyebrow": "Get in touch"
   },
   "book": {
     "eyebrow": "Book online",
@@ -907,8 +878,8 @@
   "services": {
     "categories": {
       "surgery": {
-        "name": "Surgery & Procedures",
-        "summary": "From routine spays to complex soft-tissue surgery.",
+        "name": "Surgery",
+        "summary": "Everything from routine operations to complex procedures in advanced soft tissue surgery for your pet.",
         "description": "Our surgical suite is equipped for everything from routine sterilizations to complex soft-tissue and emergency procedures, with full pre-anaesthetic screening and dedicated post-op monitoring for every patient.",
         "services": {
           "spay-neuter-cat": {
@@ -987,8 +958,8 @@
         }
       },
       "preventive-care": {
-        "name": "Primary & Preventive Care",
-        "summary": "Vaccinations, wellness exams, and puppy & kitten checks.",
+        "name": "Primary & preventive care",
+        "summary": "We follow your pet through every stage of life: birth, puppy checks, vaccination, spaying and neutering, EU pet passports, microchipping and more.",
         "description": "The foundation of a long, healthy life — core and lifestyle vaccinations, wellness exams, parasite prevention, microchipping, and health certificates for travel or breed registration.",
         "services": {
           "wellness-exam": {
@@ -1047,8 +1018,8 @@
         }
       },
       "dental": {
-        "name": "Dental Services",
-        "summary": "Tartar removal, dental X-rays, and extractions.",
+        "name": "Dental care for pets",
+        "summary": "Dental treatment such as scale and polish, dental X-rays and extractions for dogs and cats.",
         "description": "Dental disease affects most pets by age three. We offer ultrasonic scaling and polishing, full-mouth dental radiographs, and extractions under monitored anaesthesia.",
         "services": {
           "dental-cleaning-polish": {
@@ -1100,8 +1071,8 @@
         }
       },
       "diagnostics": {
-        "name": "Laboratory & Diagnostics",
-        "summary": "In-house bloodwork, urinalysis, and rapid test panels.",
+        "name": "Laboratory & diagnostics",
+        "summary": "We run tests in our own laboratory, which means faster diagnosis and treatment for your pet.",
         "description": "Our in-house lab returns most bloodwork and urinalysis results within the hour, so treatment decisions don't wait on a courier.",
         "services": {
           "bloodwork-panel": {
@@ -1153,8 +1124,8 @@
         }
       },
       "imaging": {
-        "name": "Imaging",
-        "summary": "Digital radiography and ultrasound on site.",
+        "name": "X-ray & ultrasound",
+        "summary": "We have both X-ray and ultrasound equipment, for preventive care as well as treatment.",
         "description": "Digital X-ray and ultrasound equipment on site means faster, clearer answers for injuries, swallowed objects, and internal medicine cases — no referral wait.",
         "services": {
           "digital-radiography": {
@@ -1203,8 +1174,8 @@
         }
       },
       "orthopedics": {
-        "name": "Orthopedics",
-        "summary": "ACL injuries, fracture repair, and spinal care.",
+        "name": "Orthopaedics",
+        "summary": "In our modern orthopaedic theatre we perform everything from cruciate ligament and fracture surgery to spinal surgery.",
         "description": "From cranial cruciate ligament injuries to fracture stabilization and spinal cases, our orthopedic service pairs surgical expertise with a structured rehab plan.",
         "services": {
           "orthopedic-consultation": {
@@ -1252,8 +1223,8 @@
         }
       },
       "endoscopy": {
-        "name": "Endoscopy",
-        "summary": "Minimally invasive scoping for scopes & swallowed objects.",
+        "name": "Bronchoscopy & gastroscopy",
+        "summary": "Care for breathing or swallowing problems, or when your pet has swallowed a foreign object.",
         "description": "Bronchoscopy and gastroscopy let us investigate chronic coughing, swallowing difficulty, or a suspected foreign body without open surgery in many cases.",
         "services": {
           "gastroscopy": {
@@ -1284,8 +1255,8 @@
         }
       },
       "emergency": {
-        "name": "Emergency Care",
-        "summary": "Acute stabilization and urgent treatment.",
+        "name": "Emergency care",
+        "summary": "We are always ready for emergencies. Our experienced team works quickly to stabilise and treat your pet.",
         "description": "Accidents don't wait for an appointment. We prioritize acute cases for same-day stabilization and treatment, with an after-hours line for existing clients.",
         "services": {
           "emergency-exam": {
@@ -1367,7 +1338,11 @@
         "question": "Can I get a prescription without coming in for a visit?",
         "answer": "We can issue preventive prescriptions, like tick medication, by email or phone. Other prescriptions require a veterinary visit. Pets on ongoing medication typically need to be seen once a year for us to keep renewing prescriptions."
       }
-    }
+    },
+    "moreHeading": "Didn't find your answer?",
+    "moreBody": "Get in touch and we will help. In an emergency, call the clinic directly.",
+    "contactCta": "Contact us",
+    "callCta": "Call us {phone}"
   },
   "register": {
     "title": "Create an account",
@@ -1441,7 +1416,8 @@
     "faq": "Pet care FAQ",
     "contact": "Contact and directions",
     "book": "Book a vet appointment",
-    "category": "{name} – vet in Vellinge"
+    "category": "{name} – vet in Vellinge",
+    "team": "Our team – veterinarians in Vellinge"
   },
   "legal": {
     "draftNotice": "Draft – this text must be reviewed and approved by the clinic before the site launches.",

@@ -23,6 +23,7 @@ export const PUBLIC_PATHS = [
   ...serviceCategoryFacts.map((c) => `/services/${c.slug}`),
   "/offers",
   "/about",
+  "/team",
   "/faq",
   "/contact",
   "/book",

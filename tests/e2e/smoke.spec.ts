@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("public pages", () => {
-  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/faq", "/contact", "/book", "/privacy", "/sv/cookies", "/terms"]) {
+  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/team", "/faq", "/contact", "/book", "/privacy", "/sv/cookies", "/terms"]) {
     test(`${path} renders`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
@@ -214,7 +214,7 @@ test.describe("SEO", () => {
 });
 
 test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
-  for (const path of ["/", "/sv", "/services", "/offers", "/about", "/faq", "/contact", "/book", "/privacy", "/sv/login", "/register"]) {
+  for (const path of ["/", "/sv", "/services", "/sv/services/surgery", "/offers", "/about", "/sv/team", "/faq", "/contact", "/book", "/privacy", "/sv/login", "/register"]) {
     test(`${path} has no serious or critical violations`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");

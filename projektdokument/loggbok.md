@@ -16,6 +16,8 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Klinikens design återskapas 1:1 på den publika sajten, med tillgängliga färger och våra SEO-förbättringar. Kliniken har godkänt designen och gett fria händer med bilder och texter. Först täcks våra sidor och det som ingår i offerten; det som går utöver antecknas (K13). | Beställaren, efter klinikens godkännande | Publika sajten |
+| 2026-12-18 | **K12 besvarad:** kliniken godkänner all design och låter oss använda bilder, logotyp och texter fritt. Vi börjar med sidorna i offerten. Remiss, Jobba hos oss, Butik och Blogg tas upp separat (K13). | Kliniken via beställaren | Designbygget |
 | 2026-12-18 | Steg 8 pausas. Den publika sajten ska i stället få klinikens nuvarande design, eftersom vår design är för steril. Analysen finns i [designanalys.md](designanalys.md). | Beställaren | Publika sajten |
 | 2026-12-18 | Beroendena uppdateras för att rätta kända sårbarheter ("Uppdatera beroenden"). | Beställaren | Säkerhet |
 | 2026-12-18 | Steg 12 startat ("Starta steg 12"): AI-assistenten byggs om enligt planen §7. | Beställaren | Steg 12 |
@@ -59,7 +61,40 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. **Byggt så i steg 7.** | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
-| K12 | **Ny design enligt nuvarande sajt:** originalbilder och logotyp, samtycke från personalen till porträtten, licens för banderollbilderna, rätt att återanvända texterna, och om Remiss, Jobba hos oss, Butik och Blogg ska följa med. | Beslut + Info | Designen ska återskapas (se [designanalys.md](designanalys.md)). | Bilder och logotyp i original, skriftligt samtycke från personalen, och att vi börjar med de sidor som finns i offerten. | Designbygget | 2026-12-18 |
+| ~~K12~~ | ~~**Ny design enligt nuvarande sajt**~~ | — | — | **Besvarad 2026-12-18**, se beslutsloggen. | — | 2026-12-18 |
+| K13 | **Utöver offerten i designbygget:** sidorna Inför ett besök, fullständig prislista ("Våra priser"), Blogg, Remiss, Jobba hos oss, Butik, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+
+---
+
+## Design — Klinikens utseende på den publika sajten ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren och kliniken ("Ja försök replicata designen 1:1 …") · **Offertpost:** Design, Personalsida, Animationer/färger, SEO
+
+**Gjort**
+- Nytt designsystem i `app/globals.css`: klinikens färger (ljusblå, orange, beige, mörk sidfot) med tillgängliga mörkare varianter för text och knappar, typsnitten Quicksand (rubriker) och DM Sans (brödtext) via `@fontsource`, och komponentklasser (`btn-*`, `eyebrow`, `heading-*`, `bg-pattern`, `photo-blob` m.fl.).
+- Klinikens bilder hämtade i original från deras WordPress, konverterade till webp i `public/images/site/` och samlade i `lib/site-images.ts`: logotyp, hero, banderoller, tjänstebilder, ikoner, akutillustrationer och 15 personalporträtt. De gamla galleribilderna är borttagna.
+- Ny sidhuvud (mörk toppremsa, vit meny med rullgardiner för Vi erbjuder och Om oss, mobilmeny med dragspel) och ny sidfot i tre kolumner.
+- Startsidan: hero-karusell med paus-knapp (WCAG 2.2.2), intro med akut- och ringknapp, om oss, tjänstekort, portal/Månadens deal och sociala kort.
+- Tjänster, tjänstekategori (banderoll, bilder, prislista med punktlinjer), Om oss, **ny personalsida `/team`**, FAQ (två kolumner), Kontakt (Hitta hit, kontaktkort, formulär), Erbjudanden, Boka och de juridiska sidorna har fått den nya layouten.
+- Texterna och kategorinamnen är klinikens egna (sv och en). `/team` finns i sitemap, hreflang och AI-assistentens index.
+- SEO behölls: `pageMetadata`, JSON-LD, sitemap, hreflang, canonical och `noindex` på privata sidor.
+
+**Verifierat**
+- `tsc` och `eslint` utan fel, 168 enhetstester gröna.
+- Produktionsbygget går igenom och `/[locale]/team` finns bland routerna.
+- Playwright: 130 av 130 gröna (desktop och Pixel 7), inklusive axe WCAG 2.2 AA på 13 sidor, CSP, SEO-kontroller och sidfotens länkar.
+- Skärmdumpar jämförda sida för sida mot klinikens nuvarande sajt (start, tjänstekategori, personal, FAQ, kontakt och mobil).
+
+**Avvikelser och kvar**
+- Ljusblått (`#34b7ea`) och orange (`#ffa726`) används bara som dekor; text och knappar använder mörkare varianter för kontrastens skull (C32).
+- Ingen kartinbäddning (C22) och statiska sociala kort i stället för Instagramflödet (K10).
+- Sidor och innehåll utöver offerten är antecknade i K13. Tre medarbetare saknar foto och visas med en tassplatshållare.
+- Portalen och CRM har fått de nya färgerna och typsnitten via tokens men inte den nya layouten.
+
+**Driftåtgärder (beställaren)**
+- Inga databasändringar. Granska förhandsversionen och godkänn merge till `main`.
+
+**Commits:** se branchens historik (designcommit 2026-12-18)
 
 ---
 

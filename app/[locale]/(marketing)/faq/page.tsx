@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getFaqByGroup } from "@/lib/data/faq";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { PageBanner } from "@/components/site/page-banner";
+import { Eyebrow } from "@/components/site/paw-icon";
+import { Link } from "@/lib/i18n/navigation";
+import { site } from "@/lib/site";
 import { routing } from "@/lib/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 
@@ -27,21 +31,45 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
   const groups = getFaqByGroup((key) => t(key));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">{t("title")}</h1>
-      <p className="mt-4 max-w-2xl text-ink-muted">{t("body")}</p>
+    <>
+      <PageBanner name="meadow" />
+      <div className="site-container py-14 lg:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow className="justify-center">{t("eyebrow")}</Eyebrow>
+          <h1 className="heading-xl mt-4">{t("title")}</h1>
+          <p className="mt-5 leading-relaxed text-ink-muted">{t("body")}</p>
+        </div>
 
-      <div className="mt-10 space-y-10">
-        {groups.map((group) => (
-          <section key={group.group}>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">{group.heading}</h2>
-            <div className="mt-4">
-              <FaqAccordion items={group.items} />
-            </div>
-          </section>
-        ))}
+        <div className="mt-14 space-y-14">
+          {groups.map((group) => {
+            const half = Math.ceil(group.items.length / 2);
+            return (
+              <section key={group.group} aria-labelledby={`faq-${group.group}`}>
+                <h2 id={`faq-${group.group}`} className="font-heading text-2xl font-bold text-ink">
+                  {group.heading}
+                </h2>
+                <div className="mt-6 grid gap-x-12 md:grid-cols-2">
+                  <FaqAccordion items={group.items.slice(0, half)} />
+                  {group.items.length > 1 && (
+                    <div className="-mt-px md:mt-0">
+                      <FaqAccordion items={group.items.slice(half)} />
+                    </div>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <div className="bg-pattern mt-20 flex flex-col items-center gap-5 rounded-3xl px-6 py-12 text-center">
+          <h2 className="heading-lg">{t("moreHeading")}</h2>
+          <p className="max-w-xl text-ink-muted">{t("moreBody")}</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/contact" className="btn btn-primary">{t("contactCta")}</Link>
+            <a href={site.phoneHref} className="btn btn-dark">{t("callCta", { phone: site.phone })}</a>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

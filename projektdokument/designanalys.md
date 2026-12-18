@@ -4,6 +4,8 @@
 
 **Bakgrund:** kliniken vill ha samma design på den nya sajten. Vår nuvarande design upplevs som för steril. Dokumentet beskriver designen så att den kan återskapas i Next.js, och vad som behöver beslutas först.
 
+**Status:** byggt 2026-12-18, se loggboken ("Design — Klinikens utseende på den publika sajten").
+
 ---
 
 ## 1. Helhetsintryck

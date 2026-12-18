@@ -5,7 +5,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock } from "lucide-react";
 import { getServiceCategory, getServiceRichContent, serviceCategoryFacts, withDbServicePrices } from "@/lib/data/services";
 import { formatKr } from "@/lib/currency";
-import { CategoryIcon } from "@/components/category-icon";
+import Image from "next/image";
+import { PageBanner } from "@/components/site/page-banner";
+import { Eyebrow } from "@/components/site/paw-icon";
+import { categoryImages, emergencyIllustrations } from "@/lib/site-images";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ServiceRichContentBlock } from "@/components/service-rich-content";
 import { StickyPricingCta } from "@/components/sticky-pricing-cta";
@@ -75,64 +78,102 @@ export default async function ServiceCategoryPage({
     return t("durationMin", { minutes });
   }
 
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <Breadcrumbs items={[{ label: t("servicesCrumb"), href: "/services" }, { label: cat.name }]} />
+  const images = categoryImages[category];
+  const photos = images?.photos ?? [];
 
-      <div className="mt-4 flex items-start gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
-          <CategoryIcon name={cat.icon} className="h-7 w-7" />
-        </span>
+  return (
+    <>
+      <PageBanner name={images?.banner ?? "field"} />
+
+      <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
         <div>
-          <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{cat.name}</h1>
-          <p className="mt-2 text-ink-muted">{cat.description}</p>
+          <Breadcrumbs items={[{ label: t("servicesCrumb"), href: "/services" }, { label: cat.name }]} />
+          <h1 className="heading-xl mt-5">{cat.name}</h1>
+          <p className="mt-5 leading-relaxed text-ink-muted">{richContent?.intro ?? cat.description}</p>
+          {richContent && (
+            <div className="mt-2">
+              <ServiceRichContentBlock content={richContent} showIntro={false} />
+            </div>
+          )}
+          <p className="mt-8 text-ink-muted">
+            {t.rich("contactMore", {
+              contact: (chunks) => (
+                <Link href="/contact" className="font-semibold text-ink underline-offset-2 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
+
+        {photos.length > 0 && (
+          <div className="space-y-6 lg:sticky lg:top-8 lg:self-start">
+            {photos.map((photo, i) => (
+              <Image
+                key={photo.src}
+                src={photo.src}
+                alt={i === 0 ? t("photoAlt", { category: cat.name }) : ""}
+                width={photo.width}
+                height={photo.height}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="photo h-auto w-full object-cover"
+                priority={i === 0}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
-      {richContent && (
-        <div className="mt-10">
-          <ServiceRichContentBlock content={richContent} />
+      {category === "emergency" && (
+        <div className="site-container -mt-4 pb-14">
+          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {emergencyIllustrations.map((ill) => (
+              <li key={ill.src}>
+                <Image src={ill.src} alt="" width={ill.width} height={ill.height} sizes="(min-width: 1024px) 280px, 50vw" className="h-auto w-full" />
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <h2 id="pricing" className="mt-12 scroll-mt-20 text-lg font-semibold text-ink">
-        {t("pricingHeading")}
-      </h2>
-      <div className="mt-4 divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
-        {services.map((service) => (
-          <div key={service.slug} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold text-ink">{service.name}</p>
-              <p className="mt-1 text-sm text-ink-muted">{service.description}</p>
-              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                <Clock className="h-3.5 w-3.5" /> {formatDuration(service.durationMinutes)}
-              </p>
-            </div>
-            <div className="shrink-0 text-left sm:text-right">
-              <p className="text-lg font-semibold text-brand-700">{formatPrice(service.priceFrom, service.priceTo)}</p>
+      <section id="pricing" aria-labelledby="pricing-heading" className="bg-pattern scroll-mt-8">
+        <div className="site-container py-16 lg:py-20">
+          <div className="mx-auto max-w-3xl">
+            <Eyebrow>{cat.name}</Eyebrow>
+            <h2 id="pricing-heading" className="heading-lg mt-3">{t("pricingHeading")}</h2>
+            <ul className="mt-8 space-y-6 rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(45,46,51,0.35)] sm:p-10">
+              {services.map((service) => (
+                <li key={service.slug}>
+                  <div className="flex items-baseline gap-3">
+                    <h3 className="font-heading text-lg font-bold text-ink">{service.name}</h3>
+                    <span className="min-w-6 flex-1 translate-y-[-4px] border-b-2 border-dotted border-black/15" aria-hidden />
+                    <p className="shrink-0 text-right font-bold uppercase tracking-wide text-accent-500">
+                      {formatPrice(service.priceFrom, service.priceTo)}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-[0.9375rem] text-ink-muted">{service.description}</p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-muted">
+                    <Clock className="h-3.5 w-3.5" aria-hidden /> {formatDuration(service.durationMinutes)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-ink-muted">{t("pricingDisclaimer")}</p>
+
+            <div className="mt-10 flex flex-col items-start gap-5 rounded-3xl bg-night p-8 text-white sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-heading text-xl font-bold">{t("readyToBook", { category: cat.name.toLowerCase() })}</p>
+                <p className="mt-1 text-white/75">{t("priorityNote")}</p>
+              </div>
+              <Link href="/book" className="btn btn-primary shrink-0">
+                {t("bookAppointment")}
+              </Link>
             </div>
           </div>
-        ))}
-      </div>
-
-      <div className="mt-10 flex flex-col items-start gap-3 rounded-2xl bg-brand-800 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-semibold">{t("readyToBook", { category: cat.name.toLowerCase() })}</p>
-          <p className="mt-1 text-sm text-brand-100">{t("priorityNote")}</p>
         </div>
-        <Link
-          href="/book"
-          className="shrink-0 rounded-full bg-accent-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-600"
-        >
-          {t("bookAppointment")}
-        </Link>
-      </div>
-
-      <p className="mt-4 text-xs text-ink-muted">
-        {t("pricingDisclaimer")}
-      </p>
+      </section>
 
       {richContent && <StickyPricingCta targetId="pricing" label={t("jumpToPricing")} />}
-    </div>
+    </>
   );
 }

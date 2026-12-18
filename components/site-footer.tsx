@@ -1,112 +1,109 @@
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
-import { MapPin, Phone, Mail } from "lucide-react";
-import { navHrefs, site } from "@/lib/site";
+import { site } from "@/lib/site";
+import { logoWhite } from "@/lib/site-images";
 import { InstagramIcon, FacebookIcon } from "@/components/icons/social-icons";
-import { SocialPreviews } from "@/components/social-previews";
 
-const NAV_KEYS: Record<string, string> = {
-  "/services": "services",
-  "/offers": "offers",
-  "/about": "about",
-  "/faq": "faq",
-  "/contact": "contact",
-};
-
+// Dark footer in three columns, as on the clinic's site: logo and social
+// links, page links, and contact details with blue line icons.
 export function SiteFooter() {
   const t = useTranslations("footer");
   const tNav = useTranslations("nav");
-  const tSite = useTranslations("site");
   const tLegal = useTranslations("legal");
-  const hours = tSite.raw("hours") as { label: string; value: string }[];
+
+  const links = [
+    { href: "/", label: tNav("home") },
+    { href: "/services", label: tNav("weOffer") },
+    { href: "/offers", label: tNav("offers") },
+    { href: "/about", label: tNav("aboutClinic") },
+    { href: "/team", label: tNav("team") },
+    { href: "/faq", label: tNav("faq") },
+    { href: "/contact", label: tNav("contact") },
+    { href: "/book", label: tNav("onlineBooking") },
+  ];
 
   return (
-    <footer className="border-t border-black/5 bg-surface-muted">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+    <footer className="bg-night text-white/70">
+      <div className="site-container grid gap-12 py-16 md:grid-cols-3">
         <div>
-          <p className="font-semibold text-ink">{site.name}</p>
-          <p className="mt-2 text-sm text-ink-muted">{tSite("tagline")}</p>
-          <div className="mt-4 space-y-2 text-sm">
+          <Link href="/" className="inline-block">
+            <Image src={logoWhite.src} alt={site.name} width={139} height={50} className="h-[50px] w-[139px]" />
+          </Link>
+          <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed">{t("tagline")}</p>
+          <div className="mt-6 flex gap-2">
             <a
               href={site.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-ink-muted hover:text-brand-700"
+              aria-label={`Instagram ${t("opensNewTab")}`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-brand-600"
             >
-              <InstagramIcon className="h-4 w-4 shrink-0" /> {site.social.instagramHandle}
+              <InstagramIcon className="h-4 w-4" />
             </a>
             <a
               href={site.social.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-ink-muted hover:text-brand-700"
+              aria-label={`Facebook ${t("opensNewTab")}`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-brand-600"
             >
-              <FacebookIcon className="h-4 w-4 shrink-0" /> {site.social.facebookHandle}
+              <FacebookIcon className="h-4 w-4" />
             </a>
           </div>
         </div>
 
-        <div>
-          <p className="text-sm font-semibold text-ink">{t("explore")}</p>
-          <ul className="mt-3 space-y-2">
-            {navHrefs.map((href) => (
-              <li key={href}>
-                <Link href={href} className="text-sm text-ink-muted hover:text-brand-700">
-                  {tNav(NAV_KEYS[href])}
+        <nav aria-label={t("linksHeading")}>
+          <h2 className="font-heading text-lg font-bold text-white">{t("linksHeading")}</h2>
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[0.9375rem] md:grid-cols-1">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="transition-colors hover:text-white">
+                  {link.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
 
         <div>
-          <p className="text-sm font-semibold text-ink">{t("hours")}</p>
-          <ul className="mt-3 space-y-2">
-            {hours.map((h) => (
-              <li key={h.label} className="text-sm text-ink-muted">
-                <span className="text-ink">{h.label}</span> — {h.value}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold text-ink">{t("contact")}</p>
-          <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-            <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0" />
-              <a href={site.phoneHref} className="hover:text-brand-700">{site.phone}</a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 shrink-0" />
-              <a href={`mailto:${site.email}`} className="hover:text-brand-700">{site.email}</a>
-            </li>
-            <li className="flex items-start gap-2">
-              <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
+          <h2 className="font-heading text-lg font-bold text-white">{t("contact")}</h2>
+          <ul className="mt-5 space-y-4 text-[0.9375rem]">
+            <li className="flex items-start gap-3">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
               <span>
-                {site.address.line1}<br />{site.address.line2}
+                {site.address.line1}, {site.address.line2}
                 <br />
-                <Link href="/contact#find-us" className="text-brand-700 hover:text-brand-800">{t("findUs")}</Link>
+                <Link href="/contact#find-us" className="text-white underline underline-offset-2 hover:text-brand-100">
+                  {t("findUs")}
+                </Link>
               </span>
             </li>
+            <li className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+              <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
+            </li>
+            <li className="flex items-start gap-3">
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+              <span>{t("hoursLine")}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+              <a href={`mailto:${site.email}`} className="break-all hover:text-white">{site.email}</a>
+            </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-black/5 px-4 py-10 sm:px-6">
-        <div className="mx-auto max-w-6xl sm:px-6">
-          <SocialPreviews />
-        </div>
-      </div>
-
-      <div className="border-t border-black/5 px-4 py-4 text-xs text-ink-muted sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 sm:flex-row sm:justify-between sm:px-6">
-          <p>{t("demoNotice", { year: new Date().getFullYear(), siteName: site.name })}</p>
+      <div className="border-t border-white/10">
+        <div className="site-container flex flex-col items-center gap-3 py-6 text-center text-sm sm:flex-row sm:justify-between sm:text-left">
+          <p>{t("copyright", { year: new Date().getFullYear(), siteName: site.name })}</p>
           <nav aria-label={tLegal("footerHeading")}>
-            <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-              <li><Link href="/privacy" className="hover:text-brand-700">{tLegal("privacy.title")}</Link></li>
-              <li><Link href="/cookies" className="hover:text-brand-700">{tLegal("cookies.title")}</Link></li>
-              <li><Link href="/terms" className="hover:text-brand-700">{tLegal("terms.title")}</Link></li>
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+              <li><Link href="/privacy" className="hover:text-white">{tLegal("privacy.title")}</Link></li>
+              <li><Link href="/cookies" className="hover:text-white">{tLegal("cookies.title")}</Link></li>
+              <li><Link href="/terms" className="hover:text-white">{tLegal("terms.title")}</Link></li>
             </ul>
           </nav>
         </div>

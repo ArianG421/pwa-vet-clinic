@@ -1,18 +1,19 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/lib/i18n/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { getServiceCategories } from "@/lib/data/services";
-import { getHeroSlides, getInfoCards } from "@/lib/data/gallery";
-import { CategoryIcon } from "@/components/category-icon";
-import { HeroCarousel } from "@/components/hero-carousel";
-import { InfoPager } from "@/components/info-pager";
-import { FloatingPaws } from "@/components/floating-paws";
-import { RevealOnScroll } from "@/components/reveal-on-scroll";
-import { site } from "@/lib/site";
+import Image from "next/image";
 import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ArrowRight, Check, Phone } from "lucide-react";
+import { Link } from "@/lib/i18n/navigation";
+import { getServiceCategories } from "@/lib/data/services";
+import { RevealOnScroll } from "@/components/reveal-on-scroll";
+import { HomeHero, type HeroSlide } from "@/components/site/home-hero";
+import { ServiceCards } from "@/components/site/service-cards";
+import { Eyebrow } from "@/components/site/paw-icon";
+import { SocialPreviews } from "@/components/social-previews";
+import { JsonLd } from "@/components/json-ld";
+import { site } from "@/lib/site";
+import { dogOutline, heroImages, homeIntroImage } from "@/lib/site-images";
 import { routing } from "@/lib/i18n/routing";
 import { clinicJsonLd, pageMetadata } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -25,139 +26,153 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata({ path: "/", locale, description: t("description") });
 }
 
+// Home page in the clinic's template: photo slider, introduction with
+// opening hours, "about the clinic", the eight service cards, then our own
+// additions (offers and the customer portal) and the social media cards.
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const tSite = await getTranslations("site");
   const tServices = await getTranslations("services");
 
-  const serviceCategories = getServiceCategories((key) => tServices(key));
-  const heroSlides = getHeroSlides((key) => t(`hero.${key}`));
-  const infoCards = getInfoCards((key) => t(`infoPager.${key}`));
-  const bullets = t.raw("portalPitch.bullets") as string[];
+  const categories = getServiceCategories((key) => tServices(key));
+  const slideTexts = t.raw("hero.slides") as { eyebrow: string; heading: string }[];
+  const slides: HeroSlide[] = slideTexts.map((s, i) => ({ ...s, image: heroImages[i % heroImages.length] }));
+  const aboutBullets = t.raw("about.bullets") as string[];
+  const portalBullets = t.raw("portalPitch.bullets") as string[];
 
   return (
     <>
       <JsonLd data={clinicJsonLd(locale)} />
-      <section className="relative overflow-hidden bg-brand-800">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_45%)]" />
-        <FloatingPaws />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 md:grid-cols-2 md:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-brand-50">
-              <Sparkles className="h-3.5 w-3.5" /> {t("badge")}
-            </span>
-            <h1 className="mt-4 text-3xl font-semibold leading-tight text-white sm:text-4xl md:text-5xl">
-              {tSite("tagline")}
-            </h1>
-            <p className="mt-4 max-w-lg text-base text-brand-100 sm:text-lg">
-              {t("heroBody", { siteName: site.name })}
-            </p>
-            <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row">
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-800 shadow-sm transition-colors hover:bg-brand-50"
-              >
-                {t("loginOrCreateAccount")} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/book"
-                className="cta-bounce inline-flex items-center justify-center gap-2 rounded-full bg-accent-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-900/20 transition-colors hover:bg-accent-600"
-              >
-                {t("bookAppointment")} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/services"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              >
-                {t("exploreServices")}
-              </Link>
-            </div>
+
+      <HomeHero
+        slides={slides}
+        labels={{
+          region: t("hero.region"),
+          previous: t("hero.previous"),
+          next: t("hero.next"),
+          goTo: t.raw("hero.goTo") as string,
+          pause: t("hero.pause"),
+          play: t("hero.play"),
+          cta: t("hero.cta"),
+        }}
+      />
+
+      <section className="site-container grid items-center gap-12 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <RevealOnScroll>
+          <h2 className="heading-xl max-w-xl">{t("intro.heading")}</h2>
+          <p className="mt-5 text-lg text-ink">{t("intro.lead")}</p>
+          <p className="mt-4 leading-relaxed text-ink-muted">
+            {t.rich("intro.body", {
+              contact: (chunks) => (
+                <Link href="/contact" className="font-semibold text-ink underline-offset-2 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+          <h3 className="mt-8 text-2xl font-bold text-ink">{t("intro.hoursHeading")}</h3>
+          <p className="mt-3 text-ink-muted">{t("intro.hours")}</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href="/services/emergency" className="btn btn-primary">
+              {t("intro.emergency")}
+            </Link>
+            <a href={site.phoneHref} className="btn btn-dark">
+              <Phone className="h-4 w-4" aria-hidden />
+              {t("intro.call", { phone: site.phone })}
+            </a>
           </div>
-          <HeroCarousel slides={heroSlides} />
-        </div>
+        </RevealOnScroll>
+        <RevealOnScroll delayMs={120} className="relative">
+          <div className="photo-blob relative aspect-[3/2] overflow-hidden shadow-[0_30px_60px_-30px_rgba(45,46,51,0.45)]">
+            <Image
+              src={homeIntroImage.src}
+              alt={t("intro.imageAlt")}
+              fill
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <Image
+            src={dogOutline.src}
+            alt=""
+            width={140}
+            height={113}
+            className="absolute -bottom-12 -right-4 hidden opacity-25 invert lg:block"
+          />
+        </RevealOnScroll>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <RevealOnScroll className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("whySection.eyebrow")}</p>
-          <h2 className="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
-            {t("whySection.heading")}
-          </h2>
-        </RevealOnScroll>
-        <RevealOnScroll delayMs={100} className="mx-auto mt-8 max-w-2xl">
-          <InfoPager cards={infoCards} />
-        </RevealOnScroll>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <RevealOnScroll className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">{t("categories.heading")}</h2>
-            <p className="mt-2 max-w-xl text-sm text-ink-muted sm:text-base">
-              {t("categories.body")}
-            </p>
+      <section className="site-container pb-16 lg:pb-24">
+        <RevealOnScroll className="mx-auto max-w-2xl">
+          <Eyebrow paw={false}>{t("about.eyebrow")}</Eyebrow>
+          <h2 className="heading-xl mt-4">{t("about.heading")}</h2>
+          <div className="prose-clinic mt-6">
+            <p>{t("about.p1")}</p>
+            <p>{t("about.p2")}</p>
+            <ul>
+              {aboutBullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+            <p>{t("about.p3")}</p>
+            <p>{t("about.p4")}</p>
           </div>
-          <Link href="/services" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800 sm:flex">
-            {t("categories.viewAll")} <ArrowRight className="h-4 w-4" />
+          <Link href="/about" className="mt-6 inline-flex items-center gap-1.5 font-heading font-bold text-brand-700 hover:text-brand-800">
+            {t("about.more")} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </RevealOnScroll>
+      </section>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {serviceCategories.map((cat, i) => (
-            <RevealOnScroll key={cat.slug} delayMs={i * 60}>
-              <Link
-                href={`/services/${cat.slug}`}
-                className="group block h-full rounded-2xl border border-black/5 bg-surface p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                  <CategoryIcon name={cat.icon} className="wiggle-on-hover h-5 w-5" />
-                </span>
-                <p className="mt-3 text-sm font-semibold text-ink">{cat.name}</p>
-                <p className="mt-1 text-xs text-ink-muted">{cat.summary}</p>
-              </Link>
-            </RevealOnScroll>
-          ))}
+      <section className="site-container pb-20 lg:pb-28">
+        <RevealOnScroll className="mx-auto max-w-3xl text-center">
+          <Eyebrow className="justify-center">{t("services.eyebrow")}</Eyebrow>
+          <h2 className="heading-xl mt-4">{t("services.heading")}</h2>
+        </RevealOnScroll>
+        <RevealOnScroll delayMs={80} className="mt-12">
+          <ServiceCards categories={categories} />
+        </RevealOnScroll>
+      </section>
+
+      <section className="bg-pattern">
+        <div className="site-container grid items-center gap-10 py-20 lg:grid-cols-2 lg:gap-16">
+          <RevealOnScroll>
+            <Eyebrow>{t("portalPitch.eyebrow")}</Eyebrow>
+            <h2 className="heading-lg mt-4">{t("portalPitch.heading")}</h2>
+            <p className="mt-4 leading-relaxed text-ink-muted">{t("portalPitch.body", { shortName: site.shortName })}</p>
+            <ul className="mt-6 space-y-3">
+              {portalBullets.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-ink">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+                    <Check className="h-3 w-3" aria-hidden />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/login" className="btn btn-primary mt-8">
+              {t("portalPitch.createAccount")}
+            </Link>
+          </RevealOnScroll>
+          <RevealOnScroll delayMs={120} className="rounded-3xl bg-white p-8 shadow-[0_20px_50px_-25px_rgba(45,46,51,0.35)] sm:p-10">
+            <Eyebrow>{t("portalPitch.dealTitle")}</Eyebrow>
+            <p className="mt-4 font-heading text-2xl font-bold text-ink">{t("portalPitch.dealHeading")}</p>
+            <p className="mt-3 leading-relaxed text-ink-muted">{t("portalPitch.dealBody")}</p>
+            <Link href="/offers" className="btn btn-dark mt-7">
+              {t("portalPitch.dealLink")}
+            </Link>
+          </RevealOnScroll>
         </div>
       </section>
 
-      <section className="bg-surface-muted">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="grid gap-10 md:grid-cols-2 md:items-center">
-            <RevealOnScroll>
-              <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
-                {t("portalPitch.heading")}
-              </h2>
-              <p className="mt-3 text-sm text-ink-muted sm:text-base">
-                {t("portalPitch.body", { shortName: site.shortName })}
-              </p>
-              <ul className="mt-6 space-y-3 text-sm text-ink">
-                {bullets.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
-                      <Sparkles className="h-2.5 w-2.5" />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/login"
-                className="cta-bounce mt-8 inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
-              >
-                {t("portalPitch.createAccount")} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </RevealOnScroll>
-            <RevealOnScroll delayMs={120} className="rounded-3xl border border-black/5 bg-surface p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t("portalPitch.dealTitle")}</p>
-              <p className="mt-1 text-sm text-ink-muted">{t("portalPitch.dealBody")}</p>
-              <Link href="/offers" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
-                {t("portalPitch.dealLink")} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </RevealOnScroll>
+      <section className="site-container py-20">
+        <RevealOnScroll>
+          <h2 className="font-heading text-3xl font-bold text-accent-500 sm:text-[2.25rem]">{t("social.heading")}</h2>
+          <p className="mt-3 max-w-2xl text-ink-muted">{t("social.body")}</p>
+          <div className="mt-8">
+            <SocialPreviews />
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
     </>
   );

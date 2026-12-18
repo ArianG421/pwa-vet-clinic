@@ -36,23 +36,34 @@
     "offers": "Erbjudanden",
     "about": "Om oss",
     "faq": "Vanliga frågor",
-    "contact": "Kontakt",
-    "clientLogin": "Kundinloggning",
+    "contact": "Kontakt & öppettider",
+    "clientLogin": "Logga in",
     "bookVisit": "Boka besök",
-    "toggleMenu": "Visa/dölj meny"
+    "toggleMenu": "Visa/dölj meny",
+    "home": "Hem",
+    "weOffer": "Vi erbjuder",
+    "allServices": "Alla tjänster",
+    "aboutMenu": "Om oss",
+    "aboutClinic": "Om kliniken",
+    "team": "Våra medarbetare",
+    "primary": "Huvudmeny",
+    "topBarHours": "Måndag–fredag: 8–17",
+    "onlineBooking": "Online bokning",
+    "callUs": "Ring oss {phone}"
   },
   "footer": {
-    "explore": "Utforska",
-    "hours": "Öppettider",
     "contact": "Kontakt",
-    "latestFromSocial": "Följ oss i sociala medier",
-    "demoNotice": "© {year} {siteName}. Demoversion — inte en riktig klinik.",
     "social": {
       "instagram": "Bilder från kliniken och våra patienter.",
       "facebook": "Nyheter, öppettider och tips om djurvård.",
       "opensNewTab": "(öppnas i en ny flik)"
     },
-    "findUs": "Hitta hit"
+    "findUs": "Hitta hit",
+    "tagline": "Personlig och trygg djursjukvård i Vellinge sedan 2016, bara 15 minuter från Malmö.",
+    "opensNewTab": "(öppnas i en ny flik)",
+    "linksHeading": "Länkar",
+    "hoursLine": "Måndag – fredag: 08:00 – 17:00",
+    "copyright": "© {year} {siteName} Vellinge. Alla rättigheter förbehållna."
   },
   "assistant": {
     "trigger": "Sök eller ställ en fråga",
@@ -84,6 +95,9 @@
       "login": {
         "title": "Logga in eller skapa konto",
         "keywords": "logga in skapa konto medlem portal kundkonto registrera"
+      },
+      "team": {
+        "keywords": "medarbetare personal veterinärer djursjuksköterskor team vilka jobbar"
       }
     },
     "tabs": {
@@ -115,41 +129,60 @@
     }
   },
   "home": {
-    "badge": "Boka online nu, dygnet runt",
-    "heroBody": "Från hälsokontroller till akutvård kombinerar {siteName} modern medicin med en kundportal som samlar dina djur, bokningar och påminnelser på ett ställe.",
-    "loginOrCreateAccount": "Logga in eller skapa konto",
-    "bookAppointment": "Boka en tid",
-    "exploreServices": "Utforska tjänster",
-    "features": {
-      "sameWeek": {
-        "label": "Tider samma vecka",
-        "detail": "Boka online dygnet runt"
-      },
-      "inHouse": {
-        "label": "Diagnostik på plats",
-        "detail": "Svar inom en timme"
-      },
-      "memberPlans": {
-        "label": "Månadens deal",
-        "detail": "Ett nytt erbjudande varje månad"
-      },
-      "triageLine": {
-        "label": "Jourlinje dygnet runt",
-        "detail": "För befintliga kunder"
-      }
+    "hero": {
+      "slides": [
+        {
+          "eyebrow": "Välkommen till",
+          "heading": "Öresunds Veterinärklinik i Vellinge"
+        },
+        {
+          "eyebrow": "För ditt husdjur",
+          "heading": "Veterinärvård med omsorg och kompetens"
+        },
+        {
+          "eyebrow": "Vi erbjuder",
+          "heading": "Avancerad veterinär- och friskvård för ditt husdjur"
+        }
+      ],
+      "region": "Bildspel om kliniken",
+      "previous": "Föregående bild",
+      "next": "Nästa bild",
+      "goTo": "Visa bild {number}",
+      "pause": "Pausa bildspelet",
+      "play": "Starta bildspelet",
+      "cta": "Online bokning"
     },
-    "whySection": {
-      "eyebrow": "Varför Öresunds",
-      "heading": "Några anledningar till att djurägare stannar kvar"
+    "intro": {
+      "heading": "Öresunds Veterinärklinik i Vellinge",
+      "lead": "Välkommen till oss med ditt sällskapsdjur!",
+      "body": "När ditt djur är sjukt eller är i behov av friskvård hos veterinär vill vi vara ert självklara vårdval. Vi är en välutrustad veterinärklinik som genom hög kompetens och lång samlad erfarenhet kan ge dig och din fyrbenta vän omsorgsfull och trygg vård. Från vaccinationer, tandvård och kastration till avancerad kirurgi och operationer. <contact>Kontakta oss</contact> med dina frågor så hjälper vi er!",
+      "hoursHeading": "Våra öppettider",
+      "hours": "Mån–fre 8:00–17:00 (telefontid från kl. 7:45)",
+      "emergency": "Akutmottagning",
+      "call": "Ring oss {phone}",
+      "imageAlt": "Veterinär på kliniken som kramar en svart hund"
     },
-    "categories": {
-      "heading": "Vård, organiserad efter kategori",
-      "body": "Allt från rutinmässig hälsovård till avancerad ortopedisk kirurgi, under ett och samma tak.",
-      "viewAll": "Visa alla"
+    "about": {
+      "eyebrow": "Ett helhetserbjudande för ditt husdjur",
+      "heading": "Tjänster och vård med ditt djur i fokus",
+      "p1": "Öresunds Veterinärklinik i Vellinge erbjuder högkvalitativ veterinärvård till rimliga priser, där både du som djurägare och ditt husdjur känner er sedda och omhändertagna.",
+      "p2": "Vi öppnade hösten 2016 som en fristående klinik i moderna lokaler.",
+      "bullets": [
+        "Separata väntrum för hundar och katter",
+        "Anpassat bemötande med utgångspunkt i ditt husdjurs behov",
+        "Avancerad utrustning, liknande den på ett djursjukhus, och laboratorium för snabb diagnostik och vård"
+      ],
+      "p3": "Vårt engagerade och erfarna team skapar trygghet för våra patienter och deras ägare, med fokus på delaktighet i beslutsprocessen. Det bidrar till en miljö som även veterinärrädda djur finner ett lugn i.",
+      "p4": "Vi är stolta över vår kompetens och service och ser fram emot att bli ert självklara val för era fyrbenta vänner.",
+      "more": "Mer om kliniken"
+    },
+    "services": {
+      "eyebrow": "Öresunds Veterinärklinik erbjuder",
+      "heading": "Högkvalitativ och omsorgsfull veterinärvård i Vellinge"
     },
     "portalPitch": {
-      "heading": "En kundportal som faktiskt sparar dig ett telefonsamtal",
-      "body": "Installera {shortName} på din hemskärm och sköt allt från mobilen — utan att behöva ladda ner en app.",
+      "heading": "Allt om ditt djur, samlat i mobilen",
+      "body": "Lägg till {shortName} på hemskärmen och sköt det mesta själv, utan att ladda ner en app.",
       "bullets": [
         "Boka, boka om eller avboka tider med några klick",
         "Samla varje husdjurs profil, vaccinationshistorik och anteckningar på ett ställe",
@@ -158,103 +191,23 @@
       ],
       "createAccount": "Skapa ditt konto",
       "dealTitle": "Månadens deal",
-      "dealBody": "Ett nytt erbjudande varje månad, utvalt av kliniken.",
-      "dealLink": "Se månadens deal"
+      "dealBody": "Kliniken väljer ett erbjudande varje månad, till exempel på vaccination eller tandvård. Kunder med konto ser ibland fler erbjudanden.",
+      "dealLink": "Se månadens deal",
+      "eyebrow": "Mina sidor",
+      "dealHeading": "Ett nytt erbjudande varje månad"
     },
-    "hero": {
-      "slides": {
-        "vetExamDachshund": {
-          "alt": "En veterinär undersöker varsamt en tax på ett undersökningsbord",
-          "eyebrow": "Grundliga undersökningar utan stress",
-          "title": "Varje besök får en fullständig kontroll",
-          "body": "Inget stressigt tempo, inga gissningar — bara en veterinär som tar sig tid att undersöka noga."
-        },
-        "puppiesTugOfWar": {
-          "alt": "Tre valpar leker dragkamp med en pinne utomhus",
-          "eyebrow": "Hjärtevärmande, varje gång",
-          "title": "Glada, friska och lite vilda",
-          "body": "Förebyggande vård idag betyder mer lek och dragkamp imorgon."
-        },
-        "vetInjectionDog": {
-          "alt": "En veterinär ger en liten hund en spruta",
-          "eyebrow": "Stressfri hantering",
-          "title": "Vaccination, utan drama",
-          "body": "Skonsamma tekniker håller lugnet även hos de mest nervösa patienterna."
-        },
-        "whiteCatBlueEyes": {
-          "alt": "Närbild på en fluffig vit katt med blå ögon",
-          "eyebrow": "Katter är välkomna, i lugn och ro",
-          "title": "Ett eget, tystare utrymme just för katter",
-          "body": "Inga skällande väntrum — bara ett lugnare besök från dörr till dörr."
-        },
-        "beaglePuppyBall": {
-          "alt": "En beaglevalp leker med en boll i gräset",
-          "eyebrow": "Priser som inte biter",
-          "title": "Ett nytt erbjudande varje månad",
-          "body": "Månadens deal ger dig rabatt på vård ditt djur ändå behöver."
-        },
-        "goldenRetrieverBokeh": {
-          "alt": "En golden retriever i mjukt utomhusljus",
-          "eyebrow": "För varje skede i livet",
-          "title": "Från första vaccinet till guldåren",
-          "body": "Vård som växer och anpassar sig efter ditt husdjur, i varje ålder."
-        },
-        "orangeTabbyFace": {
-          "alt": "Närbild på en orange tabbykatts ansikte",
-          "eyebrow": "Diagnostik på plats",
-          "title": "Svar inom en timme, de flesta dagar",
-          "body": "Blodprover och bilddiagnostik på plats innebär mindre väntan och mindre oro."
-        },
-        "labPuppiesContainer": {
-          "alt": "Gula labradorvalpar i en grön låda",
-          "eyebrow": "Tider samma vecka",
-          "title": "Boka när det passar dig",
-          "body": "Onlinebokning dygnet runt innebär mindre tid i telefonkö, mer tid tillsammans."
-        }
-      }
-    },
-    "infoPager": {
-      "heading": "Några anledningar till att djurägare stannar kvar",
-      "cards": {
-        "labPuppiesContainer": {
-          "alt": "Gula labradorvalpar",
-          "title": "Prissatt för sinnesro",
-          "body": "Tydliga priser för tjänsterna och en ny deal varje månad — inga överraskande räkningar."
-        },
-        "vetExamTable": {
-          "alt": "En veterinär undersöker en hund på ett undersökningsbord",
-          "title": "Tider samma vecka",
-          "body": "Boka online dygnet runt, så en kontroll inte betyder två veckors väntan."
-        },
-        "orangeTabbyFace": {
-          "alt": "En orange tabbykatts ansikte",
-          "title": "Diagnostik på plats",
-          "body": "Blodprover och bilddiagnostik inom en timme, de flesta dagar — svar medan du väntar."
-        },
-        "rabbitGrassField": {
-          "alt": "En kanin som sitter i en gräsmatta",
-          "title": "Älskade som familj",
-          "body": "Från den första viftningen till den tystaste spinningen — varje patient får den vård vi själva skulle vilja ge våra egna husdjur."
-        },
-        "whiteCatBlueEyes": {
-          "alt": "En fluffig vit katt med blå ögon",
-          "title": "Trygghet dygnet runt",
-          "body": "För oron över en haltande hund eller en katt som inte äter väntar inte på kontorstid."
-        }
-      }
-    },
-    "carousel": {
-      "label": "Bilder på djur och vård hos {siteName}",
-      "previous": "Föregående bild",
-      "next": "Nästa bild",
-      "goTo": "Visa bild {number}"
+    "social": {
+      "heading": "Vi finns på Instagram",
+      "body": "Följ oss för bilder från kliniken, våra patienter, avvikande öppettider och tips om djurvård."
     }
   },
   "servicesPage": {
-    "eyebrow": "Tjänster",
-    "title": "Komplett veterinärvård, organiserad så den är lätt att hitta",
-    "body": "Varje kategori nedan länkar till behandlingarna vi erbjuder, ungefärliga priser och beräknad besökstid — så du vet vad du kan förvänta dig innan du bokar.",
-    "treatmentsCount": "{count} behandlingar"
+    "eyebrow": "Vi erbjuder",
+    "title": "Högkvalitativ och omsorgsfull veterinärvård i Vellinge",
+    "body": "Öresunds Veterinärklinik erbjuder allt från vaccinationer och friskvård till avancerad kirurgi, ortopedi och akutvård. Välj ett område för att läsa mer och se våra priser.",
+    "bookNote": "Vet du redan vad ditt djur behöver? Boka en tid online eller hör av dig till oss.",
+    "book": "Online bokning",
+    "contact": "Kontakta oss"
   },
   "serviceCategory": {
     "servicesCrumb": "Tjänster",
@@ -266,7 +219,9 @@
     "pricingDisclaimer": "Priserna som visas är ett typiskt intervall i demosyfte och kan variera beroende på ditt husdjurs storlek, tillstånd och behov av narkos eller medicinering.",
     "durationHr": "~{hours} tim",
     "durationMin": "~{minutes} min",
-    "priceIncluded": "Ingår"
+    "priceIncluded": "Ingår",
+    "contactMore": "<contact>Kontakta oss</contact> gärna för mer information.",
+    "photoAlt": "Från kliniken: {category}"
   },
   "offers": {
     "eyebrow": "Erbjudanden",
@@ -287,10 +242,25 @@
     "membersTeaserCta": "Logga in"
   },
   "about": {
-    "eyebrow": "Om oss",
-    "title": "Byggd på omtanke, backad av modern medicin",
-    "intro": "{siteName} öppnade med ett enkelt mål: ge varje husdjur den lugna, grundliga vård vi själva skulle vilja ge våra egna djur — och ge ägare ett modernt sätt att hålla koll på den.",
-    "facilityHeading": "Vår klinik",
+    "eyebrow": "Om Öresunds Veterinärklinik Vellinge",
+    "title": "Bästa möjliga vård och service för dig och ditt djur!",
+    "vision": "Vår vision är att erbjuda veterinärvård av hög standard till ett rimligt pris, där både djur och djurägare känner sig sedda, hörda och väl omhändertagna.",
+    "paragraphs": [
+      "Öresunds Veterinärklinik Vellinge öppnade hösten 2016 i nyrenoverade och fräscha lokaler i centrala Vellinge. Det är en medelstor klinik med hög kompetens och samma typ av utrustning som på ett stort djursjukhus. Vi är ett sammansvetsat team som gör vårt yttersta för att våra patienter och djurägare ska känna sig trygga och väl omhändertagna.",
+      "Kliniken ägs av chefsveterinär Dragan Panic och vi är en helt fristående klinik utan kopplingar till någon kedja eller större företag. Vi erbjuder högkvalitativ veterinärvård inom många olika områden, och för oss är det viktigt att djurägaren känner sig delaktig i de beslut som tas i varje enskilt fall. Vårt mål är alltid bästa möjliga vård kombinerat med bästa möjliga service.",
+      "Vi utför medicinska utredningar och har tillgång till både röntgen och ultraljud för vidare diagnos. Vi har även ett eget laboratorium, fullt utrustade operationssalar, en ortopedisk operationssal och en högkvalitativ tandvårdsavdelning med digital tandröntgen.",
+      "Vi på Öresunds Veterinärklinik Vellinge är stolta över vad vi har att erbjuda våra kunder vad gäller kompetens, engagemang och service, och hoppas att det ska göra oss till ditt självklara val av vård för just ditt djur."
+    ],
+    "welcome": "Varmt välkomna till oss!",
+    "teamLink": "Möt våra medarbetare",
+    "contactLink": "Kontakt & öppettider",
+    "imageAlt": "Medarbetare på Öresunds Veterinärklinik med en hund",
+    "facilityEyebrow": "Kliniken",
+    "facilityHeading": "En klinik byggd för lugna besök",
+    "teamHeading": "Våra medarbetare",
+    "teamBody": "Veterinärer, djursjuksköterskor, djurvårdare och administration: ett sammansvetsat team med lång erfarenhet, som känner era djur.",
+    "teamCta": "Vill du träffa oss? Boka en tid online eller ring kliniken.",
+    "teamBook": "Online bokning",
     "facilityBody": "Vår klinik är utformad för att minska stressen för oroliga patienter — med separata väntrum för hundar och katter, tysta undersökningsrum och utrustning som gör att det mesta av diagnostiken sker på plats, så att ditt husdjur inte behöver vänta dagar på svar.",
     "facilityHighlights": {
       "dogCatAreas": {
@@ -310,8 +280,6 @@
         "detail": "Personal utbildad i skonsam hantering av oroliga eller reaktiva husdjur."
       }
     },
-    "teamHeading": "Möt teamet",
-    "teamBody": "Ett litet, erfaret team som känner era husdjur vid namn — inte bara som ett journalnummer.",
     "team": {
       "members": {
         "johanna-wadstrom": {
@@ -377,6 +345,7 @@
         }
       },
       "groups": {
+        "vets": "Veterinärer",
         "nurses": "Djursjuksköterskor",
         "care": "Djurvårdare",
         "operations": "Klinikadministration"
@@ -385,14 +354,13 @@
   },
   "contact": {
     "eyebrow": "Kontakt",
-    "title": "Vi hjälper gärna till",
+    "title": "Kontakta oss",
     "body": "Frågor om en behandling, ett erbjudande eller ditt husdjur? Hör av dig nedan, eller ring oss direkt under klinikens öppettider.",
     "phone": "Telefon",
     "email": "E-post",
     "address": "Adress",
-    "getDirections": "Vägbeskrivning →",
     "hours": "Öppettider",
-    "sendMessage": "Skicka ett meddelande",
+    "sendMessage": "Hör gärna av dig till oss",
     "respondNote": "Vi svarar vanligtvis inom en arbetsdag.",
     "form": {
       "name": "Ditt namn",
@@ -410,7 +378,10 @@
       "google": "Öppna i Google Maps",
       "apple": "Öppna i Apple Kartor",
       "note": "Kartan öppnas i en ny flik hos kartleverantören."
-    }
+    },
+    "detailsHeading": "Kontakt & öppettider",
+    "phoneHours": "Telefontid från kl. 7:45",
+    "formEyebrow": "Hör av dig"
   },
   "book": {
     "eyebrow": "Boka online",
@@ -907,8 +878,8 @@
   "services": {
     "categories": {
       "surgery": {
-        "name": "Kirurgi & ingrepp",
-        "summary": "Från rutinmässig kastrering till komplex mjukdelskirurgi.",
+        "name": "Operation & kirurgi",
+        "summary": "Vi erbjuder allt från rutinoperationer till mer komplexa ingrepp inom avancerad mjukdelskirurgi för ditt husdjur.",
         "description": "Vår operationsavdelning är utrustad för allt från rutinmässiga steriliseringar till komplex mjukdels- och akutkirurgi, med fullständig undersökning inför narkos och dedikerad eftervårdsövervakning för varje patient.",
         "services": {
           "spay-neuter-cat": {
@@ -987,8 +958,8 @@
         }
       },
       "preventive-care": {
-        "name": "Grundvård & förebyggande vård",
-        "summary": "Vaccinationer, hälsokontroller och kontroller för valpar och kattungar.",
+        "name": "Primärvård & friskvård",
+        "summary": "Vi följer ditt husdjur genom livets faser: förlossning, valpbesiktning, vaccination, sterilisering och kastration, EU-pass, ID-märkning m.m.",
         "description": "Grunden för ett långt, friskt liv — grund- och tilläggsvaccin, hälsokontroller, parasitskydd, id-märkning och hälsointyg för resa eller rasregistrering.",
         "services": {
           "wellness-exam": {
@@ -1047,8 +1018,8 @@
         }
       },
       "dental": {
-        "name": "Tandvård",
-        "summary": "Tandstensborttagning, tandröntgen och extraktioner.",
+        "name": "Tandvård för husdjur",
+        "summary": "Vi erbjuder tandåtgärder som borttagning av tandsten, röntgen och tandextraktioner för hund och katt.",
         "description": "Tandsjukdom drabbar de flesta husdjur redan vid tre års ålder. Vi erbjuder ultraljudsrengöring och polering, fullständig tandröntgen och extraktioner under övervakad narkos.",
         "services": {
           "dental-cleaning-polish": {
@@ -1101,7 +1072,7 @@
       },
       "diagnostics": {
         "name": "Laboratorium & diagnostik",
-        "summary": "Blodprover, urinprov och snabbtester på plats.",
+        "summary": "Vi genomför analyser direkt i vårt eget laboratorium. Det leder till snabbare diagnos och behandling för ditt husdjur.",
         "description": "Vårt eget laboratorium levererar de flesta blod- och urinprovssvar inom en timme, så behandlingsbeslut inte behöver vänta på ett bud.",
         "services": {
           "bloodwork-panel": {
@@ -1153,8 +1124,8 @@
         }
       },
       "imaging": {
-        "name": "Bilddiagnostik",
-        "summary": "Digital röntgen och ultraljud på plats.",
+        "name": "Röntgen & ultraljud",
+        "summary": "Vi erbjuder både röntgen och ultraljudsutrustning för såväl friskvård som sjukvård för sällskapsdjur.",
         "description": "Digital röntgen- och ultraljudsutrustning på plats ger snabbare, tydligare svar vid skador, nedsvalda föremål och invärtesmedicinska fall — utan väntan på remiss.",
         "services": {
           "digital-radiography": {
@@ -1204,7 +1175,7 @@
       },
       "orthopedics": {
         "name": "Ortopedi",
-        "summary": "Korsbandsskador, frakturbehandling och ryggvård.",
+        "summary": "I vår modernt utrustade ortopedisal utför vi allt från operationer av korsbandsskador och frakturer till ryggkirurgi på djur.",
         "description": "Från främre korsbandsskador till frakturstabilisering och ryggfall — vår ortopedtjänst kombinerar kirurgisk kompetens med en strukturerad rehabplan.",
         "services": {
           "orthopedic-consultation": {
@@ -1252,8 +1223,8 @@
         }
       },
       "endoscopy": {
-        "name": "Endoskopi",
-        "summary": "Minimalinvasiv undersökning vid nedsvalda föremål med mera.",
+        "name": "Bronkoskopi & gastroskopi",
+        "summary": "Vi erbjuder vård vid t.ex. andningssvårigheter, sväljsvårigheter eller när husdjuret svalt något främmande föremål.",
         "description": "Bronkoskopi och gastroskopi låter oss undersöka kronisk hosta, sväljsvårigheter eller ett misstänkt främmande föremål utan öppen kirurgi i många fall.",
         "services": {
           "gastroscopy": {
@@ -1284,8 +1255,8 @@
         }
       },
       "emergency": {
-        "name": "Akutvård",
-        "summary": "Akut stabilisering och brådskande behandling.",
+        "name": "Akutmottagning",
+        "summary": "Vi är alltid beredda på att hantera nödsituationer, där vårt erfarna team arbetar snabbt och effektivt för att stabilisera och behandla ditt djur.",
         "description": "Olyckor väntar inte på en bokad tid. Vi prioriterar akuta fall för stabilisering och behandling samma dag, med en jourlinje för befintliga kunder.",
         "services": {
           "emergency-exam": {
@@ -1367,7 +1338,11 @@
         "question": "Kan jag få recept utan att komma på ett besök?",
         "answer": "Vi kan skriva ut profylaktiska recept, såsom fästingmedel, via mail eller telefon. För övriga recept krävs ett veterinärbesök. Djur som står på medicinering behöver normalt besöka veterinären en gång om året för att vi ska kunna fortsätta skriva ut recept."
       }
-    }
+    },
+    "moreHeading": "Hittade du inte svaret?",
+    "moreBody": "Hör av dig till oss, så hjälper vi dig. Vid akuta besvär, ring kliniken direkt.",
+    "contactCta": "Kontakta oss",
+    "callCta": "Ring oss {phone}"
   },
   "register": {
     "title": "Skapa ett konto",
@@ -1441,7 +1416,8 @@
     "faq": "Vanliga frågor om djurvård",
     "contact": "Kontakt och hitta hit",
     "book": "Boka tid hos veterinären",
-    "category": "{name} – veterinär i Vellinge"
+    "category": "{name} – veterinär i Vellinge",
+    "team": "Våra medarbetare – veterinärer i Vellinge"
   },
   "legal": {
     "draftNotice": "Utkast – texten ska granskas och godkännas av kliniken innan webbplatsen lanseras.",

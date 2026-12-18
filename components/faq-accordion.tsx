@@ -1,35 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+import { Plus } from "lucide-react";
 import type { FaqItem } from "@/lib/data/faq";
 
+// Questions with thin lines between them and a "+" on the right, as on the
+// clinic's FAQ page. One answer open at a time per list.
 export function FaqAccordion({ items }: { items: FaqItem[] }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const baseId = useId();
 
   return (
-    <div className="divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+    <ul className="border-t border-black/10">
       {items.map((item) => {
         const open = openSlug === item.slug;
+        const panelId = `${baseId}-${item.slug}`;
         return (
-          <div key={item.slug}>
-            <button
-              type="button"
-              onClick={() => setOpenSlug(open ? null : item.slug)}
-              aria-expanded={open}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-            >
-              <span className="text-sm font-semibold text-ink">{item.question}</span>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}
-              />
-            </button>
-            {open && (
-              <div className="px-5 pb-5 text-sm leading-relaxed text-ink-muted">{item.answer}</div>
-            )}
-          </div>
+          <li key={item.slug} className="border-b border-black/10">
+            <h3>
+              <button
+                type="button"
+                onClick={() => setOpenSlug(open ? null : item.slug)}
+                aria-expanded={open}
+                aria-controls={panelId}
+                className="flex w-full items-center justify-between gap-6 py-5 text-left font-heading text-[1.0625rem] font-bold text-ink transition-colors hover:text-brand-700"
+              >
+                {item.question}
+                <Plus className={`h-5 w-5 shrink-0 text-brand-700 transition-transform duration-300 ${open ? "rotate-45" : ""}`} aria-hidden />
+              </button>
+            </h3>
+            <div id={panelId} hidden={!open} className="whitespace-pre-line pb-6 leading-relaxed text-ink-muted">
+              {item.answer}
+            </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

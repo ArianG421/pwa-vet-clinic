@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OffersSection } from "@/components/offers/offers-section";
 import { getLocalizedRunningOffers } from "@/lib/server/offers";
 import { pageMetadata } from "@/lib/seo";
+import { PageBanner } from "@/components/site/page-banner";
+import { Eyebrow } from "@/components/site/paw-icon";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,15 +35,18 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">{t("title")}</h1>
-        <p className="mt-4 text-ink-muted">{t("body")}</p>
+    <>
+      <PageBanner name="bridge" />
+      <div className="site-container py-14 lg:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow className="justify-center">{t("eyebrow")}</Eyebrow>
+          <h1 className="heading-xl mt-4">{t("title")}</h1>
+          <p className="mt-5 leading-relaxed text-ink-muted">{t("body")}</p>
+        </div>
+        <div className="mx-auto mt-12 max-w-5xl">
+          <OffersSection deal={offers.deal} others={offers.others} locale={locale} signedIn={signedIn} />
+        </div>
       </div>
-      <div className="mt-12">
-        <OffersSection deal={offers.deal} others={offers.others} locale={locale} signedIn={signedIn} />
-      </div>
-    </div>
+    </>
   );
 }

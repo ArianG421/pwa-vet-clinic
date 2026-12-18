@@ -53,42 +53,42 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label htmlFor="name" className="text-sm font-medium text-ink">{t("name")}</label>
+        <label htmlFor="name" className="font-heading text-sm font-bold text-ink">{t("name")}</label>
         <input
           id="name"
           name="name"
           type="text"
           required
-          className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className="mt-2 w-full rounded-full border border-black/10 bg-white px-5 py-3 text-ink outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100"
         />
       </div>
       <div>
-        <label htmlFor="email" className="text-sm font-medium text-ink">{t("email")}</label>
+        <label htmlFor="email" className="font-heading text-sm font-bold text-ink">{t("email")}</label>
         <input
           id="email"
           name="email"
           type="email"
           required
-          className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className="mt-2 w-full rounded-full border border-black/10 bg-white px-5 py-3 text-ink outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100"
         />
       </div>
       <div>
-        <label htmlFor="message" className="text-sm font-medium text-ink">{t("message")}</label>
+        <label htmlFor="message" className="font-heading text-sm font-bold text-ink">{t("message")}</label>
         <textarea
           id="message"
           name="message"
-          rows={4}
+          rows={5}
           required
-          className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className="mt-2 w-full rounded-3xl border border-black/10 bg-white px-5 py-3 text-ink outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100"
         />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
+        className="btn btn-primary disabled:opacity-60"
       >
         {status === "submitting" && <Loader2 className="h-4 w-4 animate-spin" />}
         {t("send")}

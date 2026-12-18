@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import "@fontsource-variable/figtree";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/quicksand";
 import "../globals.css";
 import { site } from "@/lib/site";
 import { isIndexable, siteUrl } from "@/lib/seo";
@@ -48,7 +49,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#34b7ea",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };

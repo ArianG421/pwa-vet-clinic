@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Mail, MapPin, Navigation, Phone } from "lucide-react";
+import Image from "next/image";
+import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
+import { PageBanner } from "@/components/site/page-banner";
+import { Eyebrow } from "@/components/site/paw-icon";
+import { petsIllustration } from "@/lib/site-images";
 import { ContactForm } from "@/components/contact-form";
 import { site } from "@/lib/site";
 import { routing } from "@/lib/i18n/routing";
@@ -33,110 +37,107 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const appleMaps = `https://maps.apple.com/?q=${mapQuery}`;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <>
       <JsonLd data={clinicJsonLd(locale)} />
-      <div className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">{t("title")}</h1>
-        <p className="mt-4 text-ink-muted">
-          {t("body")}
-        </p>
-      </div>
+      <PageBanner name="field" />
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-5">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-2xl border border-black/5 bg-surface p-6 shadow-sm">
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-ink">{t("phone")}</p>
-                  <a href={site.phoneHref} className="text-ink-muted hover:text-brand-700">{site.phone}</a>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-ink">{t("email")}</p>
-                  <a href={`mailto:${site.email}`} className="text-ink-muted hover:text-brand-700">{site.email}</a>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-ink">{t("address")}</p>
-                  <p className="text-ink-muted">{site.address.line1}<br />{site.address.line2}</p>
-                  <a
-                    href={googleMaps}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-block text-brand-700 hover:text-brand-800"
-                  >
-                    {t("getDirections")}
-                  </a>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-black/5 bg-surface p-6 shadow-sm">
-            <p className="font-semibold text-ink">{t("hours")}</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              {hours.map((h) => (
-                <li key={h.label} className="flex justify-between text-ink-muted">
-                  <span className="text-ink">{h.label}</span>
-                  <span>{h.value}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="site-container py-14 lg:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow className="justify-center">{t("eyebrow")}</Eyebrow>
+          <h1 className="heading-xl mt-4">{t("title")}</h1>
+          <p className="mt-5 leading-relaxed text-ink-muted">{t("body")}</p>
         </div>
 
-        <div className="lg:col-span-3">
-          <div className="rounded-2xl border border-black/5 bg-surface p-6 shadow-sm sm:p-8">
-            <p className="font-semibold text-ink">{t("sendMessage")}</p>
-            <p className="mt-1 text-sm text-ink-muted">{t("respondNote")}</p>
-            <div className="mt-6">
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          {/* Links rather than an embedded map: an embed would load the map
+              provider's scripts and cookies for every visitor. */}
+          <section id="find-us" aria-labelledby="find-us-heading" className="scroll-mt-8 rounded-3xl bg-brand-50 p-8 sm:p-10">
+            <h2 id="find-us-heading" className="flex items-center gap-2 font-heading text-2xl font-bold text-ink">
+              <Navigation className="h-6 w-6 text-brand-700" aria-hidden /> {t("findUs.heading")}
+            </h2>
+            <p className="mt-3 leading-relaxed text-ink-muted">{t("findUs.body")}</p>
+            <address className="mt-4 not-italic leading-relaxed text-ink">
+              {site.name}
+              <br />
+              {site.address.line1}
+              <br />
+              {site.address.line2}
+            </address>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href={googleMaps} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                {t("findUs.google")}
+              </a>
+              <a href={appleMaps} target="_blank" rel="noopener noreferrer" className="btn btn-light">
+                {t("findUs.apple")}
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-ink-muted">{t("findUs.note")}</p>
+          </section>
+
+          <div className="bg-card-pattern relative overflow-hidden rounded-3xl p-8 sm:p-10 sm:pb-40">
+            <h2 className="font-heading text-2xl font-bold text-ink">{t("detailsHeading")}</h2>
+            <ul className="mt-6 space-y-5">
+              <li className="flex items-start gap-4">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+                <div>
+                  <p className="font-heading font-bold text-ink">{t("address")}</p>
+                  <p className="text-ink-muted">{site.address.line1}, {site.address.line2}</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-4">
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+                <div>
+                  <p className="font-heading font-bold text-ink">{t("phone")}</p>
+                  <a href={site.phoneHref} className="text-ink-muted hover:text-brand-700">{site.phone}</a>
+                  <p className="text-sm text-ink-muted">{t("phoneHours")}</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-4">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+                <div>
+                  <p className="font-heading font-bold text-ink">{t("hours")}</p>
+                  <ul className="text-ink-muted">
+                    {hours.map((h) => (
+                      <li key={h.label}>
+                        {h.label}: {h.value}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+              <li className="flex items-start gap-4">
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
+                <div>
+                  <p className="font-heading font-bold text-ink">{t("email")}</p>
+                  <a href={`mailto:${site.email}`} className="break-all text-ink-muted hover:text-brand-700">{site.email}</a>
+                </div>
+              </li>
+            </ul>
+            <Image
+              src={petsIllustration.src}
+              alt=""
+              width={petsIllustration.width}
+              height={petsIllustration.height}
+              className="mt-6 h-auto w-44 sm:absolute sm:bottom-6 sm:right-6 sm:mt-0"
+            />
+          </div>
+        </div>
+      </div>
+
+      <section className="bg-pattern" aria-labelledby="contact-form-heading">
+        <div className="site-container py-16 lg:py-20">
+          <div className="mx-auto max-w-2xl">
+            <div className="text-center">
+              <Eyebrow className="justify-center">{t("formEyebrow")}</Eyebrow>
+              <h2 id="contact-form-heading" className="heading-lg mt-4">{t("sendMessage")}</h2>
+              <p className="mt-3 text-ink-muted">{t("respondNote")}</p>
+            </div>
+            <div className="mt-10 rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(45,46,51,0.35)] sm:p-10">
               <ContactForm />
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Links rather than an embedded map: an embed would load the map
-          provider's scripts and cookies for every visitor. */}
-      <section id="find-us" className="mt-10 scroll-mt-24 rounded-2xl border border-black/5 bg-surface p-6 shadow-sm sm:p-8">
-        <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
-          <Navigation className="h-5 w-5 text-brand-600" /> {t("findUs.heading")}
-        </h2>
-        <p className="mt-2 text-ink-muted">{t("findUs.body")}</p>
-        <address className="mt-3 not-italic text-ink">
-          {site.name}
-          <br />
-          {site.address.line1}
-          <br />
-          {site.address.line2}
-        </address>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a
-            href={googleMaps}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
-          >
-            {t("findUs.google")}
-          </a>
-          <a
-            href={appleMaps}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface-muted"
-          >
-            {t("findUs.apple")}
-          </a>
-        </div>
-        <p className="mt-3 text-xs text-ink-muted">{t("findUs.note")}</p>
       </section>
-    </div>
+    </>
   );
 }

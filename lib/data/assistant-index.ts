@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { getServiceCategories, withDbServicePrices } from "@/lib/data/services";
 import { getFaqItems } from "@/lib/data/faq";
 import { clinicToday, localizeOffer, splitOffers, type OfferRow } from "@/lib/offers";
-import { site } from "@/lib/site";
 import { formatKr } from "@/lib/currency";
 import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -90,7 +89,8 @@ async function computeAssistantIndex(locale: string, data: IndexData): Promise<A
     { id: "page-home", title: tAssistant("pages.home.title"), description: tSite("tagline"), path: "/", keywords: tAssistant("pages.home.keywords") },
     { id: "page-services", title: tNav("services"), description: tServicesPage("body"), path: "/services", keywords: tAssistant("pages.services.keywords") },
     { id: "page-offers", title: tNav("offers"), description: tOffers("body"), path: "/offers", keywords: tAssistant("pages.offers.keywords") },
-    { id: "page-about", title: tNav("about"), description: tAbout("intro", { siteName: site.name }), path: "/about", keywords: tAssistant("pages.about.keywords") },
+    { id: "page-about", title: tNav("about"), description: tAbout("vision"), path: "/about", keywords: tAssistant("pages.about.keywords") },
+    { id: "page-team", title: tNav("team"), description: tAbout("teamBody"), path: "/team", keywords: tAssistant("pages.team.keywords") },
     { id: "page-faq", title: tNav("faq"), description: tFaq("body"), path: "/faq", keywords: tAssistant("pages.faq.keywords") },
     { id: "page-contact", title: tNav("contact"), description: tContact("body"), path: "/contact", keywords: tAssistant("pages.contact.keywords") },
     { id: "page-book", title: tNav("bookVisit"), description: tBook("body"), path: "/book", keywords: tAssistant("pages.book.keywords") },
