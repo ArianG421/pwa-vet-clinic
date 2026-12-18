@@ -70,6 +70,33 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
+## Fix — "This page couldn't load" vid inloggning och utloggning ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("hur kan vi fixa") · **Offertpost:** Portal (fördelas)
+
+**Gjort**
+- Webbläsarens felsida "This page couldn't load" kom mellan inloggning och MFA, direkt efter inloggning och vid utloggning. Det berodde på två saker. Next.js ritar om sidan när inloggningen ändrar cookien, och den omritningens egen omdirigering krockade med vår sidladdning. Den avbrutna laddningen gjorde sedan service workern till en felsida.
+- Service workern låter webbläsaren ladda sidorna själv när man är online och visar bara offlinesidan utan nät (C49).
+- Omdirigeringen "redan inloggad" ligger nu i `proxy.ts` och gäller bara vanliga sidladdningar (C50).
+- Utloggningen sker i webbläsaren, så portalen ritas inte om under tiden (C51).
+- "Håll mig inloggad" avstängt kunde logga ut användaren direkt efter inloggningen. Det är rättat (C52).
+
+**Verifierat**
+- Inloggning → MFA → portal → utloggning med testkontot mot ett lokalt bygge med riktig Supabase. Det kördes två gånger: med aktiv service worker och med långsamma sidsvar. Ingen felsida i något steg, alla `sb-`-cookies borta efter utloggningen, och `/portal` leder sedan till inloggningen.
+- Inloggningssidan som inloggad leder vidare till `redirect`-målet.
+- Offlinesidan visas fortfarande utan nät.
+- `tsc` och `eslint` utan fel, 168 enhetstester och 130 av 130 e2e-tester gröna.
+
+**Avvikelser och kvar**
+- Telefoner och datorer som redan har den gamla service workern får den nya vid nästa besök. Det sker automatiskt, men om felet syns en gång till räcker det att ladda om sidan.
+
+**Driftåtgärder (beställaren)**
+- Inga.
+
+**Commits:** se git-loggen för denna post.
+
+---
+
 ## Design — Portal, CRM, laddningsskärm och PWA ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren (frågorna 1–3 om PWA, laddningssida och design) · **Offertpost:** Design, Animationer/färger, Portal (fördelas)

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/lib/i18n/routing";
 import { isStaffRole, toRole } from "@/lib/auth/roles";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { isSupabaseConfigured, supabasePublishableKey, supabaseCookieOptions, supabaseUrl } from "@/lib/supabase/config";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -26,12 +27,21 @@ function redirectTo(request: NextRequest, pathname: string, locale: string, redi
   return NextResponse.redirect(url);
 }
 
+// Carries refreshed session cookies over to a redirect response.
+function withCookies(target: NextResponse, source: NextResponse) {
+  source.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
+  return target;
+}
+
 export async function proxy(request: NextRequest) {
   const { locale, rest } = stripLocale(request.nextUrl.pathname);
   const isPortal = rest.startsWith("/portal");
   const isCrm = rest.startsWith("/crm");
   const isMfa = rest.startsWith("/mfa");
   const isProtected = isPortal || isCrm || isMfa;
+  // A page load of the login form while signed in goes straight on. Only GET:
+  // the sign-in server action (a POST to the same URL) must not be redirected.
+  const isLogin = rest === "/login" && request.method === "GET";
 
   if (!isSupabaseConfigured) {
     // Local demo without credentials: everything stays open so the UI can be
@@ -64,6 +74,17 @@ export async function proxy(request: NextRequest) {
   // sessions stay fresh.
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
+
+  if (isLogin && claims?.sub) {
+    const { data: profile } = await supabase.from("profiles").select("disabled_at").eq("id", claims.sub).single();
+    // A disabled account counts as signed out and stays on the login form.
+    if (profile?.disabled_at) return response;
+    const target = new URL(safeRedirectPath(request.nextUrl.searchParams.get("redirect")), request.url);
+    const url = request.nextUrl.clone();
+    url.pathname = localize(stripLocale(target.pathname).rest, locale);
+    url.search = target.search;
+    return withCookies(NextResponse.redirect(url), response);
+  }
 
   if (!isProtected) return response;
   if (!claims?.sub) return redirectTo(request, "/login", locale, rest);

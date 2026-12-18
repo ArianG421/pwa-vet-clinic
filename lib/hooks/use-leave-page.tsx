@@ -25,6 +25,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** True while a sign-in, sign-out or page change started by us is running. */
+export function isLeaving() {
+  return label !== null;
+}
+
 export type LeaveKind = "signIn" | "signOut" | "wait";
 
 export function useLeavePage() {

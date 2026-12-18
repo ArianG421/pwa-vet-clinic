@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
 import { useLeavePage } from "@/lib/hooks/use-leave-page";
-import { signOut } from "@/lib/server/actions/auth";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export function SignOutButton({ tone = "light" }: { tone?: "light" | "dark" }) {
   const t = useTranslations("portal.layout");
@@ -11,7 +12,11 @@ export function SignOutButton({ tone = "light" }: { tone?: "light" | "dark" }) {
 
   async function handleSignOut() {
     show("signOut");
-    await signOut();
+    // Signed out in the browser, not with a server action: a server action
+    // that clears the cookie makes Next.js re-render this private page at
+    // once, and that render's own redirect raced our page load below and
+    // could end on the browser's "This page couldn't load".
+    if (isSupabaseConfigured) await createClient().auth.signOut().catch(() => undefined);
     // Full page load so no cached private page stays on screen.
     leave("/", "signOut");
   }

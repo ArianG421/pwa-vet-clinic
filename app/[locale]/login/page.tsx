@@ -1,12 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/lib/i18n/navigation";
 import { LoginForm } from "@/components/login-form";
 import { PawLoader } from "@/components/paw-loader";
-import { safeRedirectPath } from "@/lib/safe-redirect";
-import { getAuthContext } from "@/lib/server/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function generateMetadata({
   params,
@@ -18,22 +14,10 @@ export async function generateMetadata({
   return { title: t("title"), description: t("subtitle"), robots: { index: false, follow: false } };
 }
 
-export default async function LoginPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ redirect?: string }>;
-}) {
-  const { locale } = await params;
-  const { redirect: redirectTo } = await searchParams;
-
-  // A persistent session means "logged in", full stop — landing back on the
-  // login form despite that (e.g. tapping "Client Login" from the marketing
-  // nav again) is exactly the bug being reported, not a cookie problem.
-  if (isSupabaseConfigured && (await getAuthContext())) {
-    redirect({ href: safeRedirectPath(redirectTo), locale });
-  }
+export default function LoginPage() {
+  // "Already signed in → leave the login page" is handled in proxy.ts, for
+  // page loads only. Doing it here also fired when the sign-in server action
+  // re-rendered this page, and that redirect raced the form's own page load.
 
   return (
     <Suspense fallback={<PawLoader />}>

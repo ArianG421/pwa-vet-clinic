@@ -1,11 +1,13 @@
 // Service worker for the installable app (PWA).
-// - Pages always come from the network, so content and sign-in state are
-//   never stale. Without a connection a designed offline page is shown
-//   instead of the browser's own error.
+// - Page loads are left to the browser while online, so content and sign-in
+//   state are never stale and a page load that is cancelled (a redirect
+//   right after sign-in or sign-out) never turns into an error page. Only
+//   without a connection is the designed offline page shown instead of the
+//   browser's own error.
 // - Hashed build files and icons are cached after first use.
 // Bump CACHE_NAME when the offline page or the files below change; the old
 // cache (which held the previous design's home page) is deleted on activate.
-const CACHE_NAME = "oresundsvet-v2";
+const CACHE_NAME = "oresundsvet-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   OFFLINE_URL,
@@ -37,7 +39,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    // Online: do not call respondWith, the browser loads the page itself.
+    if (self.navigator.onLine) return;
+    event.respondWith(
+      fetch(request).catch(() => caches.match(OFFLINE_URL).then((page) => page ?? Response.error()))
+    );
     return;
   }
 

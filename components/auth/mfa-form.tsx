@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { AuthShell, Field, FormError, inputClass, primaryButtonClass } from "@/components/auth/auth-shell";
 import { useLeavePage } from "@/lib/hooks/use-leave-page";
-import { getMfaState, signOut, startTotpEnrollment, verifyTotp, type AuthErrorCode } from "@/lib/server/actions/auth";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getMfaState, startTotpEnrollment, verifyTotp, type AuthErrorCode } from "@/lib/server/actions/auth";
 
 type Enrollment = { factorId: string; qrCode: string; secret: string };
 type View = { kind: "loading" } | { kind: "setup"; enrollment: Enrollment } | { kind: "verify" };
@@ -73,7 +75,8 @@ export function MfaForm({ redirect }: { redirect: string }) {
 
   async function handleSignOut() {
     show("signOut");
-    await signOut();
+    // In the browser, see SignOutButton for why not a server action.
+    if (isSupabaseConfigured) await createClient().auth.signOut().catch(() => undefined);
     leave("/login", "signOut");
   }
 
