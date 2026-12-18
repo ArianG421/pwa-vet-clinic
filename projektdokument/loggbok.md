@@ -4,7 +4,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Rutin efter varje steg:**
 1. Lägg till en post här enligt mallen längst ner.
-2. För in nya beslut i **beslutsloggen** nedan, och nya frågor till kliniken under **Att ta upp med kliniken**.
+2. För in beställarens nya beslut i **beslutsloggen** nedan, Claudes egna beslut i [claudes-beslut.md](claudes-beslut.md) och nya frågor till kliniken under **Att ta upp med kliniken**.
 3. Bocka av steget i planens §10 (⬜ → ✅) och uppdatera "Kända problem" och §4 om de påverkas.
 4. Gör en commit och pusha.
 
@@ -12,14 +12,12 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ## Beslutslogg
 
-Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det senaste överst. Svaren på de ursprungliga 12 frågorna finns i [fragor-och-svar.md](fragor-och-svar.md).
+Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det senaste överst. Beslut som Claude har tagit själv står i [claudes-beslut.md](claudes-beslut.md). Svaren på de ursprungliga 12 frågorna finns i [fragor-och-svar.md](fragor-och-svar.md).
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
 | 2026-12-18 | Steg 7 startat ("Starta steg 7") och byggt enligt våra rekommendationer: statiska sociala kort i stället för inbäddningar, så ingen cookiebanner (rek. 6, K10), klickeffekten borttagen (rek. 7) och juridiska sidor som utkast (K9). | Beställaren | Steg 7 |
-| 2026-12-18 | Sajten indexeras inte förrän klinikens egen domän är i drift (`SITE_INDEXABLE=true` slår på). Så hamnar inte demon i sökresultaten. | Claude (rekommendation) | SEO, lansering |
-| 2026-12-18 | Färgtemat är mörkare för att klara WCAG AA-kontrast: `brand-700` #1a8fb8 → #13769a och accent #c98d16 → #9c6609. | Claude (krav i WCAG 2.2 AA) | Design |
 | 2026-12-18 | Steg 4 driftsatt ("Kör SQL och merga"): `add-offers.sql` körd på Vetbonus och `main` mergad. Erbjudanden ersätter medlemskapen på webbplatsen. | Beställaren | Steg 4 |
 | 2026-12-18 | Claude får ett tillfälligt testkonto med personalroll och MFA i Vetbonus (`claude-test@example.com`), så att inloggade flöden som CRM-redigeraren kan testas. Det tas bort när allt är klart (P0-rad i planen §4). Lösenordet och TOTP-hemligheten lämnar aldrig Claudes arbetsmapp. | Beställaren | Testning, §4 |
 | 2026-12-18 | Steg 4 startat ("Starta steg 4"). Upplägget följer våra rekommendationer i K3: personal och admin redigerar, valfri begränsning till inloggade, och abonnemangen döljs nu och tas bort senare. Allt går att justera när kliniken har svarat. | Beställaren | Steg 4 |
@@ -70,7 +68,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
   - Sidorna har också beskrivning, canonical-länk, hreflang (sv-SE, en och x-default) och Open Graph, med en ny delningsbild (`public/images/og-image.png`).
   - Strukturerad data av typen `VeterinaryCare` på startsidan och kontaktsidan: adress, telefon, e-post, öppettider och sociala konton. Bara uppgifter som redan finns på sajten.
   - `sitemap.xml` innehåller alla publika sidor på båda språken. `robots.txt` stänger portalen, CRM:et, `/auth` och `/api`.
-  - **Indexering är avstängd tills vidare:** sidorna skickar `noindex` om inte `SITE_INDEXABLE=true` är satt. Demon på vercel.app hamnar därför inte i Google och konkurrerar inte med den riktiga domänen senare. Adressen styrs av `NEXT_PUBLIC_SITE_URL`, som annars faller tillbaka på Vercels produktionsadress.
+  - **Indexering är avstängd tills vidare** (Claudes beslut C24): sidorna skickar `noindex` om inte `SITE_INDEXABLE=true` är satt. Demon på vercel.app hamnar därför inte i Google och konkurrerar inte med den riktiga domänen senare. Adressen styrs av `NEXT_PUBLIC_SITE_URL`, som annars faller tillbaka på Vercels produktionsadress.
 - **Juridiska sidor** (`/privacy`, `/cookies`, `/terms`):
   - Utkast på svenska och engelska som utgår från hur sajten faktiskt behandlar data: Supabase i EU, Vercel, Provet, e-post och Anthropic för AI-assistenten.
   - Sidorna har en tydlig markering "Utkast – ska granskas av kliniken" (K9). De länkas från sidfoten.
@@ -79,7 +77,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - **Animationer:** klickeffekten med tassar är borttagen. Tassarna på startsidan och scroll-animationerna är kvar, och de stängs av vid "reducerad rörelse", som tidigare.
 - **Tillgänglighet (WCAG 2.2 AA):**
   - Axe-granskning ingår nu i Playwright-testerna (`@axe-core/playwright` 4.14.1).
-  - Den hittade för låg kontrast. Därför är `brand-700` mörkare (#13769a) och accentfärgen mörkare bärnsten (#9c6609), med kontrast minst 4,6:1. Ljusblå knappar med vit text har bytts till `brand-700`.
+  - Den hittade för låg kontrast. Därför är `brand-700` mörkare (Claudes beslut C23): #13769a och accentfärgen mörkare bärnsten, #9c6609, med kontrast minst 4,6:1. Ljusblå knappar med vit text har bytts till `brand-700`.
   - Karusellprickarna har klickytor på 24×24 px och översatta etiketter.
 - **Bilder:** logotyperna använder `next/image`. Bilder från Supabase (profil, djur och erbjudanden) använder fortfarande `<img>`, med en kommentar om varför.
 - **Texter:** de sista texterna om medlemskap är uppdaterade till erbjudanden. Det gäller beskrivningen, startsidan, karusellen, kontaktsidan, portalens banner och e-postmallen i CRM:et.

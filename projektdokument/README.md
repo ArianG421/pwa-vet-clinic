@@ -5,7 +5,8 @@ Här finns alla styrande dokument för projektet, samlade så att mappen kan ski
 | Fil | Innehåll | När den används |
 |---|---|---|
 | [genomforandeplan.md](genomforandeplan.md) | Teknisk plan: arkitektur, säkerhet, steg 0–13 med status (✅/⬜), öppna beslut | Före varje nytt steg |
-| [loggbok.md](loggbok.md) | Vad som gjordes i varje steg, hur det verifierades och vilka driftåtgärder som behövs | Efter varje steg |
+| [loggbok.md](loggbok.md) | Vad som gjordes i varje steg, beställarens beslut och frågor att ta upp med kliniken | Efter varje steg |
+| [claudes-beslut.md](claudes-beslut.md) | Beslut som Claude har tagit själv, med skäl, alternativ och hur de ändras | När ett tekniskt val ska förstås eller ändras |
 | [fragor-och-svar.md](fragor-och-svar.md) | De 12 frågorna om masterprompten med beställarens svar, plus senare beslut | Vid större beslut |
 | [guide-resend.md](guide-resend.md) | Steg för steg: Resend som e-posttjänst för inloggningsmejl och CRM-utskick | När e-posten ska kopplas in |
 | [masterprompt.md](masterprompt.md) | Masterprompten. En riktlinje för säkerhet och arkitektur, men offerten styr omfattningen. | Som referens |
