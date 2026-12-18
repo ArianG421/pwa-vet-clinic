@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Portal, CRM, laddningsskärm och PWA-översyn driftsatta ("Merga ändringarna"): `main` mergad, inga databasändringar. | Beställaren | Portal, CRM, inloggning, PWA |
 | 2026-12-18 | Portalen, CRM och inloggningssidorna får samma designprinciper som den publika sajten (varmare för kunderna, kompakt i CRM). Inloggningen får en laddningsskärm med studsande tassar i stället för att sidan står still. PWA-installationen ses över. | Beställaren | Portal, CRM, inloggning, PWA |
 | 2026-12-18 | Fixen "Mina sidor" driftsatt ("Merga fixen"): `main` mergad, inga databasändringar. | Beställaren | Publika sajten |
 | 2026-12-18 | Designen driftsatt ("Merga"): `main` mergad, inga databasändringar. En uppföljande fix kommer. | Beställaren | Publika sajten |
