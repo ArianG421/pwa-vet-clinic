@@ -46,7 +46,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
 12. ~~**Bygget krävde Supabase-variabler.**~~ Åtgärdat i steg 1, som en följd av serverlagret.
 13. ~~**`package-lock.json` var ur synk.**~~ Åtgärdat i steg 1.
-15. **`npm run lint` misslyckas** med 15 fel som fanns före steg 1: `set-state-in-effect` i hooks och `require()` i ett skript. Det rättas i ett separat städsteg och påverkar inte funktionen.
+15. ~~**`npm run lint` misslyckades** med 15 fel.~~ Åtgärdat 2026-12-18: 0 fel. Kvar är 8 varningar om `<img>`, som tas i steg 7.
 14. **Kunder kan aktivera ett abonnemang själva** utan betalning, via demokassan. Det försvinner när abonnemangen fasas ut i steg 4.
 
 ---

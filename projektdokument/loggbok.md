@@ -9,6 +9,30 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Lint-städning och förberedelse för driftsättning ✅ (driftsättning väntar)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör nya rek 1 till 3")
+
+**Gjort**
+- **Lint, 15 fel → 0:**
+  - Sju datahooks (`hooks/use-*.ts`) hämtar nu data med en flagga som ignorerar svar som kommer efter att komponenten lämnats, i stället för att anropa en state-sättande callback från effekten.
+  - Profilformuläret synkas under renderingen i stället för i en effekt.
+  - `scripts/*.cjs` får använda `require()`.
+  - Två motiverade undantag finns, båda för webbläsarläsningar efter hydrering: `use-loyalty` (flyttas till databasen i steg 5) och `install-prompt`.
+- **Nätverk:** Claude-miljön får nu nå `pwa-vet-clinic-tan.vercel.app` och branchens förhandsadresser.
+
+**Verifierat**
+- `npm run lint` ger 0 fel och 8 varningar om `<img>`.
+- `tsc` är utan fel och `npm test` ger 54/54.
+- Vercels förhandsbygge av `167e3ae` lyckades.
+
+**Kvar**
+- **Driftsättning (rek. 2):** förhandsversionerna skyddas av Vercel Authentication, så Claude kan inte testa dem. Beställaren testar förhandsversionen först, och därefter görs en fast-forward-merge av `main`.
+- **De gamla nycklarna (rek. 1):** stängs av först när `main` kör den nya koden, eftersom produktionen idag fortfarande använder `anon`-nyckeln.
+- Vercels funktioner körs i `iad1` (USA). Rekommendationen är att byta till `dub1`.
+
+---
+
 ## Säkerhetsrekommendationer från Supabases kontroll ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("2. kör, 3. kör, 4. kör, 5. Vi väntar") · **Projekt:** Vetbonus
