@@ -85,7 +85,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 **Driftåtgärder (beställaren)**
 - Lägg in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` och `SUPABASE_SECRET_KEY` även för miljön Preview i Vercel och gör en redeploy av förhandsversionen.
 
-**Commits:** se nedan
+**Commits:** `2559985`
 
 ---
 
