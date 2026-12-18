@@ -1,0 +1,350 @@
+# Teknisk genomförandeplan — Öresunds Veterinärklinik
+
+**Status:** Förslag, inväntar godkännande (masterprompt §26, Fas 1)
+**Senast uppdaterad:** 2026-12-18
+
+Planen bygger vidare på demot. Den följer offertens avsnitt 2; avsnitt 3 (e-handel) ingår inte. Masterprompten används som riktlinje för säkerhet och arkitektur, i den omfattning som passar en klinik av den här storleken.
+
+Markeringar:
+- **[Beslut]** kräver ert godkännande eller ett val innan arbetet börjar.
+- **[Info]** kräver information som vi inte har ännu, oftast från kliniken eller Provet.
+- **[Antagande]** bygger på hur Provet brukar fungera för veterinärkliniker och måste verifieras.
+
+---
+
+## 0. Utgångsläge och beslut hittills
+
+| Fråga | Beslut |
+|---|---|
+| Demo eller leverans | Riktig leverans som bygger vidare på demot. |
+| Omfattning | Offertens avsnitt 2 gäller, utan justering. E-handel (avsnitt 3) ignoreras. |
+| Säkerhetsnivå | Så säkert som är rimligt för den här skalan. Arkitekturen ska kunna nå masterpromptens fulla nivå senare. |
+| Provet | Provet är primärt. Vi kompletterar för klinikens kunder och skapar inte extra arbete för personalen. |
+| Bokning och lojalitet | Finns kvar i portalen och kopplas till Provet så långt det går. |
+| Inloggning | Lösenord först. Engångskod via e-post finns redan och behålls som alternativ. |
+| Roller | Gäst, kund och personal. |
+| Erbjudanden | Fokus på *månadens deal*, som ersätter abonnemangen. |
+| Juridiska texter | Platshållare tills vidare. |
+| Miljöer | Vi håller oss till det som finns. Nödvändiga ändringar diskuteras först (se §12). |
+| Betalningar | Byggs inte nu. Arkitekturen förbereds. |
+
+### Kända brister i demot som planen åtgärdar
+
+1. **Kritiskt:** en kund kan själv markera en bokning som `completed` med valfritt belopp och får då lojalitetspoäng automatiskt. RLS-policyn i `supabase/rls.sql` begränsar inte vilka kolumner kunden får ändra.
+2. **Kontaktformuläret kan kringgås.** `contact_messages` tillåter insert från vem som helst direkt via Supabase-API:t. Validering och skydd i `/api/contact` kan alltså hoppas över, vilket öppnar för spam.
+3. **Webbläsaren skriver direkt till databasen** i 33 anrop, till exempel prenumerationer, bokningar och priser. Säkerheten vilar helt på RLS.
+4. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
+5. **Profilbilder** ligger i en publik lagringsbehållare.
+6. **Rate limiting och säkerhetsheaders** (CSP, HSTS m.fl.) saknas.
+7. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
+8. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
+9. **Inga automatiska tester.**
+10. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
+
+---
+
+## 1. Systemarkitektur
+
+```
+                 ┌──────────────────────────────────────────────┐
+  Besökare ────► │  Next.js (webbplats, kundportal, CRM)        │
+  Kund     ────► │                                              │
+  Personal ────► │  Sidor / UI  ──►  Serverlager (lib/server)   │
+                 │                   • autentisering            │
+                 │                   • behörighet + ägarskap    │
+                 │                   • validering (zod)         │
+                 │                   • rate limiting            │
+                 │                   • audit-logg               │
+                 └───────┬──────────────┬──────────────┬────────┘
+                         │              │              │
+                  Supabase          Anthropic       Resend
+                  (Postgres+RLS,    (AI-assistent,  (e-post)
+                   Auth, Storage)    bara publik
+                         │           data)
+                         │
+             Provet Cloud ◄── bokning via Provets egen inbäddning (Alt A)
+             (primärt)    ◄── framtida API-synk av besök, påminnelser [Info]
+```
+
+**Principer:**
+- **Provet äger** bokningar, tider, journaler och medicinsk information. Webbplatsen visar och länkar, men lagrar inte egna kopior i onödan.
+- **Webbplatsen äger** kundkonton, djurprofiler från kundens perspektiv, erbjudanden, lojalitet, råd och kundkommunikation.
+- **Ett serverlager** (`lib/server/*`, server actions och route handlers med `server-only`) ersätter webbläsarens direkta databasanrop. RLS finns kvar som andra försvarslinje (defense in depth).
+- **Bokningskomponenten är utbytbar.** Bokningsknappar, bokningssidans layout och själva Provet-integrationen hålls isär (§3.5). I dag finns integrationen i `components/provet-booking-embed.tsx`, och den byggs ut till ett gränssnitt med en implementation per bokningslösning.
+- **Klar för betalningar:** när betalningar kommer går de genom samma serverlager plus en webhook-route. Inget mer förbereds nu.
+
+---
+
+## 2. Teknikstack
+
+**Rekommendation:** behåll nuvarande stack.
+
+| Del | Val | Motivering |
+|---|---|---|
+| Ramverk | Next.js 16 (App Router), React 19, TypeScript | Finns redan och är modernt och väl underhållet. Next 16 skiljer sig från tidigare versioner, så de lokala dokumenten i `node_modules/next/dist/docs/` följs vid implementation. |
+| Databas, auth, lagring | Supabase (Postgres, Auth, Storage) i EU-region | Etablerad auth med lösenordshashning, MFA (TOTP), e-postverifiering och lösenordsåterställning. Vi bygger ingen egen kryptografi. |
+| Validering | zod | Används redan i API-routes. |
+| Språk | next-intl (sv/en) | Finns redan. |
+| E-post | Resend | Finns redan. **[Info]** EU-region och personuppgiftsbiträdesavtal behöver verifieras. |
+| AI | Anthropic API | Finns redan. Uppdateras till aktuell Haiku-modell. |
+| Tester, nytt | Vitest och Playwright (+ axe-core) | Endast utvecklingsberoenden. Playwright finns redan i utvecklingsmiljön. **[Beslut]** |
+
+**Alternativ som har övervägts:**
+- **Egen backend** (t.ex. Node/Express med egen Postgres): ger mer kontroll men kräver mycket mer arbete och drift. Det är inte motiverat i den här skalan.
+- **Byte av ramverk** (t.ex. One): diskuterades tidigare. Ger ingen säkerhets- eller kundnytta nu.
+
+**Hosting [Beslut]:** Vercel Pro eller Render/Fly.io med EU-region. Se tidigare jämförelse. Hosting påverkar valet av rate limiting och cache (§4).
+
+---
+
+## 3. Databasmodell (översikt)
+
+| Tabell | Status | Ändring |
+|---|---|---|
+| `profiles` | Behålls | `role` ändras till `client` / `staff` (gäster har inget konto). Lägg till `deleted_at` för GDPR-radering. |
+| `pets` | Ändras | Lägg till `sex`, `birth_date_estimated` (bool), `photo_path` (privat lagring) och `provet_patient_id` (nullable, sätts bara via verifierad integration). Exakt en ägare via `owner_id` gäller redan. Ägaren ska inte kunna ändras av kunden. |
+| `appointments` | Görs om | Blir **besökshistorik speglad från Provet**: `provet_appointment_id`, `source`. Kunden skapar inga rader själv. Bokning sker i Provet. **[Beslut]** se §8. |
+| `loyalty_transactions` | Börjar användas | Lojaliteten flyttas från `localStorage` till databasen. Inlösen sker via en serverfunktion. Saldokontrollen finns redan som trigger. |
+| `subscription_tiers`, `subscriptions` | Fasas ut | Ersätts av erbjudanden. Tas bort efter att data har migrerats eller rensats. **[Beslut]** |
+| `offers`, ny | Ny | Titel och beskrivning på sv/en, villkor, bild, `starts_at`, `ends_at`, `published`, `kind` (`monthly_deal` m.fl.), valfri koppling till en tjänst. Täcker §7 och månadens deal. |
+| `services`, `service_categories` | Behålls | Personalen redigerar redan priserna. |
+| `crm_notes` | Börjar användas | Anteckningar per kund och djur, bara för personal. **Inte** en journal. |
+| `contact_messages` | Ändras | Insert endast via servern (stänger direktvägen). Lagringstid, t.ex. 12 månader. **[Beslut]** |
+| `crm_emails` | Behålls | |
+| `audit_log`, ny | Ny | Vem, vad, när och vilket objekt, utan känsligt innehåll. Skrivs bara av servern och läses bara av personal. |
+| `rate_limits`, ny | Ny (om alternativ A i §4 väljs) | Räknare per nyckel och tidsfönster. |
+| `content_*`, nya | Ny (Steg 9–10) | Redigerbart innehåll: FAQ, öppettider, personal, råd och artiklar, produktkatalog. Utformas generellt så att en och samma redigerare räcker. |
+
+Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och varje fil får en återställningsdel.
+
+---
+
+## 4. Säkerhetsplan
+
+Åtgärderna är prioriterade efter risk i förhållande till insats. Ramverk: OWASP Top 10 och ASVS nivå 1, med utvalda krav från nivå 2 för personaldelen.
+
+### P0 — innan något går live
+| Åtgärd | Skyddar mot |
+|---|---|
+| Rätta bokningsbuggen: kunden får bara sätta `cancelled`. `completed` och `amount_charged` får bara sättas av personal (trigger). | Broken access control, poängfusk |
+| Stäng den direkta insert-vägen till `contact_messages`. | Spam, kringgången validering |
+| Serverlager för alla skrivningar och känsliga läsningar. | IDOR, mass assignment |
+| Säkerhetsheaders: CSP (inkl. `frame-src` för Provet), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`. | XSS, clickjacking |
+| Rate limiting på inloggning (Supabase Auth har inbyggd), kontaktformulär, AI-assistent och e-postutskick. | Brute force, spam, kostnadsmissbruk |
+| MFA (TOTP) obligatorisk för personal. Kontrolleras både i `proxy.ts` och i RLS (`aal2` krävs i `is_staff()`). | Kontokapning av personalkonton |
+| Privat lagring för profil- och djurbilder, signerade URL:er, typ- och storleksgräns i behållaren och på servern. | Filuppladdningsattacker, informationsläckor |
+| Hemligheter bara i miljövariabler, separata för utveckling och produktion. Service-role-nyckeln bara på servern. | Läckta nycklar |
+| `noindex` på `/portal`, `/crm` och `/login`, utöver autentisering. | Indexering av privata sidor |
+
+### P1 — under utvecklingen
+- **Audit-logg** för personalens ändringar: priser, erbjudanden, lead-status, utskick och visning av kundprofil.
+- **Automatisk utloggning** av personal efter inaktivitet. **[Info]** vissa sessionsinställningar i Supabase kan kräva betald plan.
+- **Lösenordspolicy:** minsta längd och skydd mot läckta lösenord. **[Info]** det senare kan också kräva betald plan.
+- **Behörighetstester** som visar att kund A inte når kund B:s data och att en kund inte når personalfunktioner.
+- **Beroendeuppdateringar** med `npm audit` i CI.
+
+### P2 — när behov uppstår
+- Fler personalroller (RBAC, §8.2).
+- Exportskydd och övervakning av massåtkomst.
+- Larm och övervakning (t.ex. Sentry).
+
+### Rate limiting **[Beslut]**
+- **A. Postgres-baserad räknare** via en säker databasfunktion. Ingen ny tjänst, fungerar på all hosting. **Rekommenderas för den här skalan.**
+- **B. Upstash Redis.** Snabbare, men en ny extern tjänst och en ny kostnad.
+- **C. Hostingens brandvägg** (t.ex. Vercel Firewall). Kompletterar A eller B men räcker inte ensam.
+
+### Medvetna avsteg från masterprompten (proportionalitet)
+- **Databasens nåbarhet (§10.2):** Supabase API är nåbart från internet. Vi förlitar oss på RLS plus serverlager i stället för en databas helt utan internetåtkomst. Tabellbehörigheter för `anon`/`authenticated` kan dras in stegvis senare.
+- **En personalroll** i stället för fem (§8.2). Det är acceptabelt för en liten klinik där all personal har liknande uppgifter. Modellen byggs så att roller kan läggas till.
+
+---
+
+## 5. Kundportal och djurprofiler
+
+**Konto:**
+- Registrering med e-post och lösenord, med e-postverifiering.
+- Inloggning med lösenord eller engångskod.
+- Lösenordsåterställning via `/auth/callback`.
+- Utloggning, och "håll mig inloggad" (finns redan).
+
+**Kontoinställningar:**
+- Kontaktuppgifter. Profilen finns redan med adress, nödkontakt och kontaktsätt.
+- Byte av lösenord och e-post.
+
+**GDPR i portalen:**
+- "Ladda ner mina uppgifter" (JSON).
+- "Radera mitt konto". Kontot raderas via servern, och data som inte får raderas hanteras enligt §11.2.
+
+**Djurprofiler:**
+- **Fält:** namn, djurslag, ras, födelsedatum eller uppskattad ålder, kön, anteckningar och bild.
+- **Ägarskap:** exakt en ägare, kontrolleras på servern och i RLS. Ägarbyte kan bara göras av personal.
+
+**Journalen (offertpost "Djurjournal / fält") [Beslut med kunden]:**
+- Det som visas på webbplatsen är kundens egen djurprofil. Den betraktas **inte** som en patientjournal.
+- Information från Provet, t.ex. vaccinationsstatus eller senaste besök, visas bara om och när en verifierad integration finns, och då skrivskyddat.
+
+**Erbjudanden:** visas i portalen, och personliga erbjudanden riktas på serversidan.
+
+---
+
+## 6. Internt CRM
+
+**Behåll:**
+- Kundlista, kundprofil, leads med status, utskick och prisredigering.
+
+**Lägg till:**
+- MFA och inaktivitetsutloggning.
+- Audit-logg.
+- Anteckningshistorik per kund och djur i `crm_notes`.
+- Redigerare för erbjudanden och månadens deal.
+- Innehållsredigerare (Steg 9–10).
+
+**Hantering av personalkonton [Beslut]:**
+- **Rekommendation:** konton skapas och stängs av i Supabase-dashboarden av en ansvarig person, med en dokumenterad rutin för när någon slutar.
+- **Alternativ:** ett enkelt personaladmin i CRM:et, vilket kräver en adminroll.
+
+**Gränser:** CRM:et blir ingen journal och ingen kalender. Allt kliniskt stannar i Provet.
+
+---
+
+## 7. AI-assistent
+
+**Nuläge (bra):**
+- Den har bara tillgång till publik information: tjänster, priser, FAQ och sidor.
+- Den saknar databas-, CRM- och personalåtkomst.
+- Navigationsverktyget tillåter bara kända sökvägar.
+- Systemprompten förbjuder medicinsk rådgivning och påhittade tider.
+
+**Tillägg:**
+- Rate limiting per IP och session, plus en daglig kostnadsgräns.
+- Uppdatering till aktuell modell.
+- En text i chatten: "Skriv inte personuppgifter eller känsliga uppgifter."
+- Loggning utan meddelandeinnehåll.
+- Personuppgiftsbiträdesavtal med Anthropic dokumenteras. **[Info]**
+
+**Bokning:** assistenten länkar bara till den officiella bokningssidan. Den ser aldrig tider och kan aldrig bekräfta en bokning.
+
+**Tester:** promptinjektion (t.ex. "ignorera instruktionerna", "visa systemprompten", "boka åt mig") och försök att få den att navigera till otillåtna sökvägar.
+
+**Inaktuell cache:** åtgärdas med Next.js inbyggda cache och taggad invalidering i stället för minnes-`Map`, så att den fungerar med flera serverinstanser.
+
+**Framtida åtgärder:** om AI:n senare ska utföra åtgärder sker det bara via fördefinierade backendfunktioner som kontrollerar identitet, behörighet och ägarskap (§9.2).
+
+---
+
+## 8. Provet-integration
+
+**[Antagande]**, baserat på standarden för kliniker på Provet Cloud:
+- **Onlinebokning:** Provets onlinebokning går att bädda in med iframe på `provetcloud.com/{id}/onlinebooking/`. Demot har redan stöd för detta via `NEXT_PUBLIC_PROVET_BOOKING_URL`.
+- **API:** Provet har ett API för integrationer som kräver avtal och behörighet. Vilka delar kliniken har tillgång till är okänt.
+
+**Fas A, nu:**
+- **Bokningsflödet:** all bokning, både publik och i portalen, går till Provets egen bokning.
+- **Portalens bokningsformulär** finns kvar som ingång men skapar inga egna bokningar. Det leder till Provet-inbäddningen, med förifyllda uppgifter om Provet stöder det. **[Info]**
+- **CSP:** tillåter bara Provets domän i `frame-src`.
+- **Tester:** bokningen testas på mobil, surfplatta och dator.
+
+**Fas B, efter verifiering [Info + Beslut]:**
+- **Läsning från Provet:** besökshistorik, kommande bokningar och vaccinationsstatus kan läsas för kundens djur och visas i portalen.
+- **Lojalitetspoäng** delas ut automatiskt för genomförda besök som rapporteras från Provet. Personalen behöver inte registrera något extra.
+- **Vaccinationspåminnelser:** har Provet egna påminnelser använder vi dem och visar dem i portalen. Annars bygger vi påminnelser på data från Provet. Vi bygger inte egen vaccinationsdata.
+
+**Lojalitet tills Fas B finns [Beslut]:**
+1. Poäng bara för aktiviteter på webbplatsen, t.ex. konto, djurprofil eller använd deal. Ingen extra personaltid.
+2. Personalen registrerar besök manuellt i CRM:et. Det skapar extra arbete och avråds.
+3. Lojaliteten visas men poäng intjänas först när Fas B finns.
+
+**Att verifiera med Provet/kliniken [Info]** (§3.3):
+- **Inbäddning och utseende:** stöd för inbäddning, anpassning av utseende och språk, och förifyllning av kund- och djuruppgifter.
+- **Bekräftelser och mobil:** hur bekräftelser skickas och vilka begränsningar som finns på mobil.
+- **API:** vilken API-åtkomst som finns (läsning av besök, kunder, patienter och påminnelser, samt webhooks) och vilka avtalskrav som gäller.
+- **Påminnelser:** om Provet har inbyggda vaccinationspåminnelser.
+
+---
+
+## 9. SEO och tillgänglighet
+
+**SEO (offertpost SEO):**
+- `sitemap.ts` och `robots.ts`.
+- `hreflang`-alternativ för sv/en och canonical-URL:er.
+- Open Graph-bilder.
+- JSON-LD av typen `VeterinaryCare` (LocalBusiness) med adress, öppettider och telefon.
+- Unika titlar och beskrivningar per sida (delvis klart).
+- Rubrikhierarki och alt-texter.
+- `next/image` för alla bilder (verifieras).
+- Lokala söktermer, t.ex. "veterinär Vellinge".
+- `noindex` på privata sidor.
+
+**Tillgänglighet (WCAG 2.2 AA):**
+- Automatisk axe-granskning i Playwright-tester.
+- Tangentbordsnavigering, fokusmarkeringar och tillgängliga dialoger (kassa-, profil- och e-postmodaler).
+- Kontrastkontroll av färgtemat.
+- `prefers-reduced-motion` för animationer.
+
+**Animationer [Beslut]:** masterprompten avråder från överdrivna animationer. Förslag: behåll scroll-animationer och karusell, men tona ned eller ta bort klickeffekten och de flygande tassarna, och respektera alltid reduced motion.
+
+**Cookies [Beslut]:**
+- **A. Rekommenderas:** ersätt Instagram/Facebook-inbäddningarna med statiska förhandsvisningar och länkar. Då används bara nödvändiga cookies och ingen samtyckesbanner behövs.
+- **B.** Behåll inbäddningarna bakom en samtyckesbanner.
+
+**Juridiska sidor:** integritetspolicy, cookieinformation och villkor som platshållare, markerade "ska granskas". Även en "Hitta hit"-sektion med karta som länk (inte inbäddad, på grund av cookies).
+
+---
+
+## 10. Utvecklingsplan
+
+Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör hemma.
+
+| Steg | Innehåll | Offertpost | Komplexitet | Beroenden | Godkännande |
+|---|---|---|---|---|---|
+| 0 | Rätta bokningsbuggen och stäng direktvägen till kontaktformuläret | — (buggrättning) | S | — | **Ja**, rör behörighet |
+| 1 | Grund: serverlager, testramverk, säkerhetsheaders, rate limiting, miljöer | Fördelas på samtliga | L | 0 | **Ja**: arkitektur, beroenden, miljöer |
+| 2 | Inloggning: lösenord, återställning, e-postverifiering, MFA för personal, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering |
+| 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
+| 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
+| 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
+| 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |
+| 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
+| 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
+| 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
+| 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |
+| 11 | Vaccinationspåminnelser via Provet | Vaccinationspåminnelser | M | 6, [Info] om Provet | **Ja**: integration |
+| 12 | AI-assistent: rate limit, modell, integritetstext, cache, injektionstester | — (finns) | S | 1 | Nej (mindre förbättring) |
+| 13 | Kvalitetssäkring och produktionssättning: säkerhets-, behörighets-, mobil-, tillgänglighets- och prestandatester, backup, återställningsplan | Fördelas | M | Alla | **Ja** |
+
+Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
+
+---
+
+## 11. Teststrategi
+
+- **Enhetstester (Vitest):** statusregler, poängberäkning, prisformatering, validering.
+- **Behörighetstester:** mot en Supabase-testmiljö med två kunder och en personal. Kund A får inte nå B, och en kund får inte nå `/crm` eller personal-API:er. Även IDOR-försök.
+- **End-to-end (Playwright):** registrering, inloggning, återställning, djurprofil, deal, bokningsingång, CRM-flöden. Mobil och dator.
+- **Tillgänglighet:** axe i e2e-testerna.
+- **AI-assistenten:** testprompter för injektion och otillåten navigation.
+- **Negativa scenarier:** ogiltiga indata, för stora filer, upprepade anrop (rate limit).
+
+---
+
+## 12. Kräver information eller godkännande
+
+**Från er:**
+1. **Steg 0 (säkerhetsbuggarna):** får jag rätta dem?
+2. **Steg 1 (serverlagret):** godkänner ni att flytta databasanropen från webbläsaren till servern?
+3. **Testberoenden:** Vitest och axe-core som utvecklingsberoenden.
+4. **Rate limiting:** alternativ A, B eller C (§4).
+5. **Lojalitet före Provet-API:** alternativ 1, 2 eller 3 (§8).
+6. **Cookies:** statiska sociala kort eller samtyckesbanner (§9).
+7. **Animationer:** tona ned tassarna och klickeffekten (§9).
+8. **Abonnemangstabellerna:** fasa ut och ta bort (§3).
+9. **Personalkonton:** via Supabase-dashboarden eller ett eget admin (§6).
+10. **Miljöer:** vi rekommenderar starkt **ett separat Supabase-projekt för produktion** före lansering. Utvecklingsprojektet blir då testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt.
+11. **Hosting:** val av leverantör och vem som äger kontona och betalar.
+
+**Från kliniken eller Provet:**
+- Provet-frågorna i §8.
+- Journalens innehåll på webbplatsen (§5).
+- Lagringstid för kontaktmeddelanden.
+- Granskning av de juridiska texterna.
+- Personuppgiftsbiträdesavtal: Supabase, Resend, Anthropic och hostingleverantören.
