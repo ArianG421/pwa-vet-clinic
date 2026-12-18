@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Fixen "Mina sidor" driftsatt ("Merga fixen"): `main` mergad, inga databasändringar. | Beställaren | Publika sajten |
 | 2026-12-18 | Designen driftsatt ("Merga"): `main` mergad, inga databasändringar. En uppföljande fix kommer. | Beställaren | Publika sajten |
 | 2026-12-18 | Klinikens design återskapas 1:1 på den publika sajten, med tillgängliga färger och våra SEO-förbättringar. Kliniken har godkänt designen och gett fria händer med bilder och texter. Först täcks våra sidor och det som ingår i offerten; det som går utöver antecknas (K13). | Beställaren, efter klinikens godkännande | Publika sajten |
 | 2026-12-18 | **K12 besvarad:** kliniken godkänner all design och låter oss använda bilder, logotyp och texter fritt. Vi börjar med sidorna i offerten. Remiss, Jobba hos oss, Butik och Blogg tas upp separat (K13). | Kliniken via beställaren | Designbygget |
