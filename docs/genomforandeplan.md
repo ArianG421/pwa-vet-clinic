@@ -2,6 +2,7 @@
 
 **Status:** Steg 0 och 1 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
+**Loggbok:** [docs/loggbok.md](loggbok.md)
 
 Planen bygger vidare på demot. Den följer offertens avsnitt 2; avsnitt 3 (e-handel) ingår inte. Masterprompten används som riktlinje för säkerhet och arkitektur, i den omfattning som passar en klinik av den här storleken.
 
@@ -312,24 +313,24 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 
 ## 10. Utvecklingsplan
 
-Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör hemma.
+Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör hemma. ✅ = klart, ⬜ = inte påbörjat. Vad som gjordes i varje steg står i [loggboken](loggbok.md).
 
-| Steg | Innehåll | Offertpost | Komplexitet | Beroenden | Godkännande |
-|---|---|---|---|---|---|
-| 0 ✅ | Klart: rollbuggen, bokningsbuggen och direktvägen till kontaktformuläret är rättade | — (buggrättning) | S | — | Godkänt 2026-12-18 |
-| 1 ✅ | Klart: serverlager, testramverk, säkerhetsheaders, rate limiting. Separat produktionsmiljö väntar på beslut 10. | Fördelas på samtliga | L | 0 | Godkänt 2026-12-18 |
-| 2 | Inloggning och roller: lösenord, återställning, e-postverifiering, adminroll med kontohantering, MFA för personal och admin, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering, behörighet |
-| 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
-| 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
-| 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
-| 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |
-| 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
-| 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
-| 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
-| 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |
-| 11 | Vaccinationspåminnelser via Provet | Vaccinationspåminnelser | M | 6, [Info] om Provet | **Ja**: integration |
-| 12 | AI-assistent: rate limit, modell, integritetstext, cache, injektionstester | — (finns) | S | 1 | Nej (mindre förbättring) |
-| 13 | Kvalitetssäkring och produktionssättning: säkerhets-, behörighets-, mobil-, tillgänglighets- och prestandatester, backup, återställningsplan | Fördelas | M | Alla | **Ja** |
+| Status | Steg | Innehåll | Offertpost | Komplexitet | Beroenden | Godkännande |
+|---|---|---|---|---|---|---|
+| ✅ | 0 | Klart: rollbuggen, bokningsbuggen och direktvägen till kontaktformuläret är rättade | — (buggrättning) | S | — | Godkänt 2026-12-18 |
+| ✅ | 1 | Klart: serverlager, testramverk, säkerhetsheaders, rate limiting. Separat produktionsmiljö väntar på beslut 10. | Fördelas på samtliga | L | 0 | Godkänt 2026-12-18 |
+| ⬜ | 2 | Inloggning och roller: lösenord, återställning, e-postverifiering, adminroll med kontohantering, MFA för personal och admin, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering, behörighet |
+| ⬜ | 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
+| ⬜ | 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
+| ⬜ | 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
+| ⬜ | 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |
+| ⬜ | 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
+| ⬜ | 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
+| ⬜ | 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
+| ⬜ | 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |
+| ⬜ | 11 | Vaccinationspåminnelser via Provet | Vaccinationspåminnelser | M | 6, [Info] om Provet | **Ja**: integration |
+| ⬜ | 12 | AI-assistent: rate limit, modell, integritetstext, cache, injektionstester | — (finns) | S | 1 | Nej (mindre förbättring) |
+| ⬜ | 13 | Kvalitetssäkring och produktionssättning: säkerhets-, behörighets-, mobil-, tillgänglighets- och prestandatester, backup, återställningsplan | Fördelas | M | Alla | **Ja** |
 
 Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 
