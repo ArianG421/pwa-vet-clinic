@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Steg 0–4 är genomförda. Resten inväntar godkännande per steg.
+**Status:** Steg 0–4 och 7 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 **Loggbok:** [loggbok.md](loggbok.md) · **Frågor och svar:** [fragor-och-svar.md](fragor-och-svar.md)
 
@@ -40,7 +40,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 5. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
 6. ~~**Profilbilder** låg i en publik lagringsbehållare.~~ Åtgärdat i steg 3: privat lagring med signerade länkar.
 7. ~~**Rate limiting och säkerhetsheaders** saknades.~~ Åtgärdat i steg 1.
-8. *Åtgärdat i koden i steg 7 (statiska kort, inga Meta-skript). Gäller i drift efter merge.* **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
+8. ~~**Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.~~ *Åtgärdat i steg 7 (statiska kort, inga Meta-skript), i drift sedan 2026-12-18.*
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
 10. ~~**Inga automatiska tester.**~~ Åtgärdat i steg 1: enhets-, end-to-end- och databastester.
 11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
@@ -325,7 +325,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ✅ | 4 | Klart: `offers` med RLS, CRM-redigerare (`/crm/offers`), visning publikt (`/offers`) och i portalen, och abonnemangen fasade ut. Tabellerna tas bort när kliniken har bekräftat (K3). | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
 | ⬜ | 5 | Lojalitet till databasen och val av intjäningsmodell | Gratis medlemskap | M | 1, 3, beslut i §8 | **Ja** |
 | ⬜ | 6 | Provet Fas A: all bokning via Provet, utbytbar bokningskomponent | — (finns delvis) | S–M | 1, [Info] om Provet | **Ja**: Provet-integration |
-| ⬜ | 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
+| ✅ | 7 | Publik hemsida: SEO, juridiska platshållare, cookies, animationer, Hitta hit | SEO, Design, Personalsida, Animationer/färger | M | 1 | Delvis (cookies, design) |
 | ⬜ | 8 | CRM: audit-logg, anteckningshistorik, inaktivitetsutloggning, journalens innehåll efter dialog med kunden | Personligt CRM, Djurjournal / fält | L | 2, [Beslut med kunden] | **Ja** |
 | ⬜ | 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
 | ⬜ | 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |

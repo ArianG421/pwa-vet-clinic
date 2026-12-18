@@ -58,7 +58,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
-## Steg 7 — Publik hemsida: SEO, tillgänglighet, juridik och cookies (koden är klar, driftsättning väntar)
+## Steg 7 — Publik hemsida: SEO, tillgänglighet, juridik och cookies ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 7") · **Offertpost:** SEO, Design, Animationer/färger
 
@@ -94,8 +94,9 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `npm test`: 148/148, varav 6 nya för SEO-hjälparna och CSP:n.
 - `tsc` och `eslint` ger 0 fel och 0 varningar. Startsidan, sidfoten, "Hitta hit" och integritetspolicyn är granskade på dator och mobil.
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Merga till `main`. Inga databasändringar behövs.
+**Driftsatt** 2026-12-18 efter beställarens godkännande ("Merga och så går vi vidare"):
+- `main` snabbspolad till `c8fb9cb`. Vercels produktionsbygge lyckades. Inga databasändringar.
+- Kontroll i produktionen: alla publika sidor och de juridiska sidorna svarar 200, `/sv/pricing` svarar 307. `robots.txt` och `sitemap.xml` fungerar, sidorna har `noindex`, canonical och JSON-LD, och inga Meta-skript laddas.
 
 **Driftåtgärd vid lansering på egen domän**
 - Sätt `NEXT_PUBLIC_SITE_URL=https://<klinikens domän>` och `SITE_INDEXABLE=true` i Vercels Production-miljö och bygg om. Registrera sedan domänen i Google Search Console och skicka in `sitemap.xml`.
