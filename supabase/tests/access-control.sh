@@ -13,7 +13,7 @@ DB=access_control_test
 MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
   supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
   supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql
-  supabase/revoke-trigger-functions.sql"
+  supabase/revoke-trigger-functions.sql supabase/add-roles-and-mfa.sql"
 
 psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 for f in $MIGRATIONS; do
@@ -21,19 +21,24 @@ for f in $MIGRATIONS; do
 done
 
 P="psql -X -d $DB -qtA -v ON_ERROR_STOP=1"
-A=00000000-0000-0000-0000-00000000000a; B=00000000-0000-0000-0000-00000000000b; ST=00000000-0000-0000-0000-00000000005f
+A=00000000-0000-0000-0000-00000000000a; B=00000000-0000-0000-0000-00000000000b; ST=00000000-0000-0000-0000-00000000005f; AD=00000000-0000-0000-0000-0000000000ad; DS=00000000-0000-0000-0000-0000000000d5
 $P >/dev/null <<SQL
-insert into auth.users (id, email) values ('$A','a@x.se'),('$B','b@x.se'),('$ST','s@x.se') on conflict do nothing;
-update public.profiles set role='staff' where id='$ST';
+insert into auth.users (id, email) values ('$A','a@x.se'),('$B','b@x.se'),('$ST','s@x.se'),('$AD','ad@x.se'),('$DS','ds@x.se') on conflict do nothing;
+update public.profiles set role='staff' where id in ('$ST','$DS');
+update public.profiles set role='admin' where id='$AD';
+update public.profiles set disabled_at=now() where id='$DS';
+insert into auth.sessions (user_id) values ('$DS'),('$DS');
 insert into public.pets (id, owner_id, name, species) values ('10000000-0000-0000-0000-00000000000a','$A','Fido','dog'),('10000000-0000-0000-0000-00000000000b','$B','Misse','cat') on conflict do nothing;
 SQL
 SVC=$($P -c "select id from public.services limit 1")
 $P -c "select 1" >/dev/null || { echo "DB not reachable"; exit 1; }
 pass=0; fail=0
 check() { # check <expect ok|deny> <role> <uid> <label> <sql>
-  local expect=$1 role=$2 uid=$3 label=$4 sql=$5
+  local expect=$1 role=${2%%:*} aal=aal1 uid=$3 label=$4 sql=$5
+  [ "$2" != "$role" ] && aal=${2#*:}
   out=$($P 2>&1 <<SQL
 begin; set local role $role; select set_config('request.jwt.claim.sub', '$uid', true);
+select set_config('request.jwt.claims', '{"sub":"$uid","aal":"$aal"}', true);
 $sql;
 commit;
 SQL
@@ -55,9 +60,24 @@ check deny authenticated $A "kund markerar bokning klar + belopp" "$(cnt "update
 check deny authenticated $A "kund ändrar belopp"                "$(cnt "update public.appointments set amount_charged=5 where id='20000000-0000-0000-0000-00000000000a'")"
 check ok   authenticated $A "kund avbokar"                      "$(cnt "update public.appointments set status='cancelled' where id='20000000-0000-0000-0000-00000000000a'")"
 check ok   authenticated $A "kund bokar igen"                   "insert into public.appointments (id,owner_id,pet_id,service_id,requested_at,status) values ('20000000-0000-0000-0000-00000000000b','$A','10000000-0000-0000-0000-00000000000a','$SVC',now(),'pending')"
-check ok   authenticated $ST "personal markerar klar + belopp"  "$(cnt "update public.appointments set status='completed', amount_charged=500 where id='20000000-0000-0000-0000-00000000000b'")"
+check deny authenticated $ST "personal utan MFA markerar klar + belopp"  "$(cnt "update public.appointments set status='completed', amount_charged=500 where id='20000000-0000-0000-0000-00000000000b'")"
+check ok   authenticated:aal2 $ST "personal (MFA) markerar klar + belopp"  "$(cnt "update public.appointments set status='completed', amount_charged=500 where id='20000000-0000-0000-0000-00000000000b'")"
 check deny authenticated $A "kund avbokar redan genomfört besök" "$(cnt "update public.appointments set status='cancelled' where id='20000000-0000-0000-0000-00000000000b'")"
-check ok   authenticated $ST "personal ändrar kunds lead_status" "$(cnt "update public.profiles set lead_status='contacted' where id='$A'")"
+check ok   authenticated:aal2 $ST "personal (MFA) ändrar kunds lead_status" "$(cnt "update public.profiles set lead_status='contacted' where id='$A'")"
+check deny authenticated $ST "personal utan MFA läser annan kunds profil" "select 1/count(*)::int from public.profiles where id='$A'"
+check ok   authenticated:aal2 $ST "personal (MFA) läser kundprofil" "select 1/count(*)::int from public.profiles where id='$A'"
+check deny authenticated:aal2 $ST "personal gör kund till personal" "$(cnt "update public.profiles set role='staff' where id='$A'")"
+check deny authenticated:aal2 $ST "personal gör sig själv till admin" "$(cnt "update public.profiles set role='admin' where id='$ST'")"
+check deny authenticated:aal2 $ST "personal stänger av annan personal" "$(cnt "update public.profiles set disabled_at=now() where id='$AD'")"
+check deny authenticated $AD "admin utan MFA ändrar roll" "$(cnt "update public.profiles set role='staff' where id='$B'")"
+check deny authenticated:aal2 $AD "admin ändrar sin egen roll" "$(cnt "update public.profiles set role='client' where id='$AD'")"
+check ok   authenticated:aal2 $AD "admin (MFA) gör kund till personal" "$(cnt "update public.profiles set role='staff' where id='$B'")"
+check ok   authenticated:aal2 $AD "admin (MFA) gör personal till kund igen" "$(cnt "update public.profiles set role='client' where id='$B'")"
+check deny authenticated:aal2 $DS "avstängd personal (MFA) läser kundprofil" "select 1/count(*)::int from public.profiles where id='$A'"
+check deny anon ""         "anonym anropar revoke_user_sessions" "select public.revoke_user_sessions('$DS')"
+check deny authenticated:aal2 $AD "admin anropar revoke_user_sessions direkt" "select public.revoke_user_sessions('$DS')"
+check ok   service_role "" "servern återkallar sessioner" "select public.revoke_user_sessions('$DS')"
+check ok   postgres ""     "den avstängdas sessioner är borta" "select 1/(count(*)=0)::int from auth.sessions where user_id='$DS'"
 check deny anon ""         "anonym skriver direkt i contact_messages" "insert into public.contact_messages (name,email,message) values ('spam','s@s.se','spam')"
 check ok   service_role "" "servern (service role) sparar kontaktmeddelande" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se','Hej')"
 check deny service_role "" "för långt kontaktmeddelande stoppas i databasen" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se',repeat('x',4001))"
