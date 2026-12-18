@@ -2,7 +2,7 @@
 
 **Status:** Steg 0 och 1 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
-**Loggbok:** [docs/loggbok.md](loggbok.md)
+**Loggbok:** [docs/loggbok.md](loggbok.md) · **Frågor och svar:** [docs/fragor-och-svar.md](fragor-och-svar.md)
 
 Planen bygger vidare på demot. Den följer offertens avsnitt 2; avsnitt 3 (e-handel) ingår inte. Masterprompten används som riktlinje för säkerhet och arkitektur, i den omfattning som passar en klinik av den här storleken.
 

@@ -1,5 +1,11 @@
 @AGENTS.md
 
+## Referensdokument
+
+- `docs/genomforandeplan.md`: plan och status per steg.
+- `docs/loggbok.md`: vad som gjorts i varje steg.
+- `docs/fragor-och-svar.md`: beställarens svar på frågorna om masterprompten, och senare beslut. Läs det innan större beslut och uppdatera det när ett nytt beslut tas.
+
 ## Arbetsrutin
 
 Efter varje genomfört steg i `docs/genomforandeplan.md`:
