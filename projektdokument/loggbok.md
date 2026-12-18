@@ -9,7 +9,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
-## Driftsättning till main ⚠️ (en variabel saknas i Production)
+## Driftsättning till main och avstängning av de gamla nycklarna ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Preview fungerar, merga")
 
@@ -23,9 +23,19 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
   - Inloggningen fungerar inte.
   - `/portal` och `/crm` visas utan att man skickas till inloggningen. De når ingen data, eftersom servern saknar en databasklient.
 
-**Kvar**
-- Beställaren lägger in variabeln för Production och bygger om. Därefter verifierar Claude produktionen igen.
-- De gamla nycklarna stängs av först efter den verifieringen.
+**Åtgärdat samma dag**
+- Beställaren lade in variabeln för Production och byggde om. Därefter visade verifieringen:
+  - Publishable-nyckeln finns i bygget.
+  - `/portal`, `/crm` och `/sv/portal` skickar till inloggningen (307).
+  - Secret-nyckeln fungerar: ett anrop till kontakt-API:t räknades upp i `rate_limits`.
+- **De gamla nycklarna (`anon` och `service_role`) är avstängda** via Management API. De kan slås på igen under API Keys → Legacy API Keys.
+- Kontroller efter avstängningen:
+  - Sajten svarar normalt och servern når fortfarande databasen.
+  - REST med publishable-nyckeln: publika `services` går att läsa, och `profiles` ger en tom lista för anonyma.
+  - Direkt insert i `contact_messages` stoppas av RLS.
+  - `rpc/handle_new_user` syns inte i API:t.
+  - En nyckel i det gamla JWT-formatet avvisas med 401.
+- Claude-miljön får nu också nå `aqazuushtjgykrgsoils.supabase.co`, för tester.
 
 ---
 
