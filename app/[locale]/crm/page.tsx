@@ -6,6 +6,7 @@ import { ArrowRight, Target, UserCheck, UserX, Mail } from "lucide-react";
 import { useCrmCustomers } from "@/hooks/use-crm-customers";
 import { useCrmLeads } from "@/hooks/use-crm-leads";
 import { PawLoader } from "@/components/paw-loader";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 export default function CrmDashboard() {
   const t = useTranslations("crm.dashboard");
@@ -19,13 +20,13 @@ export default function CrmDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-xl text-sm text-ink-muted">{t("subtitle")}</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <div className="card p-5 shadow-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-800">
             <UserCheck className="h-5 w-5" />
           </span>
           {customersLoaded ? (
@@ -36,7 +37,7 @@ export default function CrmDashboard() {
           <p className="text-xs text-ink-muted">{t("activeCustomers")}</p>
         </div>
 
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
+        <div className="card p-5 shadow-sm">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
             <UserX className="h-5 w-5" />
           </span>
@@ -48,8 +49,8 @@ export default function CrmDashboard() {
           <p className="text-xs text-ink-muted">{t("inactiveCustomers")}</p>
         </div>
 
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <div className="card p-5 shadow-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-800">
             <Target className="h-5 w-5" />
           </span>
           {leadsLoaded ? (
@@ -60,7 +61,7 @@ export default function CrmDashboard() {
           <p className="text-xs text-ink-muted">{t("winBackLeads")}</p>
         </div>
 
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
+        <div className="card p-5 shadow-sm">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
             <Mail className="h-5 w-5" />
           </span>

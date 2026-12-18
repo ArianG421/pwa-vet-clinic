@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Portalen, CRM och inloggningssidorna får samma designprinciper som den publika sajten (varmare för kunderna, kompakt i CRM). Inloggningen får en laddningsskärm med studsande tassar i stället för att sidan står still. PWA-installationen ses över. | Beställaren | Portal, CRM, inloggning, PWA |
 | 2026-12-18 | Fixen "Mina sidor" driftsatt ("Merga fixen"): `main` mergad, inga databasändringar. | Beställaren | Publika sajten |
 | 2026-12-18 | Designen driftsatt ("Merga"): `main` mergad, inga databasändringar. En uppföljande fix kommer. | Beställaren | Publika sajten |
 | 2026-12-18 | Klinikens design återskapas 1:1 på den publika sajten, med tillgängliga färger och våra SEO-förbättringar. Kliniken har godkänt designen och gett fria händer med bilder och texter. Först täcks våra sidor och det som ingår i offerten; det som går utöver antecknas (K13). | Beställaren, efter klinikens godkännande | Publika sajten |
@@ -65,6 +66,34 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
 | ~~K12~~ | ~~**Ny design enligt nuvarande sajt**~~ | — | — | **Besvarad 2026-12-18**, se beslutsloggen. | — | 2026-12-18 |
 | K13 | **Utöver offerten i designbygget:** sidorna Inför ett besök, fullständig prislista ("Våra priser"), Blogg, Remiss, Jobba hos oss, Butik, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+
+---
+
+## Design — Portal, CRM, laddningsskärm och PWA ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren (frågorna 1–3 om PWA, laddningssida och design) · **Offertpost:** Design, Animationer/färger, Portal (fördelas)
+
+**Gjort**
+- **PWA (fråga 1):** appen är fortfarande installerbar (manifest, service worker och ikoner verifierade på produktionen; installationsrutan visas på iPhone). Rutan doldes tidigare för alltid efter "Inte nu", nu i 30 dagar (C45). Ny knapp "Installera appen" i sidfoten och under Konto. Manifestets färger följer den nya designen. Service workern visar en egen offlinesida och har slutat visa en sparad kopia av den gamla startsidan (C46).
+- **Laddningsskärm (fråga 2):** fyra studsande tassar i blått och orange med klinikens logotyp och texten "Loggar in…", "Öppnar Mina sidor…", "Öppnar personalverktygen…" eller "Loggar ut…". Den visas direkt vid klick och ligger kvar tills nästa sida har laddats (C47). Portalen och CRM har laddningsvyer mellan sidorna. Med minskad rörelse står tassarna still.
+- **Design (fråga 3):** gemensamt sidhuvud och sidfot för portal och CRM, klinikens etiketter med tass, rubriker i Quicksand, kort i klinikens stil och ljusblå ikoncirklar. Portalen har mönsterbakgrund och ett välkomstkort med illustration och genvägar; CRM är kompakt utan bilder (C44). Inloggningssidorna har mönsterbakgrund och foto (C43). Portalen hälsar med förnamn (C42).
+- Kontrastfel som axe hittade i portalen och CRM är rättade (C48).
+
+**Verifierat**
+- Inloggning → MFA → portal → utloggning med testkontot mot ett lokalt bygge: laddningsskärmen syns under inloggningen, och flödet hamnar rätt.
+- Axe (WCAG 2.2 AA) utan allvarliga fel på 14 sidor i portal, CRM och MFA, på dator och mobil, med riktig inloggning.
+- `tsc` och `eslint` utan fel, 168 enhetstester och 130 av 130 e2e-tester gröna.
+- Skärmdumpar av portal, CRM, inloggning, laddningsskärm och offlinesida.
+
+**Avvikelser och kvar**
+- Förmånssidan visar fortfarande demotexter ("Återställ demodata", "live-demo"). De försvinner när lojaliteten flyttas till databasen i steg 5.
+- "Failed to open page" kunde inte återskapas här. Troligen var det webbläsarens eget fel när sidan stod still under inloggningen, eller den gamla service workern. Båda är åtgärdade; säg till om meddelandet syns igen och i vilken webbläsare.
+- Installationsknappen syns bara där webbläsaren kan installera appen (Chrome, Edge, Samsung Internet) och appen inte redan är installerad. På iPhone och i Firefox visas instruktioner.
+
+**Driftåtgärder (beställaren)**
+- Inga databasändringar. Den nya service workern tar över automatiskt vid nästa besök.
+
+**Commits:** se nedan
 
 ---
 

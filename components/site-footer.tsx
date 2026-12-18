@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { InstallAppButton } from "@/components/install-app-button";
 import { useTranslations } from "next-intl";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
@@ -51,6 +52,9 @@ export function SiteFooter() {
             >
               <FacebookIcon className="h-4 w-4" />
             </a>
+          </div>
+          <div className="empty:hidden mt-6">
+            <InstallAppButton tone="dark" />
           </div>
         </div>
 

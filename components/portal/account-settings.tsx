@@ -2,13 +2,15 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, KeyRound, Loader2, Mail, Trash2 } from "lucide-react";
+import { Download, KeyRound, Loader2, Mail, Smartphone, Trash2 } from "lucide-react";
+import { InstallAppButton } from "@/components/install-app-button";
 import { Link } from "@/lib/i18n/navigation";
 import { localizePath } from "@/lib/i18n/localize-path";
 import { changeMyEmail, deleteMyAccount, exportMyData } from "@/lib/server/actions/account";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
+  "mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
 
 function Section({ icon, title, children, danger }: { icon: ReactNode; title: string; children: ReactNode; danger?: boolean }) {
   return (
@@ -83,8 +85,8 @@ export function AccountSettings({ email, isStaff }: { email: string | null; isSt
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-md text-sm text-ink-muted">{t("subtitle")}</p>
 
       <div className="mt-8 space-y-5">
@@ -118,7 +120,7 @@ export function AccountSettings({ email, isStaff }: { email: string | null; isSt
             <button
               type="submit"
               disabled={emailBusy}
-              className="flex items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+              className="flex items-center justify-center gap-2 rounded-full bg-brand-700 font-heading px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {emailBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               {emailBusy ? t("saving") : t("changeEmail")}
@@ -129,6 +131,13 @@ export function AccountSettings({ email, isStaff }: { email: string | null; isSt
               {emailMessage.text}
             </p>
           )}
+        </Section>
+
+        <Section icon={<Smartphone className="h-4 w-4 text-brand-700" />} title={t("appTitle")}>
+          <p>{t("appBody")}</p>
+          <div className="empty:hidden mt-4">
+            <InstallAppButton />
+          </div>
         </Section>
 
         <Section icon={<Download className="h-4 w-4 text-brand-700" />} title={t("exportTitle")}>

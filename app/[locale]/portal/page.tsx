@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
+import { petsIllustration } from "@/lib/site-images";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CalendarDays, Gift, PawPrint } from "lucide-react";
 import { useLoyalty } from "@/hooks/use-loyalty";
@@ -9,6 +11,7 @@ import { useAppointments } from "@/hooks/use-appointments";
 import { getTier } from "@/lib/data/loyalty";
 import { PawLoader } from "@/components/paw-loader";
 import { useProfile } from "@/hooks/use-profile";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 function formatDateTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -23,11 +26,13 @@ function formatDateTime(iso: string) {
 export default function PortalDashboard() {
   const t = useTranslations("portal.dashboard");
   const tRewards = useTranslations("portal.rewards");
+  const tNav = useTranslations("nav");
   const { loaded: loyaltyLoaded, balance, lifetimePoints } = useLoyalty();
   const { pets, loaded: petsLoaded } = usePets();
   const { appointments, loaded: appointmentsLoaded } = useAppointments();
   const { profile } = useProfile();
-  const email = profile?.email ?? null;
+  // First name if the profile has one, otherwise the start of the e-mail.
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] || profile?.email?.split("@")[0] || null;
   const tier = getTier((key) => tRewards(key), lifetimePoints);
 
   const nextAppointment = appointments
@@ -36,20 +41,39 @@ export default function PortalDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("welcomeBack")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">
-        {email ? t("greeting", { name: email.split("@")[0] }) : t("greetingFallback")}
-      </h1>
-      <p className="mt-2 max-w-xl text-sm text-ink-muted">{t("subtitle")}</p>
+      <section className="bg-card-pattern relative overflow-hidden rounded-[2rem] p-6 shadow-[0_20px_40px_-28px_rgba(45,46,51,0.45)] sm:p-10">
+        <div className="relative z-10 max-w-xl">
+          <Eyebrow>{t("welcomeBack")}</Eyebrow>
+          <h1 className="mt-2 heading-lg">
+            {firstName ? t("greeting", { name: firstName }) : t("greetingFallback")}
+          </h1>
+          <p className="mt-2 text-ink-muted">{t("subtitle")}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/book" className="btn btn-primary btn-sm">
+              {tNav("onlineBooking")}
+            </Link>
+            <Link href="/portal/pets" className="btn btn-light btn-sm">
+              {t("yourPets")}
+            </Link>
+          </div>
+        </div>
+        <Image
+          src={petsIllustration.src}
+          alt=""
+          width={petsIllustration.width}
+          height={petsIllustration.height}
+          className="pointer-events-none absolute -bottom-2 right-6 hidden w-56 opacity-90 md:block"
+        />
+      </section>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Link href="/portal/rewards" className="group rounded-2xl border border-black/5 bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <Link href="/portal/rewards" className="group card p-6 transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-800">
             <Gift className="h-5 w-5" />
           </span>
           {loyaltyLoaded ? (
             <>
-              <p className="mt-3 text-2xl font-bold text-ink">{balance.toLocaleString()} pts</p>
+              <p className="mt-3 font-heading text-2xl font-bold text-ink">{balance.toLocaleString()} pts</p>
               <p className="text-xs text-ink-muted">{t("ptsTier", { tier: tier.name })}</p>
             </>
           ) : (
@@ -60,11 +84,11 @@ export default function PortalDashboard() {
           </span>
         </Link>
 
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <div className="card p-6">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-800">
             <CalendarDays className="h-5 w-5" />
           </span>
-          <p className="mt-3 text-sm font-semibold text-ink">{t("nextAppointment")}</p>
+          <p className="mt-3 font-heading text-base font-bold text-ink">{t("nextAppointment")}</p>
           {!appointmentsLoaded ? (
             <div className="mt-1"><PawLoader size="sm" label="" /></div>
           ) : nextAppointment ? (
@@ -79,11 +103,11 @@ export default function PortalDashboard() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <div className="card p-6">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-800">
             <PawPrint className="h-5 w-5" />
           </span>
-          <p className="mt-3 text-sm font-semibold text-ink">{t("yourPets")}</p>
+          <p className="mt-3 font-heading text-base font-bold text-ink">{t("yourPets")}</p>
           {!petsLoaded ? (
             <div className="mt-1"><PawLoader size="sm" label="" /></div>
           ) : pets && pets.length > 0 ? (

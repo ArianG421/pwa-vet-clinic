@@ -7,6 +7,7 @@ import { usePets } from "@/hooks/use-pets";
 import { PetForm } from "@/components/portal/pet-form";
 import { PawLoader } from "@/components/paw-loader";
 import type { Pet } from "@/lib/supabase/types";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 const SPECIES_ICON: Record<string, typeof Dog> = { Dog, Cat, Rabbit };
 
@@ -82,8 +83,8 @@ export default function PetsPage() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1 className="mt-1 heading-lg">{t("title")}</h1>
           <p className="mt-2 max-w-md text-sm text-ink-muted">
             {t("subtitle")}
           </p>
@@ -124,7 +125,7 @@ export default function PetsPage() {
               age ? (pet.birth_date_estimated ? `${t("estimated")} ${age}` : age) : null,
             ].filter(Boolean);
             return (
-              <div key={pet.id} className="rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
+              <div key={pet.id} className="card p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <button
@@ -132,7 +133,7 @@ export default function PetsPage() {
                       onClick={() => choosePhoto(pet.id)}
                       disabled={uploadingId === pet.id}
                       aria-label={t("photoAria", { name: pet.name })}
-                      className="group relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-50 text-brand-700"
+                      className="group relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-800"
                     >
                       {pet.photo_url ? (
                         // Signed, short-lived URL from private storage.
@@ -141,7 +142,7 @@ export default function PetsPage() {
                       ) : (
                         <Icon className="h-6 w-6" />
                       )}
-                      <span className="absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white">
+                      <span className="absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 font-heading text-white">
                         {uploadingId === pet.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
                       </span>
                     </button>

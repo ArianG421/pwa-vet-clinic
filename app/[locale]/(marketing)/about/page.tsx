@@ -85,7 +85,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               const Icon = FACILITY_ICONS[key];
               return (
                 <li key={key} className="rounded-3xl bg-white p-7 shadow-[0_18px_40px_-28px_rgba(45,46,51,0.4)]">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-800">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <h3 className="mt-5 text-lg font-bold text-ink">{t(`facilityHighlights.${key}.title`)}</h3>

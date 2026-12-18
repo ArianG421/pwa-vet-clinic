@@ -60,7 +60,7 @@ export function OfferCard({ offer, labels, featured = false }: { offer: Localize
           {offer.membersOnly && (
             <span
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
-                featured ? "bg-white/10 text-brand-100" : "bg-brand-50 text-brand-700"
+                featured ? "bg-white/10 text-brand-100" : "bg-brand-50 text-brand-800"
               }`}
             >
               <Lock className="h-3 w-3" /> {labels.membersOnly}

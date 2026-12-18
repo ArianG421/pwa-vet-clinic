@@ -3,7 +3,12 @@
     "loading": "Loading…",
     "loadingAria": "Loading",
     "skipToContent": "Skip to main content",
-    "backToSite": "Back to site"
+    "backToSite": "Back to site",
+    "oneMoment": "Just a moment…",
+    "signingIn": "Signing you in…",
+    "openingPortal": "Opening My pages…",
+    "openingCrm": "Opening the staff tools…",
+    "signingOut": "Signing you out…"
   },
   "install": {
     "title": "Install {shortName}",
@@ -14,7 +19,9 @@
     "iosBody": "Tap the Share icon, then \"Add to Home Screen\".",
     "firefoxBody": "Tap the menu icon (⋮), then \"Install\" or \"Add to Home screen\".",
     "installedTitle": "Installed!",
-    "installedBody": "Find it on your home screen from now on."
+    "installedBody": "Find it on your home screen from now on.",
+    "installApp": "Install the app",
+    "alreadyInstalled": "The app is installed on this device."
   },
   "site": {
     "tagline": "Compassionate, modern care for every member of the family.",
@@ -428,23 +435,22 @@
   },
   "portal": {
     "nav": {
-      "portalSuffix": "Portal",
       "dashboard": "Dashboard",
       "pets": "Pets",
       "appointments": "Appointments",
       "rewards": "Rewards",
       "offers": "Offers",
       "profile": "Profile",
-      "account": "Account"
+      "account": "Account",
+      "sectionLabel": "My pages"
     },
     "layout": {
-      "liveDemo": "Live demo — pets and appointments are real. Rewards points sync once staff can mark visits complete.",
-      "previewBuild": "Preview build — sign in to manage real pets and appointments.",
       "roleClient": "client",
       "roleStaff": "staff",
       "openCrm": "Staff CRM",
       "signOut": "Sign out",
-      "roleAdmin": "admin"
+      "roleAdmin": "admin",
+      "signedInAs": "Signed in as {email}"
     },
     "dashboard": {
       "welcomeBack": "Welcome back",
@@ -675,18 +681,20 @@
       "deleting": "Deleting…",
       "deleteConfirm": "Delete your account permanently?",
       "staffNote": "Staff accounts are removed by an admin.",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "appTitle": "The app",
+      "appBody": "Install My pages as an app on your phone or computer and open it straight from your home screen. If no button shows, the app is already installed or this browser can't install apps (use Chrome, Edge or Safari)."
     }
   },
   "crm": {
     "nav": {
-      "crmSuffix": "Staff",
       "dashboard": "Dashboard",
       "customers": "Customers",
       "leads": "Leads",
       "offers": "Offers",
       "pricing": "Pricing",
-      "team": "Team"
+      "team": "Team",
+      "sectionLabel": "Staff"
     },
     "layout": {
       "staffTools": "Staff tools — visible to staff accounts only"

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { AuthShell, FormError } from "@/components/auth/auth-shell";
 import { Link } from "@/lib/i18n/navigation";
-import { localizePath } from "@/lib/i18n/localize-path";
+import { FullPageLoader } from "@/components/paw-loader";
+import { useLeavePage } from "@/lib/hooks/use-leave-page";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { completeSessionFromLink } from "@/lib/server/actions/auth";
 
@@ -15,7 +15,7 @@ import { completeSessionFromLink } from "@/lib/server/actions/auth";
 // them and set the session cookie.
 export function CompleteSignIn() {
   const t = useTranslations("login");
-  const locale = useLocale();
+  const { leave } = useLeavePage();
   const searchParams = useSearchParams();
   const [failed, setFailed] = useState(false);
 
@@ -36,9 +36,13 @@ export function CompleteSignIn() {
       }
       // Invited staff and password resets choose a password first.
       const destination = type === "invite" || type === "recovery" ? "/reset-password" : next;
-      window.location.assign(localizePath(destination, locale));
+      leave(destination, "signIn");
     });
-  }, [locale, searchParams]);
+    // leave() is recreated each render; the link is read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  if (!failed) return <FullPageLoader label={t("completing")} />;
 
   return (
     <AuthShell>
@@ -49,11 +53,7 @@ export function CompleteSignIn() {
             {t("submit")}
           </Link>
         </>
-      ) : (
-        <p className="flex items-center gap-2 text-sm text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin" /> {t("completing")}
-        </p>
-      )}
+      ) : null}
     </AuthShell>
   );
 }

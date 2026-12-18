@@ -18,10 +18,10 @@ export function PointsBalanceCard({ balance, lifetimePoints }: { balance: number
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-100">{t("title")}</p>
-          <p className="mt-2 text-4xl font-bold">{balance.toLocaleString()} <span className="text-lg font-medium text-brand-100">pts</span></p>
+          <p className="mt-2 font-heading text-4xl font-bold">{balance.toLocaleString()} <span className="text-lg font-medium text-brand-100">pts</span></p>
           <p className="mt-1 text-sm text-brand-100">{t("lifetimeEarned", { count: lifetimePoints.toLocaleString() })}</p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 font-heading text-sm font-bold">
           <Sparkles className="h-4 w-4 text-accent-300" /> {tier.name}
         </span>
       </div>

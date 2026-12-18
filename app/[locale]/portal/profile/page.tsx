@@ -8,6 +8,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { usePets } from "@/hooks/use-pets";
 import { PawLoader } from "@/components/paw-loader";
 import type { PreferredContact } from "@/lib/supabase/types";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 export default function ProfilePage() {
   const t = useTranslations("portal.profile");
@@ -83,15 +84,15 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-md text-sm text-ink-muted">{t("subtitle")}</p>
 
       {(error || avatarError) && <p className="mt-4 text-sm text-red-600">{error ?? avatarError}</p>}
 
-      <div className="mt-8 flex items-center gap-5 rounded-2xl border border-black/5 bg-surface p-5">
+      <div className="mt-8 flex items-center gap-5 card p-5">
         <div className="relative">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-700">
+          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-800">
             {profile?.avatar_url ? (
               // Signed, short-lived Supabase URL; not routed through next/image.
               // eslint-disable-next-line @next/next/no-img-element
@@ -105,7 +106,7 @@ export default function ProfilePage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarUploading}
             aria-label={t("changePhoto")}
-            className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm hover:bg-brand-800 disabled:opacity-60"
+            className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 font-heading text-white shadow-sm hover:bg-brand-800 disabled:opacity-60"
           >
             {avatarUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
           </button>
@@ -125,14 +126,14 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5 rounded-2xl border border-black/5 bg-surface p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5 card p-5 sm:p-6">
         <div>
           <label htmlFor="profile-name" className="text-sm font-medium text-ink">{t("fullName")}</label>
           <input
             id="profile-name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
         </div>
 
@@ -143,7 +144,7 @@ export default function ProfilePage() {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
         </div>
 
@@ -153,7 +154,7 @@ export default function ProfilePage() {
             id="profile-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
         </div>
 
@@ -167,7 +168,7 @@ export default function ProfilePage() {
                 onClick={() => setPreferredContact(option)}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-medium ${
                   preferredContact === option
-                    ? "border-brand-600 bg-brand-50 text-brand-700"
+                    ? "border-brand-600 bg-brand-50 text-brand-800"
                     : "border-black/10 text-ink-muted hover:border-brand-300"
                 }`}
               >
@@ -184,7 +185,7 @@ export default function ProfilePage() {
               id="profile-emergency-name"
               value={emergencyName}
               onChange={(e) => setEmergencyName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
           </div>
           <div>
@@ -194,7 +195,7 @@ export default function ProfilePage() {
               type="tel"
               value={emergencyPhone}
               onChange={(e) => setEmergencyPhone(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
           </div>
         </div>
@@ -205,14 +206,14 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={saving}
-          className="flex items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-full bg-brand-700 font-heading px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           {t("save")}
         </button>
       </form>
 
-      <div className="mt-6 rounded-2xl border border-black/5 bg-surface p-5 sm:p-6">
+      <div className="mt-6 card p-5 sm:p-6">
         <div className="flex items-center gap-2">
           <PawPrint className="h-4 w-4 text-brand-700" />
           <p className="text-sm font-semibold text-ink">{t("yourPets")}</p>

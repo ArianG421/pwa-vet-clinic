@@ -5,6 +5,7 @@ import { useCrmPricing } from "@/hooks/use-crm-pricing";
 import { PawLoader } from "@/components/paw-loader";
 import { ServicePriceRow } from "@/components/crm/service-price-row";
 import { getServiceBySlug } from "@/lib/data/services";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 export default function CrmPricingPage() {
   const t = useTranslations("crm.pricing");
@@ -15,8 +16,8 @@ export default function CrmPricingPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-xl text-sm text-ink-muted">{t("subtitle")}</p>
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
@@ -35,7 +36,7 @@ export default function CrmPricingPage() {
                   <p className="text-sm font-semibold text-ink-muted">
                     {tServices(`categories.${category.slug}.name`)}
                   </p>
-                  <div className="mt-2 divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+                  <div className="mt-2 divide-y divide-black/5 card">
                     {categoryServices.map((service) => {
                       const text = getServiceBySlug(tServices, service.slug);
                       return (

@@ -1,7 +1,7 @@
 // The small paw that sits in front of eyebrow labels on the clinic's site.
-export function PawIcon({ className }: { className?: string }) {
+export function PawIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="currentColor" aria-hidden="true">
       <ellipse cx="6" cy="9.5" rx="2.1" ry="2.7" transform="rotate(-18 6 9.5)" />
       <ellipse cx="10" cy="5.6" rx="2.1" ry="2.8" transform="rotate(-6 10 5.6)" />
       <ellipse cx="14.6" cy="5.8" rx="2.1" ry="2.8" transform="rotate(8 14.6 5.8)" />

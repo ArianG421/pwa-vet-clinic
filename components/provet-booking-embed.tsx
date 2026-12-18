@@ -25,7 +25,7 @@ export async function ProvetBookingEmbed() {
 
   return (
     <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-black/10 bg-surface-muted p-8 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-800">
         <CalendarClock className="h-6 w-6" />
       </span>
       <p className="mt-4 max-w-sm text-sm font-semibold text-ink">{t("placeholderTitle")}</p>

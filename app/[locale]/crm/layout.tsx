@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "@/lib/i18n/navigation";
+import { AppFooter } from "@/components/app-footer";
 import { CrmNav } from "@/components/crm/crm-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { isAdminRole, isStaffRole } from "@/lib/auth/roles";
@@ -30,21 +31,24 @@ export default async function CrmLayout({
   return (
     <>
       <CrmNav isAdmin={isAdminRole(auth?.role)} />
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2 text-xs text-white/80 sm:px-6">
-        <span className="inline-flex items-center gap-1.5">
-          <Info className="h-3.5 w-3.5" />
-          {t("staffTools")}
-        </span>
-        {user && (
-          <span className="flex items-center gap-3">
-            <span className="text-white/60">{user.email}</span>
-            <SignOutButton />
+      <div className="bg-night text-white/75">
+        <div className="site-container flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+          <span className="inline-flex items-center gap-1.5">
+            <Info className="h-4 w-4 text-brand-600" aria-hidden />
+            {t("staffTools")}
           </span>
-        )}
+          {user && (
+            <span className="flex items-center gap-4">
+              <span className="text-white/60">{user.email}</span>
+              <SignOutButton tone="dark" />
+            </span>
+          )}
+        </div>
       </div>
-      <main id="main-content" className="flex-1 bg-surface-muted">
+      <main id="main-content" className="flex-1 bg-beige">
         {children}
       </main>
+      <AppFooter />
     </>
   );
 }

@@ -5,103 +5,42 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download, MoreVertical, Share, X } from "lucide-react";
 import { site } from "@/lib/site";
+import { dismissInstall, isDismissed, promptInstall } from "@/lib/pwa/install";
+import { useInstallMethod } from "@/lib/pwa/use-install";
 
-const DISMISS_KEY = "oresundsvet-install-dismissed";
-
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
-
-function isIOS() {
-  if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !("MSStream" in window);
-}
-
-// Firefox (desktop and Android) never fires `beforeinstallprompt` — it has
-// no programmatic install API, so it needs the same manual-instructions
-// treatment as iOS Safari instead of waiting for an event that won't come.
-function isFirefox() {
-  if (typeof navigator === "undefined") return false;
-  return /firefox|fxios/i.test(navigator.userAgent);
-}
-
-function isStandalone() {
-  if (typeof window === "undefined") return false;
-  const nav = navigator as Navigator & { standalone?: boolean };
-  return window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
-}
-
-type ManualInstructions = "ios" | "firefox" | null;
-
+// The card that offers to install the app. It appears when the browser can
+// install it (Chrome, Edge) or on iOS and Firefox with written steps, and
+// "Not now" hides it for 30 days. The same offer is always available from
+// the "Install the app" button in the footer and on the account page.
 export function InstallPrompt() {
   const t = useTranslations("install");
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [visible, setVisible] = useState(false);
-  const [manual, setManual] = useState<ManualInstructions>(null);
+  const method = useInstallMethod();
+  const [dismissed, setDismissed] = useState(true);
   const [justInstalled, setJustInstalled] = useState(false);
 
+  // localStorage is only readable after hydration.
   useEffect(() => {
-    if (isStandalone()) return;
-    if (window.localStorage.getItem(DISMISS_KEY) === "1") return;
-
-    // Browser-only checks (user agent, display mode, localStorage) have to
-    // run after hydration, so the state is set here rather than initially.
-    if (isIOS()) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setManual("ios");
-      setVisible(true);
-      return;
-    }
-
-    // Neither Firefox for Android nor desktop Firefox support
-    // `beforeinstallprompt`, so fall straight to manual instructions instead
-    // of showing nothing while waiting for an event that will never fire.
-    if (isFirefox()) {
-      setManual("firefox");
-      setVisible(true);
-      return;
-    }
-
-    function onBeforeInstallPrompt(e: Event) {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setVisible(true);
-    }
-
-    function onInstalled() {
-      setJustInstalled(true);
-      setDeferredPrompt(null);
-      window.setTimeout(() => setVisible(false), 4000);
-    }
-
-    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDismissed(isDismissed());
   }, []);
 
   function dismiss() {
-    setVisible(false);
-    window.localStorage.setItem(DISMISS_KEY, "1");
+    dismissInstall();
+    setDismissed(true);
   }
 
   async function handleInstall() {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    if (choice.outcome === "accepted") {
+    const outcome = await promptInstall();
+    if (outcome === "accepted") {
       setJustInstalled(true);
-      window.setTimeout(() => setVisible(false), 4000);
+      window.setTimeout(() => setDismissed(true), 4000);
     } else {
-      setVisible(false);
+      dismiss();
     }
   }
 
-  if (!visible) return null;
+  const offer = method === "prompt" || method === "ios" || method === "firefox";
+  if (dismissed || (!offer && !justInstalled)) return null;
 
   return (
     <div
@@ -109,40 +48,34 @@ export function InstallPrompt() {
       aria-label={t("title", { shortName: site.shortName })}
       className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-4 sm:justify-start sm:pl-6"
     >
-      <div className="flex w-full max-w-sm items-start gap-3 rounded-2xl border border-black/5 bg-surface p-4 shadow-2xl shadow-black/20">
-        <Image src="/images/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0" />
+      <div className="bg-card-pattern flex w-full max-w-sm items-start gap-3 rounded-3xl p-4 shadow-2xl shadow-black/20 ring-1 ring-black/5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
+          <Image src="/icons/icon-192.png" alt="" width={40} height={40} className="h-9 w-9 rounded-lg" />
+        </span>
 
         <div className="min-w-0 flex-1">
           {justInstalled ? (
             <>
-              <p className="text-sm font-semibold text-ink">{t("installedTitle")}</p>
-              <p className="mt-0.5 text-xs text-ink-muted">{t("installedBody")}</p>
+              <p className="font-heading text-base font-bold text-ink">{t("installedTitle")}</p>
+              <p className="mt-0.5 text-sm text-ink-muted">{t("installedBody")}</p>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold text-ink">{t("title", { shortName: site.shortName })}</p>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                {manual === "ios" ? t("iosBody") : manual === "firefox" ? t("firefoxBody") : t("body")}
+              <p className="font-heading text-base font-bold text-ink">{t("title", { shortName: site.shortName })}</p>
+              <p className="mt-0.5 text-sm text-ink-muted">
+                {method === "ios" ? t("iosBody") : method === "firefox" ? t("firefoxBody") : t("body")}
               </p>
-              <div className="mt-3 flex items-center gap-3">
-                {manual === "ios" ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
-                    <Share className="h-3.5 w-3.5" />
-                  </span>
-                ) : manual === "firefox" ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
-                    <MoreVertical className="h-3.5 w-3.5" />
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleInstall}
-                    className="cta-bounce inline-flex items-center gap-1.5 rounded-full bg-accent-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-600"
-                  >
-                    <Download className="h-3.5 w-3.5" /> {t("installButton")}
+              <div className="mt-3 flex items-center gap-4">
+                {method === "prompt" ? (
+                  <button type="button" onClick={handleInstall} className="btn btn-primary btn-sm">
+                    <Download className="h-4 w-4" aria-hidden /> {t("installButton")}
                   </button>
+                ) : (
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-700" aria-hidden>
+                    {method === "ios" ? <Share className="h-4 w-4" /> : <MoreVertical className="h-4 w-4" />}
+                  </span>
                 )}
-                <button type="button" onClick={dismiss} className="text-xs font-medium text-ink-muted hover:text-ink">
+                <button type="button" onClick={dismiss} className="text-sm font-semibold text-ink-muted hover:text-ink">
                   {t("notNow")}
                 </button>
               </div>
@@ -150,12 +83,7 @@ export function InstallPrompt() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t("dismissAria")}
-          className="shrink-0 text-ink-muted hover:text-ink"
-        >
+        <button type="button" onClick={dismiss} aria-label={t("dismissAria")} className="shrink-0 rounded-full p-1 text-ink-muted hover:bg-white hover:text-ink">
           <X className="h-4 w-4" />
         </button>
       </div>

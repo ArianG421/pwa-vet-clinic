@@ -89,11 +89,11 @@ export function TeamManager() {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-black/10 bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
+    "w-full rounded-2xl border border-black/10 bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <h1 className="heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-muted">{t("intro")}</p>
       <p className="mt-2 max-w-2xl text-xs text-ink-muted">{t("adminNote")}</p>
 
@@ -115,7 +115,7 @@ export function TeamManager() {
       ) : (
         <ul className="mt-6 space-y-3">
           {members.map((m) => (
-            <li key={m.id} className="rounded-2xl border border-black/5 bg-surface p-4 shadow-sm">
+            <li key={m.id} className="card p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-ink">
@@ -126,7 +126,7 @@ export function TeamManager() {
                   <p className="mt-2 flex flex-wrap gap-2 text-xs">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${
-                        m.mfaEnabled ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-700"
+                        m.mfaEnabled ? "bg-brand-50 text-brand-800" : "bg-amber-50 text-amber-700"
                       }`}
                     >
                       {m.mfaEnabled ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}
@@ -191,7 +191,7 @@ export function TeamManager() {
         </ul>
       )}
 
-      <section className="mt-10 rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
+      <section className="mt-10 card p-5 shadow-sm">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
           <UserPlus className="h-5 w-5 text-brand-700" /> {t("inviteTitle")}
         </h2>
@@ -240,7 +240,7 @@ export function TeamManager() {
           <button
             type="submit"
             disabled={inviting}
-            className="flex items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-full bg-brand-700 font-heading px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
           >
             {inviting && <Loader2 className="h-4 w-4 animate-spin" />}
             {inviting ? t("inviting") : t("invite")}

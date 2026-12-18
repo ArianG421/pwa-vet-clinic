@@ -7,6 +7,7 @@ import { useCrmLeads, type Lead } from "@/hooks/use-crm-leads";
 import { PawLoader } from "@/components/paw-loader";
 import { ComposeEmailModal } from "@/components/crm/compose-email-modal";
 import { MessageModal } from "@/components/crm/message-modal";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -26,8 +27,8 @@ export default function CrmLeadsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-xl text-sm text-ink-muted">{t("subtitle")}</p>
 
       {(error || statusError) && <p className="mt-4 text-sm text-red-600">{error ?? statusError}</p>}
@@ -35,13 +36,13 @@ export default function CrmLeadsPage() {
       {!loaded || !leads ? (
         <PawLoader />
       ) : leads.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-black/5 bg-surface p-8 text-center">
+        <div className="mt-8 card p-8 text-center">
           <UserX className="mx-auto h-8 w-8 text-ink-muted" />
           <p className="mt-3 text-sm font-medium text-ink">{t("emptyTitle")}</p>
           <p className="mt-1 text-xs text-ink-muted">{t("emptyBody")}</p>
         </div>
       ) : (
-        <div className="mt-6 divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+        <div className="mt-6 divide-y divide-black/5 card">
           {leads.map((lead) => {
             const history = emailsFor(lead);
             const lastEmail = history[0];
@@ -54,7 +55,7 @@ export default function CrmLeadsPage() {
                       {lead.source === "customer" ? t("sourceCustomer") : t("sourceInquiry")}
                     </span>
                     {lead.leadStatus === "contacted" && (
-                      <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                      <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-800">
                         {t("statusContacted")}
                       </span>
                     )}

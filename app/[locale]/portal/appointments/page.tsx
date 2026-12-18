@@ -8,6 +8,7 @@ import { usePets } from "@/hooks/use-pets";
 import { BookingForm } from "@/components/portal/booking-form";
 import { AppointmentList } from "@/components/portal/appointment-list";
 import { PawLoader } from "@/components/paw-loader";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 export default function AppointmentsPage() {
   const t = useTranslations("portal.appointments");
@@ -27,8 +28,8 @@ export default function AppointmentsPage() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1 className="mt-1 heading-lg">{t("title")}</h1>
           <p className="mt-2 max-w-md text-sm text-ink-muted">{t("subtitle")}</p>
         </div>
         <button

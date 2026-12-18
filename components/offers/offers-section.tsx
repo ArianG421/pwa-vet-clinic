@@ -71,7 +71,7 @@ export async function OffersSection({
           </div>
           <Link
             href="/login"
-            className="shrink-0 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+            className="shrink-0 rounded-full bg-brand-700 font-heading px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
           >
             {t("membersTeaserCta")}
           </Link>

@@ -78,7 +78,7 @@ export function ServicePriceRow({
               onClick={handleSave}
               disabled={saving}
               aria-label={t("save")}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 text-white hover:bg-brand-800 disabled:opacity-60"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 font-heading text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
             </button>

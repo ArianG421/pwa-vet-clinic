@@ -2,12 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { AuthShell, Field, FormError, inputClass, primaryButtonClass } from "@/components/auth/auth-shell";
 import { AUTH_FEATURES } from "@/lib/auth/features";
 import { Link } from "@/lib/i18n/navigation";
-import { localizePath } from "@/lib/i18n/localize-path";
+import { useLeavePage } from "@/lib/hooks/use-leave-page";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { sendLoginCode, signInWithPassword, verifyLoginCode, type AuthErrorCode } from "@/lib/server/actions/auth";
 import { setRememberMe as persistRememberMe } from "@/lib/supabase/remember";
@@ -16,7 +16,6 @@ type Mode = "password" | "code" | "codeSent";
 
 export function LoginForm() {
   const t = useTranslations("login");
-  const locale = useLocale();
   const tErr = useTranslations("authErrors");
   const searchParams = useSearchParams();
   const redirect = safeRedirectPath(searchParams.get("redirect"));
@@ -30,7 +29,10 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(linkError ? t("linkError") : null);
 
+  const { leave, show, hide } = useLeavePage();
+
   function showError(code: AuthErrorCode) {
+    hide();
     setError(tErr(code));
     setBusy(false);
   }
@@ -38,7 +40,7 @@ export function LoginForm() {
   // A full page load after sign-in, so every server component and the
   // proxy see the new session cookie.
   function go(next: string) {
-    window.location.assign(localizePath(next, locale));
+    leave(next, "signIn");
   }
 
   async function handlePassword(e: FormEvent) {
@@ -46,6 +48,7 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     persistRememberMe(rememberMe);
+    show("signIn");
     const result = await signInWithPassword({ email, password, redirect });
     if (!result.ok) return showError(result.code);
     go(result.data.next);
@@ -66,6 +69,7 @@ export function LoginForm() {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    show("signIn");
     const result = await verifyLoginCode({ email, code, redirect });
     if (!result.ok) return showError(result.code);
     go(result.data.next);
@@ -76,7 +80,7 @@ export function LoginForm() {
       <AuthShell>
         <div className="text-center">
           <CheckCircle2 className="mx-auto h-9 w-9 text-brand-600" />
-          <h1 className="mt-3 text-lg font-semibold text-ink">{t("codeSentTitle")}</h1>
+          <h1 className="mt-3 text-xl font-bold text-ink">{t("codeSentTitle")}</h1>
           <p className="mt-2 text-sm text-ink-muted">{t("codeSentBody", { email })}</p>
         </div>
         <form onSubmit={handleVerifyCode} className="mt-6 space-y-4">
@@ -114,7 +118,7 @@ export function LoginForm() {
 
   return (
     <AuthShell>
-      <h1 className="text-xl font-semibold text-ink">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-sm text-ink-muted">{t("subtitle")}</p>
 
       <form onSubmit={isCode ? handleSendCode : handlePassword} className="mt-6 space-y-4">

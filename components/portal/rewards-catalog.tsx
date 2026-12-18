@@ -30,8 +30,8 @@ export function RewardsCatalog({
         const Icon = reward.kind === "discount" ? Tag : Gift;
 
         return (
-          <div key={reward.id} className="flex flex-col rounded-2xl border border-black/5 bg-surface p-5 shadow-sm">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${affordable ? "bg-brand-50 text-brand-700" : "bg-surface-muted text-ink-muted"}`}>
+          <div key={reward.id} className="flex flex-col card p-5 shadow-sm">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${affordable ? "bg-brand-50 text-brand-800" : "bg-surface-muted text-ink-muted"}`}>
               <Icon className="h-5 w-5" />
             </span>
             <p className="mt-3 text-sm font-semibold text-ink">{reward.name}</p>

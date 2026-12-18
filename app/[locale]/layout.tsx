@@ -12,6 +12,7 @@ import { RegisterServiceWorker } from "@/components/register-sw";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { InstallPrompt } from "@/components/install-prompt";
 import { SessionGuard } from "@/components/session-guard";
+import { GlobalLoader } from "@/lib/hooks/use-leave-page";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -77,6 +78,8 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
           <InstallPrompt />
+          {/* Inside the provider: the loader shows translated text. */}
+          <GlobalLoader />
         </NextIntlClientProvider>
         <ScrollToTop />
         <RegisterServiceWorker />

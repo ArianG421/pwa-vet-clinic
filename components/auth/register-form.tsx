@@ -36,7 +36,7 @@ export function RegisterForm() {
       <AuthShell>
         <div className="text-center">
           <CheckCircle2 className="mx-auto h-9 w-9 text-brand-600" />
-          <h1 className="mt-3 text-lg font-semibold text-ink">{t("doneTitle")}</h1>
+          <h1 className="mt-3 text-xl font-bold text-ink">{t("doneTitle")}</h1>
           <p className="mt-2 text-sm text-ink-muted">{t("doneBody", { email })}</p>
           <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-brand-700 hover:text-brand-800">
             {t("logIn")}
@@ -48,7 +48,7 @@ export function RegisterForm() {
 
   return (
     <AuthShell>
-      <h1 className="text-xl font-semibold text-ink">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-sm text-ink-muted">{t("subtitle")}</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">

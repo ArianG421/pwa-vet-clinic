@@ -1,9 +1,25 @@
-const CACHE_NAME = "willowbrook-shell-v1";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+// Service worker for the installable app (PWA).
+// - Pages always come from the network, so content and sign-in state are
+//   never stale. Without a connection a designed offline page is shown
+//   instead of the browser's own error.
+// - Hashed build files and icons are cached after first use.
+// Bump CACHE_NAME when the offline page or the files below change; the old
+// cache (which held the previous design's home page) is deleted on activate.
+const CACHE_NAME = "oresundsvet-v2";
+const OFFLINE_URL = "/offline.html";
+const PRECACHE = [
+  OFFLINE_URL,
+  "/offline.css",
+  "/images/site/logo.webp",
+  "/images/site/pattern.webp",
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
   );
 });
 
@@ -20,26 +36,26 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
 
-  // Network-first for navigations so content stays fresh; fall back to cached shell offline.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(() => caches.match("/").then((res) => res ?? caches.match(request)))
-    );
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
 
-  // Cache-first for static assets.
   const url = new URL(request.url);
-  if (url.origin === self.location.origin && (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/_next/static/"))) {
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/site/")) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return res;
-        });
-      })
+      caches.match(request).then(
+        (cached) =>
+          cached ??
+          fetch(request).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return res;
+          })
+      )
     );
   }
 });

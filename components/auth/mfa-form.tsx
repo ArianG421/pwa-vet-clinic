@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { AuthShell, Field, FormError, inputClass, primaryButtonClass } from "@/components/auth/auth-shell";
-import { localizePath } from "@/lib/i18n/localize-path";
+import { useLeavePage } from "@/lib/hooks/use-leave-page";
 import { getMfaState, signOut, startTotpEnrollment, verifyTotp, type AuthErrorCode } from "@/lib/server/actions/auth";
 
 type Enrollment = { factorId: string; qrCode: string; secret: string };
@@ -15,7 +15,7 @@ type View = { kind: "loading" } | { kind: "setup"; enrollment: Enrollment } | { 
 export function MfaForm({ redirect }: { redirect: string }) {
   const t = useTranslations("mfa");
   const tErr = useTranslations("authErrors");
-  const locale = useLocale();
+  const { leave, show, hide } = useLeavePage();
   const [view, setView] = useState<View>({ kind: "loading" });
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
         return;
       }
       if (state.data.currentLevel === "aal2") {
-        window.location.assign(localizePath(redirect, locale));
+        leave(redirect);
         return;
       }
       if (state.data.hasVerifiedFactor) {
@@ -49,9 +49,10 @@ export function MfaForm({ redirect }: { redirect: string }) {
     // Runs once per page: re-running would start a new enrollment and
     // replace the QR code being scanned. tErr is only used for messages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, redirect]);
+  }, [redirect]);
 
   function showError(errorCode: AuthErrorCode) {
+    hide();
     setError(tErr(errorCode));
     setBusy(false);
   }
@@ -60,18 +61,20 @@ export function MfaForm({ redirect }: { redirect: string }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    show("signIn");
     const result = await verifyTotp({
       code,
       factorId: view.kind === "setup" ? view.enrollment.factorId : undefined,
       redirect,
     });
     if (!result.ok) return showError(result.code);
-    window.location.assign(localizePath(result.data.next, locale));
+    leave(result.data.next, "signIn");
   }
 
   async function handleSignOut() {
+    show("signOut");
     await signOut();
-    window.location.assign(localizePath("/login", locale));
+    leave("/login", "signOut");
   }
 
   const codeForm = (
@@ -103,14 +106,14 @@ export function MfaForm({ redirect }: { redirect: string }) {
       <ShieldCheck className="h-8 w-8 text-brand-600" />
       {view.kind === "loading" && (
         <>
-          <h1 className="mt-3 text-xl font-semibold text-ink">{t("verifyTitle")}</h1>
+          <h1 className="mt-3 text-2xl font-bold text-ink">{t("verifyTitle")}</h1>
           {error ? <div className="mt-4"><FormError message={error} /></div> : <p className="mt-2 text-sm text-ink-muted">{t("loading")}</p>}
         </>
       )}
 
       {view.kind === "setup" && (
         <>
-          <h1 className="mt-3 text-xl font-semibold text-ink">{t("setupTitle")}</h1>
+          <h1 className="mt-3 text-2xl font-bold text-ink">{t("setupTitle")}</h1>
           <p className="mt-1.5 text-sm text-ink-muted">{t("setupIntro")}</p>
           <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm text-ink">
             <li>
@@ -122,7 +125,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
                 alt={t("qrAlt")}
                 width={180}
                 height={180}
-                className="mt-3 rounded-xl border border-black/10 bg-white p-2"
+                className="mt-3 rounded-2xl border border-black/10 bg-white p-2"
               />
               <p className="mt-2 text-xs text-ink-muted">{t("manualKey")}</p>
               <code className="mt-1 block break-all rounded-lg bg-surface-muted px-3 py-2 text-xs text-ink">
@@ -137,7 +140,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
 
       {view.kind === "verify" && (
         <>
-          <h1 className="mt-3 text-xl font-semibold text-ink">{t("verifyTitle")}</h1>
+          <h1 className="mt-3 text-2xl font-bold text-ink">{t("verifyTitle")}</h1>
           <p className="mt-1.5 text-sm text-ink-muted">{t("verifyIntro")}</p>
           {codeForm}
           <p className="mt-4 text-xs text-ink-muted">{t("lostDevice")}</p>

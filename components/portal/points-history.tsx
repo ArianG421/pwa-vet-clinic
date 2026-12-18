@@ -16,7 +16,7 @@ export function PointsHistory({ transactions }: { transactions: LoyaltyTransacti
   }
 
   return (
-    <div className="divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+    <div className="divide-y divide-black/5 card">
       {transactions.map((tx) => (
         <div key={tx.id} className="flex items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">

@@ -7,7 +7,7 @@ import { getServiceBySlug } from "@/lib/data/services";
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-accent-50 text-accent-700",
-  confirmed: "bg-brand-50 text-brand-700",
+  confirmed: "bg-brand-50 text-brand-800",
   completed: "bg-surface-muted text-ink-muted",
   cancelled: "bg-red-50 text-red-600",
 };
@@ -44,7 +44,7 @@ export function AppointmentList({
   }
 
   return (
-    <div className="divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+    <div className="divide-y divide-black/5 card">
       {appointments.map((a) => (
         <div key={a.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

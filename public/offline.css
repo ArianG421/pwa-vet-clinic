@@ -1,0 +1,23 @@
+/* Offline page served by the service worker. Plain CSS (no app bundle),
+   colors and fonts as on the site; system fonts if the web fonts aren't cached. */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: #faf6f1 url("/images/site/pattern.webp") center top / 1920px auto;
+  color: #2d2e33; font: 16px/1.6 "DM Sans Variable", system-ui, sans-serif; padding: 24px; }
+main { max-width: 28rem; text-align: center; background: #fff; border-radius: 28px; padding: 40px 28px;
+  box-shadow: 0 20px 40px -20px rgba(45,46,51,.35); }
+img { width: 160px; height: auto; }
+h1 { font-family: "Quicksand Variable", system-ui, sans-serif; font-size: 1.6rem; line-height: 1.25; margin: 24px 0 8px; }
+p { color: #6c6d74; margin: 0 0 8px; }
+.en { font-size: .875rem; }
+.btn { display: inline-block; margin-top: 16px; background: #0b78ad; color: #fff; border-radius: 999px;
+  padding: 12px 28px; font-weight: 700; text-decoration: none; }
+.btn:hover { background: #0068a0; }
+.call { margin-top: 20px; font-size: .9375rem; }
+.call a { color: #0b78ad; font-weight: 700; }
+.paws { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.paws span { width: 14px; height: 14px; border-radius: 50%; background: #34b7ea; animation: hop 1.1s ease-in-out infinite; }
+.paws span:nth-child(even) { background: #ffa726; }
+.paws span:nth-child(2) { animation-delay: .14s; } .paws span:nth-child(3) { animation-delay: .28s; } .paws span:nth-child(4) { animation-delay: .42s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 20% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .paws span { animation: none; } }

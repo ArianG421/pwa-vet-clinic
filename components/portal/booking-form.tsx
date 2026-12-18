@@ -87,7 +87,7 @@ export function BookingForm({
                 id="booking-pet"
                 value={petId}
                 onChange={(e) => setPetId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               >
                 {pets.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -101,7 +101,7 @@ export function BookingForm({
                 id="booking-category"
                 value={categoryId}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{tServices(`categories.${c.slug}.name`)}</option>
@@ -115,7 +115,7 @@ export function BookingForm({
                 id="booking-service"
                 value={serviceId}
                 onChange={(e) => setServiceId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               >
                 {servicesInCategory.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -135,7 +135,7 @@ export function BookingForm({
                   min={nextBusinessDayIso()}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                  className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
                 />
               </div>
               <div>
@@ -144,7 +144,7 @@ export function BookingForm({
                   id="booking-time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                  className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
                 >
                   {TIME_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>{slot}</option>

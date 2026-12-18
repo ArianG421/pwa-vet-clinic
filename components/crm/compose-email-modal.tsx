@@ -63,7 +63,7 @@ export function ComposeEmailModal({
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 rounded-full bg-brand-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              className="mt-5 rounded-full bg-brand-700 font-heading px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
             >
               {t("done")}
             </button>
@@ -93,7 +93,7 @@ export function ComposeEmailModal({
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               />
             </div>
 
@@ -105,7 +105,7 @@ export function ComposeEmailModal({
                 rows={6}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               />
             </div>
 
@@ -114,7 +114,7 @@ export function ComposeEmailModal({
             <button
               type="submit"
               disabled={sending}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-700 font-heading px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("send")}

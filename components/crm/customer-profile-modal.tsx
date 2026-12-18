@@ -40,7 +40,7 @@ export function CustomerProfileModal({
         </div>
 
         <div className="mt-4 flex items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-700">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-800">
             {profile.avatar_url ? (
               // Signed, short-lived Supabase URL; not routed through next/image.
               // eslint-disable-next-line @next/next/no-img-element
@@ -53,7 +53,7 @@ export function CustomerProfileModal({
             <p className="text-sm font-semibold text-ink">{profile.full_name || t("unnamed")}</p>
             <span
               className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                customer.active ? "bg-brand-50 text-brand-700" : "bg-accent-50 text-accent-700"
+                customer.active ? "bg-brand-50 text-brand-800" : "bg-accent-50 text-accent-700"
               }`}
             >
               {customer.active ? t("statusActive") : t("statusInactive")}

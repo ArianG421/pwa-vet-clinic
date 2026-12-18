@@ -7,6 +7,7 @@ import { useCrmCustomers } from "@/hooks/use-crm-customers";
 import { PawLoader } from "@/components/paw-loader";
 import { CustomerProfileModal } from "@/components/crm/customer-profile-modal";
 import type { CustomerActivity } from "@/lib/crm-activity";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -31,8 +32,8 @@ export default function CrmCustomersPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h1 className="mt-1 heading-lg">{t("title")}</h1>
       <p className="mt-2 max-w-xl text-sm text-ink-muted">{t("subtitle")}</p>
 
       <div className="relative mt-6 max-w-sm">
@@ -42,7 +43,7 @@ export default function CrmCustomersPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="w-full rounded-xl border border-black/10 bg-surface py-2.5 pl-10 pr-4 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className="w-full rounded-2xl border border-black/10 bg-surface py-2.5 pl-10 pr-4 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
         />
       </div>
 
@@ -53,7 +54,7 @@ export default function CrmCustomersPage() {
       ) : filtered.length === 0 ? (
         <p className="mt-6 text-sm text-ink-muted">{t("noResults")}</p>
       ) : (
-        <div className="mt-6 divide-y divide-black/5 rounded-2xl border border-black/5 bg-surface">
+        <div className="mt-6 divide-y divide-black/5 card">
           {filtered.map((c) => (
             <button
               key={c.profile.id}
@@ -62,7 +63,7 @@ export default function CrmCustomersPage() {
               className="flex w-full flex-col gap-3 p-4 text-left transition-colors hover:bg-surface-muted sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-700">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-800">
                   {c.profile.avatar_url ? (
                     // Signed, short-lived Supabase URL; not routed through next/image.
                     // eslint-disable-next-line @next/next/no-img-element
@@ -84,7 +85,7 @@ export default function CrmCustomersPage() {
                 </span>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    c.active ? "bg-brand-50 text-brand-700" : "bg-accent-50 text-accent-700"
+                    c.active ? "bg-brand-50 text-brand-800" : "bg-accent-50 text-accent-700"
                   }`}
                 >
                   {c.active ? t("statusActive") : t("statusInactive")}

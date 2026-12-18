@@ -7,6 +7,7 @@ import { PointsBalanceCard } from "@/components/portal/points-balance-card";
 import { RewardsCatalog } from "@/components/portal/rewards-catalog";
 import { PointsHistory } from "@/components/portal/points-history";
 import { PawLoader } from "@/components/paw-loader";
+import { Eyebrow } from "@/components/site/paw-icon";
 
 const HOW_YOU_EARN = [
   { icon: Wallet, key: "spend" },
@@ -30,8 +31,8 @@ export default function RewardsPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">{t("eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">{t("title")}</h1>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1 className="mt-1 heading-lg">{t("title")}</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-muted">
             {t("subtitle")}
           </p>
@@ -51,8 +52,8 @@ export default function RewardsPage() {
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {HOW_YOU_EARN.map((item) => (
-          <div key={item.key} className="flex gap-3 rounded-2xl border border-black/5 bg-surface p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+          <div key={item.key} className="flex gap-3 card p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-800">
               <item.icon className="h-4.5 w-4.5" />
             </span>
             <div>

@@ -3,7 +3,12 @@
     "loading": "Läser in…",
     "loadingAria": "Läser in",
     "skipToContent": "Hoppa till huvudinnehållet",
-    "backToSite": "Tillbaka till webbplatsen"
+    "backToSite": "Tillbaka till webbplatsen",
+    "oneMoment": "Ett ögonblick…",
+    "signingIn": "Loggar in…",
+    "openingPortal": "Öppnar Mina sidor…",
+    "openingCrm": "Öppnar personalverktygen…",
+    "signingOut": "Loggar ut…"
   },
   "install": {
     "title": "Installera {shortName}",
@@ -14,7 +19,9 @@
     "iosBody": "Tryck på delningsikonen och sedan \"Lägg till på hemskärmen\".",
     "firefoxBody": "Tryck på menyikonen (⋮) och välj sedan \"Installera\" eller \"Lägg till på hemskärmen\".",
     "installedTitle": "Installerad!",
-    "installedBody": "Du hittar den på din hemskärm från och med nu."
+    "installedBody": "Du hittar den på din hemskärm från och med nu.",
+    "installApp": "Installera appen",
+    "alreadyInstalled": "Appen är installerad på den här enheten."
   },
   "site": {
     "tagline": "Omtänksam, modern vård för alla i familjen.",
@@ -428,23 +435,22 @@
   },
   "portal": {
     "nav": {
-      "portalSuffix": "Portal",
       "dashboard": "Översikt",
       "pets": "Husdjur",
       "appointments": "Bokningar",
       "rewards": "Förmåner",
       "offers": "Erbjudanden",
       "profile": "Profil",
-      "account": "Konto"
+      "account": "Konto",
+      "sectionLabel": "Mina sidor"
     },
     "layout": {
-      "liveDemo": "Live-demo — husdjur och bokningar är riktiga. Poäng synkas när personal kan markera besök som avslutade.",
-      "previewBuild": "Förhandsversion — logga in för att hantera riktiga husdjur och bokningar.",
       "roleClient": "kund",
       "roleStaff": "personal",
       "openCrm": "Personal-CRM",
       "signOut": "Logga ut",
-      "roleAdmin": "admin"
+      "roleAdmin": "admin",
+      "signedInAs": "Inloggad som {email}"
     },
     "dashboard": {
       "welcomeBack": "Välkommen tillbaka",
@@ -675,18 +681,20 @@
       "deleting": "Raderar…",
       "deleteConfirm": "Radera ditt konto permanent?",
       "staffNote": "Personalkonton tas bort av en admin.",
-      "saving": "Sparar…"
+      "saving": "Sparar…",
+      "appTitle": "Appen",
+      "appBody": "Installera Mina sidor som en app på din telefon eller dator, så öppnar du den direkt från hemskärmen. Syns ingen knapp är appen redan installerad, eller så stöder webbläsaren inte installation (använd då Chrome, Edge eller Safari)."
     }
   },
   "crm": {
     "nav": {
-      "crmSuffix": "Personal",
       "dashboard": "Översikt",
       "customers": "Kunder",
       "leads": "Leads",
       "offers": "Erbjudanden",
       "pricing": "Priser",
-      "team": "Team"
+      "team": "Team",
+      "sectionLabel": "Personal"
     },
     "layout": {
       "staffTools": "Personalverktyg — synligt endast för personalkonton"

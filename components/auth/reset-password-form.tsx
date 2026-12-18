@@ -57,7 +57,7 @@ export function ResetPasswordForm({ signedInEmail }: { signedInEmail: string | n
       <AuthShell>
         <div className="text-center">
           <CheckCircle2 className="mx-auto h-9 w-9 text-brand-600" />
-          <h1 className="mt-3 text-lg font-semibold text-ink">{hasSession ? t("savedTitle") : t("sentTitle")}</h1>
+          <h1 className="mt-3 text-xl font-bold text-ink">{hasSession ? t("savedTitle") : t("sentTitle")}</h1>
           <p className="mt-2 text-sm text-ink-muted">{hasSession ? t("savedBody") : t("sentBody", { email })}</p>
           {hasSession ? (
             <a href={localizePath("/portal", locale)} className="mt-6 inline-block text-sm font-semibold text-brand-700 hover:text-brand-800">
@@ -76,7 +76,7 @@ export function ResetPasswordForm({ signedInEmail }: { signedInEmail: string | n
   if (hasSession) {
     return (
       <AuthShell>
-        <h1 className="text-xl font-semibold text-ink">{t("setTitle")}</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("setTitle")}</h1>
         <p className="mt-1.5 text-sm text-ink-muted">
           {signedInEmail ? t("setSubtitle", { email: signedInEmail }) : t("setSubtitleNoEmail")}
         </p>
@@ -117,7 +117,7 @@ export function ResetPasswordForm({ signedInEmail }: { signedInEmail: string | n
 
   return (
     <AuthShell>
-      <h1 className="text-xl font-semibold text-ink">{t("requestTitle")}</h1>
+      <h1 className="text-2xl font-bold text-ink">{t("requestTitle")}</h1>
       <p className="mt-1.5 text-sm text-ink-muted">{t("requestSubtitle")}</p>
       <form onSubmit={handleRequest} className="mt-6 space-y-4">
         <Field id="email" label={t("email")}>

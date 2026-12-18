@@ -64,7 +64,7 @@ export function PetForm({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
           </div>
 
@@ -75,7 +75,7 @@ export function PetForm({
                 id="pet-species"
                 value={species}
                 onChange={(e) => setSpecies(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               >
                 {SPECIES_VALUES.map((s) => (
                   <option key={s} value={s}>{t(SPECIES_KEYS[s])}</option>
@@ -88,7 +88,7 @@ export function PetForm({
                 id="pet-breed"
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export function PetForm({
                 type="date"
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               />
             </div>
             <div>
@@ -110,7 +110,7 @@ export function PetForm({
                 id="pet-sex"
                 value={sex}
                 onChange={(e) => setSex(e.target.value as PetSex | "")}
-                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
               >
                 <option value="">{tForm("sexNone")}</option>
                 <option value="female">{t("sexFemale")}</option>
@@ -138,7 +138,7 @@ export function PetForm({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={tForm("notesPlaceholder")}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
           </div>
 
@@ -155,7 +155,7 @@ export function PetForm({
             <button
               type="submit"
               disabled={submitting}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand-700 font-heading px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {pet ? tForm("saveChanges") : tForm("addPet")}
