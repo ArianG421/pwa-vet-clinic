@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CalendarDays, Gift, PawPrint } from "lucide-react";
@@ -9,7 +8,7 @@ import { usePets } from "@/hooks/use-pets";
 import { useAppointments } from "@/hooks/use-appointments";
 import { getTier } from "@/lib/data/loyalty";
 import { PawLoader } from "@/components/paw-loader";
-import { createClient } from "@/lib/supabase/client";
+import { useProfile } from "@/hooks/use-profile";
 
 function formatDateTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -27,14 +26,9 @@ export default function PortalDashboard() {
   const { loaded: loyaltyLoaded, balance, lifetimePoints } = useLoyalty();
   const { pets, loaded: petsLoaded } = usePets();
   const { appointments, loaded: appointmentsLoaded } = useAppointments();
-  const [email, setEmail] = useState<string | null>(null);
+  const { profile } = useProfile();
+  const email = profile?.email ?? null;
   const tier = getTier((key) => tRewards(key), lifetimePoints);
-
-  useEffect(() => {
-    createClient()
-      .auth.getUser()
-      .then(({ data }) => setEmail(data.user?.email ?? null));
-  }, []);
 
   const nextAppointment = appointments
     ?.filter((a) => (a.status === "pending" || a.status === "confirmed") && new Date(a.requested_at) > new Date())

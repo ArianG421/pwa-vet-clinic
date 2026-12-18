@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "@/lib/i18n/navigation";
 import { CrmNav } from "@/components/crm/crm-nav";
 import { SignOutButton } from "@/components/sign-out-button";
+import { isAdminRole, isStaffRole } from "@/lib/auth/roles";
+import { getAuthContext } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function CrmLayout({
   children,
@@ -14,26 +15,21 @@ export default async function CrmLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  let user = null;
-
-  // proxy.ts already redirects non-staff away from /crm before this layout
-  // ever renders — this is a defense-in-depth check, not the primary gate.
+  // proxy.ts already gates /crm (staff role + MFA) before this layout ever
+  // renders; this is a defense-in-depth check, not the primary gate.
+  const auth = isSupabaseConfigured ? await getAuthContext() : null;
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    user = (await supabase.auth.getUser()).data.user;
-    if (user) {
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-      if (profile?.role !== "staff") redirect({ href: "/portal", locale });
-    } else {
-      redirect({ href: { pathname: "/login", query: { redirect: "/crm" } }, locale });
-    }
+    if (!auth) redirect({ href: { pathname: "/login", query: { redirect: "/crm" } }, locale });
+    else if (!isStaffRole(auth.role)) redirect({ href: "/portal", locale });
+    else if (auth.aal !== "aal2") redirect({ href: { pathname: "/mfa", query: { redirect: "/crm" } }, locale });
   }
+  const user = auth?.user ?? null;
 
   const t = await getTranslations("crm.layout");
 
   return (
     <>
-      <CrmNav />
+      <CrmNav isAdmin={isAdminRole(auth?.role)} />
       <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2 text-xs text-white/80 sm:px-6">
         <span className="inline-flex items-center gap-1.5">
           <Info className="h-3.5 w-3.5" />

@@ -17,12 +17,57 @@ test.describe("public pages", () => {
 });
 
 test.describe("private pages fail closed when signed out", () => {
-  for (const path of ["/portal", "/crm", "/sv/portal", "/sv/crm"]) {
+  for (const path of ["/portal", "/crm", "/crm/team", "/mfa", "/sv/portal", "/sv/crm"]) {
     test(`${path} redirects to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?redirect=/);
     });
   }
+
+  test("private and account pages are marked noindex", async ({ request }) => {
+    for (const path of ["/login", "/sv/login", "/register", "/reset-password", "/portal", "/crm", "/mfa", "/auth/confirm"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.headers()["x-robots-tag"], path).toBe("noindex, nofollow");
+    }
+    const home = await request.get("/");
+    expect(home.headers()["x-robots-tag"]).toBeUndefined();
+  });
+});
+
+test.describe("account pages", () => {
+  test("login asks for email and password and links to sign-up and reset", async ({ page }) => {
+    await page.goto("/sv/login");
+    await expect(page.getByLabel("E-post")).toBeVisible();
+    await expect(page.getByLabel("Lösenord")).toHaveAttribute("type", "password");
+    await expect(page.getByRole("link", { name: "Glömt lösenordet?" })).toHaveAttribute("href", "/sv/reset-password");
+    await expect(page.getByRole("link", { name: "Skapa ett konto" })).toHaveAttribute("href", "/sv/register");
+  });
+
+  test("an expired link shows a clear message", async ({ page }) => {
+    await page.goto("/login?error=link");
+    await expect(page.getByRole("alert").filter({ hasText: "expired" })).toBeVisible();
+  });
+
+  test("register requires a password of at least 8 characters", async ({ page }) => {
+    await page.goto("/register");
+    await expect(page.getByLabel("Password")).toHaveAttribute("minlength", "8");
+    await expect(page.locator("h1")).toHaveText("Create an account");
+  });
+
+  test("reset-password asks for an email when signed out", async ({ page }) => {
+    await page.goto("/sv/reset-password");
+    await expect(page.locator("h1")).toHaveText("Återställ lösenordet");
+  });
+
+  test("auth link without a valid token goes back to login", async ({ page }) => {
+    await page.goto("/auth/confirm?token_hash=bogus&type=recovery&next=https://evil.example");
+    await expect(page).toHaveURL(/\/login\?error=link$/);
+  });
+
+  test("auth callback never redirects off-site", async ({ request }) => {
+    const response = await request.get("/auth/callback?redirect=//evil.example", { maxRedirects: 0 });
+    expect(response.headers()["location"]).not.toContain("evil.example");
+  });
 });
 
 test.describe("security headers", () => {
@@ -57,7 +102,7 @@ test.describe("security headers", () => {
     expect(violations.some((v) => v.includes("evil.example"))).toBe(true);
   });
 
-  for (const path of ["/", "/services", "/pricing", "/about", "/contact", "/book", "/login"]) {
+  for (const path of ["/", "/services", "/pricing", "/about", "/contact", "/book", "/login", "/register", "/reset-password"]) {
     test(`${path} loads without CSP violations`, async ({ page }) => {
       const violations: string[] = [];
       page.on("console", (msg) => {

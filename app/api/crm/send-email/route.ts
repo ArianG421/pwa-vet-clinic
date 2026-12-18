@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthContext } from "@/lib/server/auth";
+import { isStaffRole } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { RATE_LIMITS, checkRateLimit, tooManyRequests } from "@/lib/server/rate-limit";
 
@@ -23,21 +24,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This demo's backend isn't connected yet." }, { status: 503 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
+  const auth = await getAuthContext();
+  if (!auth) {
     return NextResponse.json({ error: "You must be signed in." }, { status: 401 });
   }
 
-  // Re-check staff status server-side rather than trusting the client —
-  // this is a mutating, external-facing action, proxy.ts gating the page
-  // isn't enough on its own.
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== "staff") {
+  // Re-check staff status (and MFA) server-side rather than trusting the
+  // client: this is a mutating, external-facing action, and proxy.ts gating
+  // the page isn't enough on its own.
+  if (!isStaffRole(auth.role) || auth.aal !== "aal2") {
     return NextResponse.json({ error: "Staff access required." }, { status: 403 });
   }
+  const { supabase, user } = auth;
 
   // Per staff account: limits the damage of a hijacked session.
   const rate = await checkRateLimit("crm-email", user.id, RATE_LIMITS.emailPerStaff);

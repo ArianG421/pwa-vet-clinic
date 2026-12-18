@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/lib/i18n/routing";
+import { isStaffRole, toRole } from "@/lib/auth/roles";
 import { isSupabaseConfigured, supabasePublishableKey, supabaseCookieOptions, supabaseUrl } from "@/lib/supabase/config";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -17,14 +18,28 @@ function localize(pathname: string, locale: string) {
   return locale === routing.defaultLocale ? pathname : `/${locale}${pathname}`;
 }
 
+function redirectTo(request: NextRequest, pathname: string, locale: string, redirect?: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = localize(pathname, locale);
+  url.search = "";
+  if (redirect) url.searchParams.set("redirect", redirect);
+  return NextResponse.redirect(url);
+}
+
 export async function proxy(request: NextRequest) {
   const { locale, rest } = stripLocale(request.nextUrl.pathname);
   const isPortal = rest.startsWith("/portal");
   const isCrm = rest.startsWith("/crm");
+  const isMfa = rest.startsWith("/mfa");
+  const isProtected = isPortal || isCrm || isMfa;
 
   if (!isSupabaseConfigured) {
-    // Before real credentials are added, leave auth fully open rather than
-    // locking everyone out of /portal and /crm — locale routing still runs.
+    // Local demo without credentials: everything stays open so the UI can be
+    // explored. In production a missing key is a misconfiguration, so the
+    // private areas are closed instead of silently opened.
+    if (isProtected && process.env.NODE_ENV === "production") {
+      return new NextResponse("Service unavailable", { status: 503, headers: { "Retry-After": "300" } });
+    }
     return handleI18nRouting(request);
   }
 
@@ -44,24 +59,26 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifies the session token and refreshes it when needed (the refreshed
+  // cookies are written to `response` above). Public pages run this too, so
+  // sessions stay fresh.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if ((isPortal || isCrm) && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = localize("/login", locale);
-    url.searchParams.set("redirect", rest);
-    return NextResponse.redirect(url);
-  }
+  if (!isProtected) return response;
+  if (!claims?.sub) return redirectTo(request, "/login", locale, rest);
 
-  if (isCrm && user) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (profile?.role !== "staff") {
-      const url = request.nextUrl.clone();
-      url.pathname = localize("/portal", locale);
-      return NextResponse.redirect(url);
-    }
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, disabled_at")
+    .eq("id", claims.sub)
+    .single();
+  if (profile?.disabled_at) return redirectTo(request, "/login", locale);
+
+  if (isCrm) {
+    if (!isStaffRole(toRole(profile?.role))) return redirectTo(request, "/portal", locale);
+    // Staff pages need a session verified with the authenticator app.
+    if (claims.aal !== "aal2") return redirectTo(request, "/mfa", locale, rest);
   }
 
   return response;
@@ -69,6 +86,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icons|images|sw.js|manifest.webmanifest|api|auth/callback).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons|images|sw.js|manifest.webmanifest|api|auth/callback|auth/confirm).*)",
   ],
 };

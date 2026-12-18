@@ -1,19 +1,18 @@
 "use client";
 
-import { useRouter } from "@/lib/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { localizePath } from "@/lib/i18n/localize-path";
+import { signOut } from "@/lib/server/actions/auth";
 
 export function SignOutButton() {
-  const router = useRouter();
   const t = useTranslations("portal.layout");
+  const locale = useLocale();
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+    await signOut();
+    // Full page load so no cached private page stays on screen.
+    window.location.assign(localizePath("/", locale));
   }
 
   return (

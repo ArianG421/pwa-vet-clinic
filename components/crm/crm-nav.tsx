@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Target, DollarSign, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Users, Target, DollarSign, ArrowLeft, ShieldCheck } from "lucide-react";
 import { site } from "@/lib/site";
 
 const CRM_NAV = [
@@ -12,7 +12,11 @@ const CRM_NAV = [
   { href: "/crm/pricing", key: "pricing", icon: DollarSign },
 ] as const;
 
-export function CrmNav() {
+// Visible to admins only; the page and its actions check the role again.
+const ADMIN_NAV = [{ href: "/crm/team", key: "team", icon: ShieldCheck }] as const;
+
+export function CrmNav({ isAdmin = false }: { isAdmin?: boolean }) {
+  const items = isAdmin ? [...CRM_NAV, ...ADMIN_NAV] : CRM_NAV;
   const pathname = usePathname();
   const t = useTranslations("crm.nav");
   const tCommon = useTranslations("common");
@@ -26,7 +30,7 @@ export function CrmNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Staff CRM">
-          {CRM_NAV.map((item) => {
+          {items.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
@@ -50,7 +54,7 @@ export function CrmNav() {
       </div>
 
       <nav className="flex items-center gap-1 overflow-x-auto border-t border-black/5 px-3 py-2 lg:hidden" aria-label="Staff CRM">
-        {CRM_NAV.map((item) => {
+        {items.map((item) => {
           const active = pathname === item.href;
           return (
             <Link

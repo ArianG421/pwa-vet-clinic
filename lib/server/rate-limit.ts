@@ -10,6 +10,15 @@ export const RATE_LIMITS = {
   // Overall daily cap on AI calls, whatever their source: bounds the cost.
   assistantGlobal: { limit: 1000, windowSeconds: 24 * 60 * 60 },
   emailPerStaff: { limit: 30, windowSeconds: 60 * 60 },
+  // Sign-in and account e-mails, on top of Supabase Auth's own limits.
+  // Per account (hashed e-mail) stops guessing one password from many IPs.
+  loginPerIp: { limit: 20, windowSeconds: 10 * 60 },
+  loginPerAccount: { limit: 10, windowSeconds: 10 * 60 },
+  signupPerIp: { limit: 5, windowSeconds: 60 * 60 },
+  resetPerIp: { limit: 5, windowSeconds: 60 * 60 },
+  resetPerAccount: { limit: 3, windowSeconds: 60 * 60 },
+  mfaPerUser: { limit: 10, windowSeconds: 10 * 60 },
+  teamInvitePerAdmin: { limit: 20, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitRule = { limit: number; windowSeconds: number };

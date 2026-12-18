@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
           isDev: process.env.NODE_ENV === "development",
         }),
       },
+      // Private and account pages are never indexed, on top of requiring
+      // sign-in. A header covers every response, including redirects.
+      {
+        source: "/:locale(sv)?/:area(portal|crm|login|register|reset-password|mfa)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/auth/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

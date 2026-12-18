@@ -4,8 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "@/lib/i18n/navigation";
 import { LoginForm } from "@/components/login-form";
 import { PawLoader } from "@/components/paw-loader";
+import { safeRedirectPath } from "@/lib/safe-redirect";
+import { getAuthContext } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
   params,
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "login" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), robots: { index: false, follow: false } };
 }
 
 export default async function LoginPage({
@@ -30,14 +31,8 @@ export default async function LoginPage({
   // A persistent session means "logged in", full stop — landing back on the
   // login form despite that (e.g. tapping "Client Login" from the marketing
   // nav again) is exactly the bug being reported, not a cookie problem.
-  if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      redirect({ href: redirectTo || "/portal", locale });
-    }
+  if (isSupabaseConfigured && (await getAuthContext())) {
+    redirect({ href: safeRedirectPath(redirectTo), locale });
   }
 
   return (

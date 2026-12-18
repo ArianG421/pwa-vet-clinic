@@ -399,21 +399,28 @@
     "home": "Hem"
   },
   "login": {
-    "title": "Logga in eller skapa ett konto",
-    "subtitle": "Ange din e-post så skickar vi en magisk länk — inget lösenord behövs. Ny eller återkommande kund, det är samma enkla steg.",
+    "title": "Logga in",
+    "subtitle": "Använd din e-post och ditt lösenord för att nå dina djur, besök och poäng.",
     "email": "E-post",
+    "password": "Lösenord",
     "rememberMe": "Håll mig inloggad på den här enheten",
-    "sendLink": "Skicka inloggningslänk",
-    "notConfigured": "Den här demons backend är inte ansluten än — kom tillbaka snart.",
-    "checkEmailTitle": "Kolla din e-post",
-    "checkEmailBody": "Vi har skickat en inloggningslänk och en 6-siffrig kod till <bold>{email}</bold>. Tryck på länken på den här enheten, eller ange koden nedan — praktiskt om länken öppnas i en annan app.",
-    "orEnterCode": "Eller ange koden från e-postmeddelandet",
+    "submit": "Logga in",
+    "signingIn": "Loggar in…",
+    "forgotPassword": "Glömt lösenordet?",
+    "noAccount": "Ny här?",
+    "createAccount": "Skapa ett konto",
+    "useCode": "Skicka en inloggningskod till min e-post i stället",
+    "usePassword": "Använd mitt lösenord i stället",
+    "sendCode": "Skicka kod",
+    "codeSentTitle": "Kolla din e-post",
+    "codeSentBody": "Om {email} har ett konto har vi skickat en 6-siffrig kod dit.",
     "codeLabel": "6-siffrig kod",
     "verifyCode": "Verifiera kod",
     "verifying": "Verifierar…",
-    "invalidCode": "Koden fungerade inte — kontrollera den och försök igen.",
     "useDifferentEmail": "Använd en annan e-postadress",
-    "backToSite": "← Tillbaka till webbplatsen"
+    "linkError": "Länken har gått ut eller redan använts. Logga in, eller be om en ny länk.",
+    "backToSite": "← Tillbaka till webbplatsen",
+    "notConfigured": "Den här demons backend är inte ansluten än — kom tillbaka snart."
   },
   "portal": {
     "nav": {
@@ -431,7 +438,8 @@
       "roleClient": "kund",
       "roleStaff": "personal",
       "openCrm": "Personal-CRM",
-      "signOut": "Logga ut"
+      "signOut": "Logga ut",
+      "roleAdmin": "admin"
     },
     "dashboard": {
       "welcomeBack": "Välkommen tillbaka",
@@ -652,7 +660,8 @@
       "dashboard": "Översikt",
       "customers": "Kunder",
       "leads": "Leads",
-      "pricing": "Priser"
+      "pricing": "Priser",
+      "team": "Team"
     },
     "layout": {
       "staffTools": "Personalverktyg — synligt endast för personalkonton"
@@ -756,6 +765,41 @@
       "cancel": "Avbryt",
       "invalidPrice": "Ange ett giltigt pris (\"till\" måste vara minst \"från\").",
       "perMonth": "/månad"
+    },
+    "team": {
+      "title": "Team och behörigheter",
+      "intro": "Personal- och adminkonton. Alla loggar in med ett eget namngivet konto och måste använda tvåstegsverifiering.",
+      "name": "Namn",
+      "email": "E-post",
+      "role": "Roll",
+      "mfa": "Tvåsteg",
+      "status": "Status",
+      "actions": "Åtgärder",
+      "you": "du",
+      "mfaOn": "På",
+      "mfaOff": "Inte aktiverad",
+      "active": "Aktiv",
+      "disabled": "Avstängd",
+      "roles": {
+        "client": "Kund",
+        "staff": "Personal",
+        "admin": "Admin"
+      },
+      "disable": "Stäng av",
+      "enable": "Aktivera",
+      "confirmDisable": "Stänga av {name}? Personen loggas ut direkt och kan inte logga in förrän kontot aktiveras igen.",
+      "confirmRole": "Ändra rollen för {name} till {role}?",
+      "inviteTitle": "Lägg till en teammedlem",
+      "inviteIntro": "Nya adresser får en inbjudan via e-post. Ett befintligt kundkonto får rollen direkt.",
+      "invite": "Lägg till",
+      "inviting": "Lägger till…",
+      "invited": "Inbjudan skickad till {email}.",
+      "promoted": "{email} har nu rollen {role}.",
+      "empty": "Inga teammedlemmar än.",
+      "adminNote": "Admins kan hantera konton. Ge bara admin till dem som behöver det; det dagliga arbetet görs med personalbehörighet.",
+      "resetMfa": "Återställ tvåsteg",
+      "confirmResetMfa": "Återställa tvåstegsverifieringen för {name}? Personen loggas ut och aktiverar en ny autentiseringsapp vid nästa inloggning.",
+      "mfaReset": "Tvåstegsverifieringen är återställd för {name}."
     }
   },
   "services": {
@@ -1259,5 +1303,70 @@
         "answer": "Vi kan skriva ut profylaktiska recept, såsom fästingmedel, via mail eller telefon. För övriga recept krävs ett veterinärbesök. Djur som står på medicinering behöver normalt besöka veterinären en gång om året för att vi ska kunna fortsätta skriva ut recept."
       }
     }
+  },
+  "register": {
+    "title": "Skapa ett konto",
+    "subtitle": "Samla dina djurs uppgifter på ett ställe och ta del av klinikens erbjudanden.",
+    "fullName": "För- och efternamn",
+    "email": "E-post",
+    "password": "Lösenord",
+    "passwordHint": "Minst {min} tecken. En kort mening är lätt att komma ihåg och svår att gissa.",
+    "submit": "Skapa konto",
+    "creating": "Skapar konto…",
+    "doneTitle": "Bekräfta din e-post",
+    "doneBody": "Vi har skickat en bekräftelselänk till {email}. Öppna den för att aktivera kontot och logga sedan in.",
+    "haveAccount": "Har du redan ett konto?",
+    "logIn": "Logga in"
+  },
+  "resetPassword": {
+    "requestTitle": "Återställ lösenordet",
+    "requestSubtitle": "Ange din e-post så skickar vi en länk där du väljer ett nytt lösenord.",
+    "email": "E-post",
+    "send": "Skicka länk",
+    "sending": "Skickar…",
+    "sentTitle": "Kolla din e-post",
+    "sentBody": "Om {email} har ett konto har vi skickat en länk för att återställa lösenordet.",
+    "setTitle": "Välj ett nytt lösenord",
+    "setSubtitle": "Du är inloggad som {email}.",
+    "setSubtitleNoEmail": "Välj ett lösenord som du inte använder någon annanstans.",
+    "newPassword": "Nytt lösenord",
+    "confirmPassword": "Upprepa det nya lösenordet",
+    "mismatch": "Lösenorden stämmer inte överens.",
+    "save": "Spara lösenord",
+    "saving": "Sparar…",
+    "savedTitle": "Lösenordet är sparat",
+    "savedBody": "Ditt nya lösenord gäller nu.",
+    "continue": "Fortsätt",
+    "backToLogin": "Tillbaka till inloggningen"
+  },
+  "mfa": {
+    "setupTitle": "Aktivera tvåstegsverifiering",
+    "setupIntro": "Personalkonton skyddas med en autentiseringsapp, till exempel Google Authenticator, Microsoft Authenticator eller 1Password.",
+    "setupStep1": "Öppna appen och skanna QR-koden.",
+    "setupStep2": "Ange den 6-siffriga kod som appen visar.",
+    "manualKey": "Går det inte att skanna? Ange den här nyckeln i appen:",
+    "qrAlt": "QR-kod för autentiseringsappen",
+    "verifyTitle": "Tvåstegsverifiering",
+    "verifyIntro": "Ange den 6-siffriga koden från din autentiseringsapp.",
+    "codeLabel": "6-siffrig kod",
+    "verify": "Verifiera",
+    "verifying": "Verifierar…",
+    "loading": "Laddar…",
+    "signOut": "Logga ut",
+    "lostDevice": "Tappat bort telefonen? Be en admin att återställa din tvåstegsverifiering."
+  },
+  "authErrors": {
+    "not_configured": "Inloggningen är inte tillgänglig just nu.",
+    "invalid_input": "Kontrollera uppgifterna och försök igen.",
+    "invalid_credentials": "E-postadressen eller lösenordet stämmer inte.",
+    "email_not_confirmed": "Bekräfta din e-post först. Leta efter länken i inkorgen.",
+    "weak_password": "Välj ett lösenord med minst 8 tecken som inte är lätt att gissa.",
+    "same_password": "Välj ett annat lösenord än det nuvarande.",
+    "rate_limited": "För många försök. Vänta några minuter och försök igen.",
+    "invalid_code": "Koden fungerade inte. Kontrollera den och försök igen.",
+    "mfa_required": "Verifiera med din autentiseringsapp först.",
+    "signed_out": "Din session har gått ut. Logga in igen.",
+    "feature_disabled": "Den här inloggningsmetoden är inte tillgänglig.",
+    "unknown": "Något gick fel. Försök igen."
   }
 }

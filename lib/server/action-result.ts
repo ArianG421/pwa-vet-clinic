@@ -18,6 +18,10 @@ export class DbError extends Error {
   }
 }
 
+// A refusal whose message is safe and useful to show as-is, e.g. "You can't
+// change your own role." Never put database or provider text in one.
+export class UserFacingError extends Error {}
+
 // Unwraps a Supabase response, throwing a DbError on failure.
 export function must<T>(action: string, result: { data: T; error: unknown }): T {
   if (result.error) {
@@ -34,8 +38,16 @@ export async function runAction<T>(action: string, fn: () => Promise<T>): Promis
     if (err instanceof AuthError) {
       return {
         data: null,
-        error: err.kind === "unauthenticated" ? "You must be signed in." : "You don't have access to this.",
+        error:
+          err.kind === "unauthenticated"
+            ? "You must be signed in."
+            : err.kind === "mfa_required"
+              ? "Verify with your authenticator app to continue."
+              : "You don't have access to this.",
       };
+    }
+    if (err instanceof UserFacingError) {
+      return { data: null, error: err.message };
     }
     if (err instanceof ZodError) {
       return { data: null, error: "Some of the information is invalid. Please check and try again." };

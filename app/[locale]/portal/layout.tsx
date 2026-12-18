@@ -3,21 +3,14 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { PortalNav } from "@/components/portal/portal-nav";
 import { SignOutButton } from "@/components/sign-out-button";
+import { isStaffRole } from "@/lib/auth/roles";
+import { getAuthContext } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  let user = null;
-  let role: string | null = null;
-
-  if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    user = (await supabase.auth.getUser()).data.user;
-    if (user) {
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-      role = profile?.role ?? null;
-    }
-  }
+  const auth = isSupabaseConfigured ? await getAuthContext() : null;
+  const user = auth?.user ?? null;
+  const role = auth?.role ?? null;
 
   const t = await getTranslations("portal.layout");
 
@@ -35,13 +28,13 @@ export default async function PortalLayout({ children }: { children: React.React
             {role && (
               <span
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
-                  role === "staff" ? "bg-ink text-white" : "bg-brand-100 text-brand-700"
+                  isStaffRole(role) ? "bg-ink text-white" : "bg-brand-100 text-brand-700"
                 }`}
               >
-                {role === "staff" ? t("roleStaff") : t("roleClient")}
+                {role === "admin" ? t("roleAdmin") : role === "staff" ? t("roleStaff") : t("roleClient")}
               </span>
             )}
-            {role === "staff" && (
+            {isStaffRole(role) && (
               <Link
                 href="/crm"
                 className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800"
