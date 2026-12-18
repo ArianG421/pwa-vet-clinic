@@ -2,18 +2,23 @@
 
 Länkarna i inloggningsmejlen går till `/auth/confirm`, där servern verifierar en engångstoken och sätter sessionen. Det fungerar oavsett vilken webbläsare eller app som öppnar länken. Det gör inte Supabases standardlänk, som bara fungerar i den webbläsare som begärde mejlet och inte alls för inbjudningar.
 
+**Status 2026-12-18:** mallarna går inte att spara ännu. Supabases gratisplan tillåter egna mallar först när en egen SMTP-tjänst är inkopplad (rekommendation 5, Resend). Tills dess används standardmallarna (engelska), och `/auth/confirm` hanterar även deras länkformat:
+- `?code=` vid registrering och återställning. Det fungerar i den webbläsare som begärde mejlet.
+- `#access_token=` vid inbjudningar. Det slutförs på `/auth/complete`.
+
+Lägg in mallarna nedan direkt när SMTP är på plats.
+
 Var mallarna ställs in: Supabase → **Authentication → Emails → Templates**. De kan också sättas via Management API (`PATCH /v1/projects/{ref}/config/auth`, fälten `mailer_subjects_*` och `mailer_templates_*_content`).
 
 `{{ .RedirectTo }}` är den adress som appen skickar med, till exempel `https://<sajt>/auth/confirm?next=/portal`. Den måste finnas i listan över tillåtna adresser (se nedan). Annars ersätter Supabase den med Site URL och länken slutar fungera.
 
 ## Tillåtna adresser (Authentication → URL Configuration → Redirect URLs)
 
+Inlagt 2026-12-18:
 ```
-http://localhost:3000/auth/confirm**
-https://pwa-vet-clinic-tan.vercel.app/auth/confirm**
+http://localhost:3000/**
+https://pwa-vet-clinic-tan.vercel.app/auth/**
 https://pwa-vet-clinic-*-pwav-et.vercel.app/**
-http://localhost:3000/auth/callback
-https://pwa-vet-clinic-tan.vercel.app/auth/callback
 ```
 
 Byt produktionsadressen när kliniken får en egen domän.

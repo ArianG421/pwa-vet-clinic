@@ -420,7 +420,8 @@
     "useDifferentEmail": "Use a different email",
     "linkError": "That link has expired or was already used. Log in, or ask for a new link.",
     "backToSite": "← Back to the site",
-    "notConfigured": "This demo's backend isn't connected yet — check back shortly."
+    "notConfigured": "This demo's backend isn't connected yet — check back shortly.",
+    "completing": "Signing you in…"
   },
   "portal": {
     "nav": {

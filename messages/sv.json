@@ -420,7 +420,8 @@
     "useDifferentEmail": "Använd en annan e-postadress",
     "linkError": "Länken har gått ut eller redan använts. Logga in, eller be om en ny länk.",
     "backToSite": "← Tillbaka till webbplatsen",
-    "notConfigured": "Den här demons backend är inte ansluten än — kom tillbaka snart."
+    "notConfigured": "Den här demons backend är inte ansluten än — kom tillbaka snart.",
+    "completing": "Loggar in…"
   },
   "portal": {
     "nav": {

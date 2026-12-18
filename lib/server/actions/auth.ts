@@ -204,6 +204,32 @@ export async function updatePassword(input: { password: string }): Promise<AuthR
   return { ok: true, data: null };
 }
 
+// --- Links with tokens in the URL fragment (/auth/complete) ---------------
+
+// Finishes a sign-in from an e-mail link whose tokens arrive in the URL
+// fragment (Supabase's default invitation e-mail). The tokens are checked
+// with Supabase Auth before the session cookie is set.
+export async function completeSessionFromLink(input: {
+  accessToken: string;
+  refreshToken: string;
+}): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return fail("not_configured");
+  const parsed = z
+    .object({ accessToken: z.string().min(20).max(4096), refreshToken: z.string().min(6).max(512) })
+    .safeParse(input);
+  if (!parsed.success) return fail("invalid_input");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.setSession({
+    access_token: parsed.data.accessToken,
+    refresh_token: parsed.data.refreshToken,
+  });
+  if (error) return fail("signed_out");
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return fail("signed_out");
+  return { ok: true, data: null };
+}
+
 // --- Sign-out --------------------------------------------------------------------
 
 export async function signOut(): Promise<AuthResult> {

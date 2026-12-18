@@ -64,6 +64,12 @@ test.describe("account pages", () => {
     await expect(page).toHaveURL(/\/login\?error=link$/);
   });
 
+  test("an invitation link without valid tokens shows the link error", async ({ page }) => {
+    await page.goto("/auth/confirm?next=/portal#access_token=bogus-token-value-123456&refresh_token=bogus&type=invite");
+    await expect(page).toHaveURL(/\/auth\/complete\?next=%2Fportal$/);
+    await expect(page.getByRole("alert").filter({ hasText: "expired" })).toBeVisible();
+  });
+
   test("auth callback never redirects off-site", async ({ request }) => {
     const response = await request.get("/auth/callback?redirect=//evil.example", { maxRedirects: 0 });
     expect(response.headers()["location"]).not.toContain("evil.example");
