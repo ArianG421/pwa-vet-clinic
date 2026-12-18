@@ -17,6 +17,7 @@ export function SiteFooter() {
   const t = useTranslations("footer");
   const tNav = useTranslations("nav");
   const tSite = useTranslations("site");
+  const tLegal = useTranslations("legal");
   const hours = tSite.raw("hours") as { label: string; value: string }[];
 
   return (
@@ -82,20 +83,33 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-2">
               <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{site.address.line1}<br />{site.address.line2}</span>
+              <span>
+                {site.address.line1}<br />{site.address.line2}
+                <br />
+                <Link href="/contact#find-us" className="text-brand-700 hover:text-brand-800">{t("findUs")}</Link>
+              </span>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-black/5 px-4 py-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl sm:px-6">
           <SocialPreviews />
         </div>
       </div>
 
-      <div className="border-t border-black/5 py-4 text-center text-xs text-ink-muted">
-        {t("demoNotice", { year: new Date().getFullYear(), siteName: site.name })}
+      <div className="border-t border-black/5 px-4 py-4 text-xs text-ink-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 sm:flex-row sm:justify-between sm:px-6">
+          <p>{t("demoNotice", { year: new Date().getFullYear(), siteName: site.name })}</p>
+          <nav aria-label={tLegal("footerHeading")}>
+            <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+              <li><Link href="/privacy" className="hover:text-brand-700">{tLegal("privacy.title")}</Link></li>
+              <li><Link href="/cookies" className="hover:text-brand-700">{tLegal("cookies.title")}</Link></li>
+              <li><Link href="/terms" className="hover:text-brand-700">{tLegal("terms.title")}</Link></li>
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   );

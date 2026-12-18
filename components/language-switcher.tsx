@@ -20,7 +20,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           aria-current={l === locale}
           onClick={() => router.replace(pathname, { locale: l })}
           className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-            l === locale ? "bg-brand-600 text-white" : "text-ink-muted hover:bg-surface-muted"
+            l === locale ? "bg-brand-700 text-white" : "text-ink-muted hover:bg-surface-muted"
           }`}
         >
           {LABELS[l]}

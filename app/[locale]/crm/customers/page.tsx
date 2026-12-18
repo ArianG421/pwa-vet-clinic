@@ -64,6 +64,8 @@ export default function CrmCustomersPage() {
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-700">
                   {c.profile.avatar_url ? (
+                    // Signed, short-lived Supabase URL; not routed through next/image.
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.profile.avatar_url} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <User className="h-4.5 w-4.5" />

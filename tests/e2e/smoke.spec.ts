@@ -1,7 +1,8 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("public pages", () => {
-  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/faq", "/contact", "/book"]) {
+  for (const path of ["/", "/sv", "/services", "/offers", "/sv/offers", "/about", "/faq", "/contact", "/book", "/privacy", "/sv/cookies", "/terms"]) {
     test(`${path} renders`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
@@ -153,4 +154,75 @@ test.describe("contact API", () => {
     });
     expect(response.status()).toBe(400);
   });
+});
+
+test.describe("SEO", () => {
+  test("pages have a canonical link, hreflang alternates and Open Graph", async ({ page }) => {
+    await page.goto("/sv/faq");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/sv\/faq$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="sv-SE"]')).toHaveAttribute("href", /\/sv\/faq$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/faq$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og-image\.png$/);
+    await expect(page).toHaveTitle(/Vanliga frågor/);
+  });
+
+  test("the demo is not indexable until SITE_INDEXABLE is set", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("the home and contact pages describe the clinic for search engines", async ({ page }) => {
+    for (const path of ["/sv", "/contact"]) {
+      await page.goto(path);
+      const json = await page.locator('script[type="application/ld+json"]').first().textContent();
+      const data = JSON.parse(json ?? "{}");
+      expect(data["@type"], path).toBe("VeterinaryCare");
+      expect(data.address.addressLocality, path).toBe("Vellinge");
+    }
+  });
+
+  test("robots.txt and sitemap.xml are served", async ({ request }) => {
+    const robots = await request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain("Disallow: /crm");
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    const xml = await sitemap.text();
+    expect(xml).toContain("/sv/offers</loc>");
+    expect(xml).toContain("/privacy</loc>");
+    expect(xml).not.toContain("/portal");
+  });
+
+  test("the footer links to the legal pages and directions", async ({ page }) => {
+    await page.goto("/sv");
+    const footer = page.locator("footer");
+    for (const href of ["/sv/privacy", "/sv/cookies", "/sv/terms", "/sv/contact#find-us"]) {
+      await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+  });
+
+  test("no third-party social scripts are loaded", async ({ page }) => {
+    const external: string[] = [];
+    page.on("request", (r) => {
+      if (/facebook|instagram/.test(new URL(r.url()).hostname)) external.push(r.url());
+    });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(external).toEqual([]);
+  });
+});
+
+test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
+  for (const path of ["/", "/sv", "/services", "/offers", "/about", "/faq", "/contact", "/book", "/privacy", "/sv/login", "/register"]) {
+    test(`${path} has no serious or critical violations`, async ({ page }) => {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      const serious = results.violations
+        .filter((v) => v.impact === "serious" || v.impact === "critical")
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+      expect(serious).toEqual([]);
+    });
+  }
 });

@@ -18,7 +18,8 @@
   },
   "site": {
     "tagline": "Compassionate, modern care for every member of the family.",
-    "description": "Öresunds Veterinärklinik offers preventive care, surgery, dental, diagnostics, and emergency services for dogs, cats, and small pets — with online booking and a member portal.",
+    "metaTitle": "Öresunds Veterinärklinik | Veterinary clinic in Vellinge",
+    "description": "Öresunds Veterinärklinik in Vellinge offers preventive care, surgery, dentistry, diagnostics and emergency care for dogs, cats and small animals, with online booking and a client portal for you and your pet.",
     "hours": [
       {
         "label": "Monday – Friday",
@@ -44,8 +45,14 @@
     "explore": "Explore",
     "hours": "Hours",
     "contact": "Contact",
-    "latestFromSocial": "Latest from social",
-    "demoNotice": "© {year} {siteName}. Demo build — not a real clinic."
+    "latestFromSocial": "Follow us on social media",
+    "demoNotice": "© {year} {siteName}. Demo build — not a real clinic.",
+    "social": {
+      "instagram": "Photos from the clinic and our patients.",
+      "facebook": "News, opening hours and pet care tips.",
+      "opensNewTab": "(opens in a new tab)"
+    },
+    "findUs": "Find us"
   },
   "assistant": {
     "trigger": "Search or ask a question",
@@ -95,7 +102,7 @@
         "How much is a cat neuter?",
         "What are your opening hours?",
         "How do I book an appointment?",
-        "What membership plans do you offer?"
+        "What's the deal of the month?"
       ],
       "placeholder": "Ask a question…",
       "send": "Send",
@@ -107,22 +114,22 @@
   },
   "home": {
     "badge": "Now booking online, 24/7",
-    "heroBody": "From wellness checks to emergency care, {siteName} pairs modern medicine with a member portal that keeps every appointment, pet record, and reminder in one place.",
+    "heroBody": "From wellness checks to emergency care, {siteName} pairs modern medicine with a client portal that keeps your pets, appointments and reminders in one place.",
     "loginOrCreateAccount": "Log in or create account",
     "bookAppointment": "Book an appointment",
     "exploreServices": "Explore services",
     "features": {
       "sameWeek": {
         "label": "Same-week appointments",
-        "detail": "Priority booking for members"
+        "detail": "Book online around the clock"
       },
       "inHouse": {
         "label": "In-house diagnostics",
         "detail": "Results in under an hour"
       },
       "memberPlans": {
-        "label": "Member plans",
-        "detail": "3 tiers, cancel anytime"
+        "label": "Deal of the month",
+        "detail": "A new offer every month"
       },
       "triageLine": {
         "label": "24/7 triage line",
@@ -181,8 +188,8 @@
         "beaglePuppyBall": {
           "alt": "A beagle puppy playing with a ball in the grass",
           "eyebrow": "Prices that don't bite",
-          "title": "Membership plans start at 190 kr/month",
-          "body": "Spread the cost of routine care across the year — cancel any time."
+          "title": "A new offer every month",
+          "body": "The deal of the month saves you money on care your pet needs anyway."
         },
         "goldenRetrieverBokeh": {
           "alt": "A golden retriever in soft outdoor light",
@@ -199,8 +206,8 @@
         "labPuppiesContainer": {
           "alt": "Yellow labrador puppies in a green container",
           "eyebrow": "Same-week appointments",
-          "title": "Members skip the wait",
-          "body": "Priority booking means less time on hold, more time together."
+          "title": "Book when it suits you",
+          "body": "Online booking around the clock means less time on hold, more time together."
         }
       }
     },
@@ -210,12 +217,12 @@
         "labPuppiesContainer": {
           "alt": "Yellow labrador puppies",
           "title": "Priced for peace of mind",
-          "body": "Membership plans start at just 190 kr/month — no surprise bills for the basics your pet needs every year."
+          "body": "Clear service prices and a new deal every month — no surprise bills."
         },
         "vetExamTable": {
           "alt": "A veterinarian examining a dog on an exam table",
           "title": "Same-week appointments",
-          "body": "Members get priority booking, so a check-up doesn't mean a two-week wait."
+          "body": "Book online around the clock, so a check-up doesn't mean a two-week wait."
         },
         "orangeTabbyFace": {
           "alt": "An orange tabby cat's face",
@@ -233,6 +240,12 @@
           "body": "Because worry about a limping dog or an off-food cat doesn't wait for office hours."
         }
       }
+    },
+    "carousel": {
+      "label": "Photos of pets and care at {siteName}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "goTo": "Go to photo {number}"
     }
   },
   "servicesPage": {
@@ -246,7 +259,7 @@
     "pricingHeading": "Pricing",
     "jumpToPricing": "Jump to pricing",
     "readyToBook": "Ready to book {category}?",
-    "priorityNote": "Members get priority, same-week appointments.",
+    "priorityNote": "Book online around the clock, often with same-week appointments.",
     "bookAppointment": "Book an appointment",
     "pricingDisclaimer": "Pricing shown is a typical range for demo purposes and may vary based on your pet's size, condition, and required anaesthesia or medication.",
     "durationHr": "~{hours} hr",
@@ -371,7 +384,7 @@
   "contact": {
     "eyebrow": "Contact",
     "title": "We're happy to help",
-    "body": "Questions about a treatment, your membership, or your pet's records? Reach out below, or call us directly during clinic hours.",
+    "body": "Questions about a treatment, an offer, or your pet? Reach out below, or call us directly during clinic hours.",
     "phone": "Phone",
     "email": "Email",
     "address": "Address",
@@ -388,6 +401,13 @@
       "errorGeneric": "Something went wrong sending your message. Please try again or call us.",
       "successTitle": "Message sent",
       "successBody": "We'll get back to you within one business day."
+    },
+    "findUs": {
+      "heading": "Find us",
+      "body": "The clinic is at Kompanigatan 27 in Vellinge.",
+      "google": "Open in Google Maps",
+      "apple": "Open in Apple Maps",
+      "note": "The map opens in a new tab with the map provider."
     }
   },
   "book": {
@@ -444,8 +464,8 @@
       "account": "Account"
     },
     "layout": {
-      "liveDemo": "Live demo — pets, appointments, and membership are real. Rewards points sync once staff can mark visits complete.",
-      "previewBuild": "Preview build — sign in to manage real pets, appointments, and membership.",
+      "liveDemo": "Live demo — pets and appointments are real. Rewards points sync once staff can mark visits complete.",
+      "previewBuild": "Preview build — sign in to manage real pets and appointments.",
       "roleClient": "client",
       "roleStaff": "staff",
       "openCrm": "Staff CRM",
@@ -831,9 +851,9 @@
           "body": "Hi {{name}},\n\nRegular check-ups help catch small issues before they become big ones. We have appointments available this week if you'd like to bring your pet in for a quick wellness visit.\n\nReply to this email or call us to schedule.\n\nWarmly,\nThe Öresunds Veterinärklinik Team"
         },
         "member-offer": {
-          "label": "Membership offer",
-          "subject": "A membership offer just for you",
-          "body": "Hi {{name}},\n\nWe'd love to have you join our membership program — routine care, priority booking, and predictable monthly pricing, all in one plan.\n\nSign up this month and we'll waive the first month's fee.\n\nWarmly,\nThe Öresunds Veterinärklinik Team"
+          "label": "Customer offer",
+          "subject": "An offer just for you",
+          "body": "Hi {{name}},\n\nThis month we have an offer for our clients. Sign in to the client portal and open Offers to see the details, or mention it when you book.\n\nWarmly,\nThe Öresunds Veterinärklinik Team"
         }
       }
     },
@@ -1411,5 +1431,102 @@
     "signed_out": "Your session has ended. Log in again.",
     "feature_disabled": "This sign-in method isn't available.",
     "unknown": "Something went wrong. Please try again."
+  },
+  "seo": {
+    "services": "Veterinary services in Vellinge",
+    "offers": "Offers and deal of the month",
+    "about": "About the clinic and our team",
+    "faq": "Pet care FAQ",
+    "contact": "Contact and directions",
+    "book": "Book a vet appointment",
+    "category": "{name} – vet in Vellinge"
+  },
+  "legal": {
+    "draftNotice": "Draft – this text must be reviewed and approved by the clinic before the site launches.",
+    "updated": "Last updated: {date}",
+    "contactHeading": "Contact",
+    "contactBody": "Questions about this text? Contact us at {email} or {phone}, or write to {address}.",
+    "footerHeading": "Information",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How Öresunds Veterinärklinik handles your personal data on the website and in the client portal.",
+      "intro": "We care about your privacy. This page describes what personal data we process when you use the website and the client portal, why we do it, and what rights you have.",
+      "sections": [
+        {
+          "heading": "Data controller",
+          "body": "Öresunds Veterinärklinik, Kompanigatan 27, 235 32 Vellinge, Sweden, is the controller for the processing described here."
+        },
+        {
+          "heading": "What we process",
+          "body": "Account: name, email address, phone number, address, emergency contact and how you prefer to be contacted.\nPets: name, species, breed, sex, date of birth, notes and a photo that you add yourself.\nAppointments and offers: booking requests and reward points.\nContact form: name, email address and your message.\nAI assistant: the question you type.\nTechnical data: your IP address is used briefly to protect against abuse (for example too many sign-in attempts) and is then only stored in hashed form."
+        },
+        {
+          "heading": "Why we process it",
+          "body": "We process the data to provide the client portal and our services (contract), to answer your questions and keep the website secure (legitimate interest), and to meet legal requirements such as bookkeeping and medical records."
+        },
+        {
+          "heading": "Who can access it",
+          "body": "Clinic staff can access the data they need for their work. We also use suppliers that process data on our behalf (processors): Supabase for the database and sign-in (servers in the EU), Vercel to run the website, Provet Cloud for booking and records, an email service for messages, and Anthropic for the AI assistant. Questions to the AI assistant are sent to Anthropic in the USA to be answered, so please don't type sensitive personal data into it. Transfers outside the EU rely on the European Commission's standard contractual clauses or equivalent safeguards."
+        },
+        {
+          "heading": "How long we keep it",
+          "body": "Account and pet data are kept until you delete your account. Contact form messages are kept for a limited period set by the clinic. Medical records are kept according to the rules for veterinary practice."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You have the right to know what data we hold about you, to have incorrect data corrected, to have data deleted and to object to certain processing. Under Account in the client portal you can download your data and delete your account yourself. If you are unhappy with how we handle your data, you can complain to the Swedish Authority for Privacy Protection (IMY)."
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookies",
+      "description": "The cookies and local storage this website uses.",
+      "intro": "This website only uses cookies and local storage that it needs to work. We don't use cookies for advertising or tracking, so we don't need to ask for your consent.",
+      "sections": [
+        {
+          "heading": "Necessary cookies",
+          "body": "Sign-in: when you sign in, Supabase stores a cookie that keeps you signed in. It is removed when you sign out.\nLanguage: your language choice may be stored in a cookie so the site is shown in the right language."
+        },
+        {
+          "heading": "Local storage in your browser",
+          "body": "The website stores a few small settings in your browser: whether you want to stay signed in on this device and whether you have closed the install-the-app prompt. This data doesn't leave your device."
+        },
+        {
+          "heading": "Social media and maps",
+          "body": "The links to Instagram, Facebook and maps only open those services when you click them, and their own cookie rules then apply. Nothing is loaded from them before you click."
+        },
+        {
+          "heading": "Removing cookies",
+          "body": "You can remove cookies and local storage at any time in your browser settings. You will then be signed out."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Terms for the website and client portal of Öresunds Veterinärklinik.",
+      "intro": "These terms apply when you use the website and client portal of Öresunds Veterinärklinik.",
+      "sections": [
+        {
+          "heading": "Client account",
+          "body": "Your account is personal. You are responsible for giving correct information and keeping your password secret. Contact us if you suspect someone else has used your account."
+        },
+        {
+          "heading": "Booking",
+          "body": "A booking or booking request is confirmed only when the clinic has confirmed it. Cancellations and changes follow the clinic's rules."
+        },
+        {
+          "heading": "Offers",
+          "body": "Offers and the deal of the month apply during the stated period and according to each offer's terms. They can't be combined with other offers unless stated otherwise."
+        },
+        {
+          "heading": "Advice and the AI assistant",
+          "body": "Information on the website and answers from the AI assistant are general guidance and don't replace an examination by a vet. Contact the clinic, or for emergencies the nearest animal hospital, if your pet is ill or injured."
+        },
+        {
+          "heading": "Changes",
+          "body": "We may update these terms. The latest version is always on this page."
+        }
+      ]
+    }
   }
 }

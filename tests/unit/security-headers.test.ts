@@ -28,12 +28,12 @@ describe("buildContentSecurityPolicy", () => {
     expect(directive(csp, "script-src")).not.toContain("https://abcd.supabase.co");
   });
 
-  it("allows framing only Provet's origin (not its full booking path) and the social embeds", () => {
-    expect(directive(csp, "frame-src")).toEqual([
-      "https://provetcloud.com",
-      "https://www.instagram.com",
-      "https://www.facebook.com",
-    ]);
+  it("allows framing only Provet's origin (not its full booking path)", () => {
+    expect(directive(csp, "frame-src")).toEqual(["https://provetcloud.com"]);
+  });
+
+  it("loads no third-party scripts (the social embeds were replaced by links)", () => {
+    expect((directive(csp, "script-src") ?? []).filter((v) => v.startsWith("http"))).toEqual([]);
   });
 
   it("never uses wildcards or eval in production", () => {

@@ -5,9 +5,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import "@fontsource-variable/figtree";
 import "../globals.css";
 import { site } from "@/lib/site";
+import { isIndexable, siteUrl } from "@/lib/seo";
 import { routing } from "@/lib/i18n/routing";
 import { RegisterServiceWorker } from "@/components/register-sw";
-import { PawClickEffect } from "@/components/paw-click-effect";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { InstallPrompt } from "@/components/install-prompt";
 import { SessionGuard } from "@/components/session-guard";
@@ -25,11 +25,15 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "site" });
 
   return {
+    metadataBase: new URL(siteUrl()),
     title: {
-      default: `${site.name} | Book, manage & care for your pet`,
+      default: t("metaTitle"),
       template: `%s | ${site.shortName}`,
     },
     description: t("description"),
+    // Set per environment, see lib/seo.ts. Private pages also send a
+    // noindex header (next.config.ts) whatever this says.
+    robots: isIndexable() ? { index: true, follow: true } : { index: false, follow: false },
     manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
@@ -74,7 +78,6 @@ export default async function LocaleLayout({
           <InstallPrompt />
         </NextIntlClientProvider>
         <ScrollToTop />
-        <PawClickEffect />
         <RegisterServiceWorker />
         <SessionGuard />
       </body>

@@ -4,6 +4,7 @@ import { Cat, Dog, Microscope, ShieldCheck } from "lucide-react";
 import { getTeamByTier } from "@/lib/data/team";
 import { site } from "@/lib/site";
 import { routing } from "@/lib/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -16,7 +17,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
-  return { title: t("eyebrow"), description: t("teamBody") };
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ path: "/about", locale, title: tSeo("about"), description: t("teamBody") });
 }
 
 const FACILITY_ICONS = {

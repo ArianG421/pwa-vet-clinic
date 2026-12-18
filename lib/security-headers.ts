@@ -9,11 +9,6 @@
 // Add an origin here only for a service the site actually uses, never as a
 // broad wildcard to make an integration "just work".
 
-// Social post previews (components/social-previews.tsx). Remove these once
-// the pending cookie decision replaces the live embeds with static cards.
-const SOCIAL_SCRIPT_ORIGINS = ["https://www.instagram.com", "https://connect.facebook.net"];
-const SOCIAL_FRAME_ORIGINS = ["https://www.instagram.com", "https://www.facebook.com"];
-
 const PROVET_FALLBACK_ORIGIN = "https://provetcloud.com";
 
 export type SecurityHeaderEnv = {
@@ -39,13 +34,14 @@ export function buildContentSecurityPolicy({ supabaseUrl, provetBookingUrl, isDe
   const directives: Record<string, (string | null)[]> = {
     "default-src": ["'self'"],
     // 'unsafe-eval' only in development, where React needs it for debugging.
-    "script-src": ["'self'", "'unsafe-inline'", isDev ? "'unsafe-eval'" : null, ...SOCIAL_SCRIPT_ORIGINS],
+    "script-src": ["'self'", "'unsafe-inline'", isDev ? "'unsafe-eval'" : null],
     "style-src": ["'self'", "'unsafe-inline'"],
-    // Avatars are served from Supabase Storage.
+    // Offer images (public) and signed profile and pet photos come from
+    // Supabase Storage.
     "img-src": ["'self'", "data:", "blob:", supabase],
     "font-src": ["'self'"],
     "connect-src": ["'self'", supabase, supabaseRealtime],
-    "frame-src": [provet, ...SOCIAL_FRAME_ORIGINS],
+    "frame-src": [provet],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

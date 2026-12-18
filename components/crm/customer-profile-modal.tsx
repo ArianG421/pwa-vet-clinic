@@ -42,6 +42,8 @@ export function CustomerProfileModal({
         <div className="mt-4 flex items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-700">
             {profile.avatar_url ? (
+              // Signed, short-lived Supabase URL; not routed through next/image.
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
               <User className="h-7 w-7" />

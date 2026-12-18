@@ -9,10 +9,20 @@ import { InfoPager } from "@/components/info-pager";
 import { FloatingPaws } from "@/components/floating-paws";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { site } from "@/lib/site";
+import type { Metadata } from "next";
 import { routing } from "@/lib/i18n/routing";
+import { clinicJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "site" });
+  // No title: the layout's default title (with "Vellinge") is the home page's.
+  return pageMetadata({ path: "/", locale, description: t("description") });
 }
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,6 +39,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
+      <JsonLd data={clinicJsonLd(locale)} />
       <section className="relative overflow-hidden bg-brand-800">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_45%)]" />
         <FloatingPaws />
@@ -124,7 +135,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <ul className="mt-6 space-y-3 text-sm text-ink">
                 {bullets.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+                    <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
                       <Sparkles className="h-2.5 w-2.5" />
                     </span>
                     {item}

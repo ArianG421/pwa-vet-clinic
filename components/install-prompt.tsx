@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download, MoreVertical, Share, X } from "lucide-react";
@@ -109,7 +110,7 @@ export function InstallPrompt() {
       className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-4 sm:justify-start sm:pl-6"
     >
       <div className="flex w-full max-w-sm items-start gap-3 rounded-2xl border border-black/5 bg-surface p-4 shadow-2xl shadow-black/20">
-        <img src="/images/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0" />
+        <Image src="/images/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0" />
 
         <div className="min-w-0 flex-1">
           {justInstalled ? (

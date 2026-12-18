@@ -8,6 +8,8 @@ export const site = {
   address: {
     line1: "Kompanigatan 27",
     line2: "235 32 Vellinge",
+    postalCode: "235 32",
+    locality: "Vellinge",
   },
   // Real handles — unlike phone/address/email, these are genuinely theirs.
   social: {

@@ -1,0 +1,10 @@
+// Structured data for search engines (schema.org). "<" is escaped so the
+// JSON can never close the script tag, whatever text it contains.
+export function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  );
+}

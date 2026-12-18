@@ -14,7 +14,7 @@
   --color-brand-400: #4ec2e9;
   --color-brand-500: #3dbbe7;
   --color-brand-600: #34b7ea;
-  --color-brand-700: #1a8fb8;
+  --color-brand-700: #13769a;
   --color-brand-800: #146c8b;
   --color-brand-900: #0f4f66;
 
@@ -27,9 +27,9 @@
   --color-accent-200: #f5d98a;
   --color-accent-300: #eec14f;
   --color-accent-400: #e0a828;
-  --color-accent-500: #c98d16;
-  --color-accent-600: #a86f0f;
-  --color-accent-700: #83560f;
+  --color-accent-500: #9c6609;
+  --color-accent-600: #83560f;
+  --color-accent-700: #6b460c;
 
   --color-surface: #ffffff;
   --color-surface-muted: #eef3f5;
@@ -130,12 +130,6 @@ body {
   50% { transform: translateY(-4px); }
 }
 
-@keyframes paw-click-pop {
-  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.4) rotate(var(--paw-click-rotate, 0deg)); }
-  40% { opacity: 0.85; transform: translate(-50%, -50%) scale(1) rotate(var(--paw-click-rotate, 0deg)); }
-  100% { opacity: 0; transform: translate(-50%, -60%) scale(1.15) rotate(var(--paw-click-rotate, 0deg)); }
-}
-
 @keyframes paw-step {
   0%, 100% { opacity: 0.25; transform: translateY(0) scale(0.85); }
   40% { opacity: 1; transform: translateY(-3px) scale(1); }
@@ -168,17 +162,6 @@ body {
 
 .cta-bounce:hover {
   animation: gentle-bounce 0.6s ease-in-out;
-}
-
-.paw-click-mark {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 9999;
-  pointer-events: none;
-  color: var(--color-accent-500);
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.15));
-  animation: paw-click-pop 0.55s ease-out forwards;
 }
 
 .paw-step {
@@ -216,7 +199,6 @@ body {
   .reveal-on-scroll,
   .cta-bounce:hover,
   .group:hover .wiggle-on-hover,
-  .paw-click-mark,
   .paw-step {
     animation: none !important;
     transition: none !important;
@@ -226,9 +208,5 @@ body {
   .reveal-on-scroll {
     opacity: 1;
     transform: none;
-  }
-
-  .paw-click-mark {
-    display: none;
   }
 }

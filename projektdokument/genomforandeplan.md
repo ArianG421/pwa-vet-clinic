@@ -40,7 +40,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 5. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
 6. ~~**Profilbilder** låg i en publik lagringsbehållare.~~ Åtgärdat i steg 3: privat lagring med signerade länkar.
 7. ~~**Rate limiting och säkerhetsheaders** saknades.~~ Åtgärdat i steg 1.
-8. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
+8. *Åtgärdat i koden i steg 7 (statiska kort, inga Meta-skript). Gäller i drift efter merge.* **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
 10. ~~**Inga automatiska tester.**~~ Åtgärdat i steg 1: enhets-, end-to-end- och databastester.
 11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.

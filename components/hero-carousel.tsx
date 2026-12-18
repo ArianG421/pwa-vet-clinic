@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCarousel } from "@/hooks/use-carousel";
 import type { HeroSlide } from "@/lib/data/gallery";
 import { site } from "@/lib/site";
 
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+  const t = useTranslations("home.carousel");
   const { index, go, next, prev, pause, resume, onTouchStart, onTouchEnd } = useCarousel(slides.length, {
     intervalMs: 5500,
   });
@@ -26,7 +28,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       }}
       role="region"
       aria-roledescription="carousel"
-      aria-label={`Photos of pets and care at ${site.name}`}
+      aria-label={t("label", { siteName: site.name })}
     >
       {slides.map((slide, i) => (
         <div
@@ -59,7 +61,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <button
         type="button"
         onClick={prev}
-        aria-label="Previous photo"
+        aria-label={t("previous")}
         className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -67,24 +69,30 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <button
         type="button"
         onClick={next}
-        aria-label="Next photo"
+        aria-label={t("next")}
         className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      <div className="absolute right-4 top-4 flex gap-1.5">
+      <div className="absolute right-2 top-2 flex">
         {slides.map((slide, i) => (
+          // The visible dot is small; the button around it is 24×24 px so it
+          // is easy to hit (WCAG 2.2 target size).
           <button
             key={slide.src}
             type="button"
             onClick={() => go(i)}
-            aria-label={`Go to photo ${i + 1}`}
+            aria-label={t("goTo", { number: i + 1 })}
             aria-current={i === index}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === index ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
-            }`}
-          />
+            className="group/dot flex h-6 min-w-6 items-center justify-center px-1"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                i === index ? "w-6 bg-white" : "w-1.5 bg-white/50 group-hover/dot:bg-white/80"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

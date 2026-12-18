@@ -18,7 +18,8 @@
   },
   "site": {
     "tagline": "Omtänksam, modern vård för alla i familjen.",
-    "description": "Öresunds Veterinärklinik erbjuder förebyggande vård, kirurgi, tandvård, diagnostik och akutvård för hundar, katter och smådjur — med onlinebokning och en medlemsportal.",
+    "metaTitle": "Öresunds Veterinärklinik | Veterinär i Vellinge",
+    "description": "Öresunds Veterinärklinik i Vellinge erbjuder förebyggande vård, kirurgi, tandvård, diagnostik och akutvård för hundar, katter och smådjur, med onlinebokning och en kundportal för dig och ditt djur.",
     "hours": [
       {
         "label": "Måndag–fredag",
@@ -44,8 +45,14 @@
     "explore": "Utforska",
     "hours": "Öppettider",
     "contact": "Kontakt",
-    "latestFromSocial": "Senaste från sociala medier",
-    "demoNotice": "© {year} {siteName}. Demoversion — inte en riktig klinik."
+    "latestFromSocial": "Följ oss i sociala medier",
+    "demoNotice": "© {year} {siteName}. Demoversion — inte en riktig klinik.",
+    "social": {
+      "instagram": "Bilder från kliniken och våra patienter.",
+      "facebook": "Nyheter, öppettider och tips om djurvård.",
+      "opensNewTab": "(öppnas i en ny flik)"
+    },
+    "findUs": "Hitta hit"
   },
   "assistant": {
     "trigger": "Sök eller ställ en fråga",
@@ -95,7 +102,7 @@
         "Vad kostar det att kastrera en katt?",
         "Vilka är era öppettider?",
         "Hur bokar jag en tid?",
-        "Vilka medlemskap erbjuder ni?"
+        "Vad är månadens deal?"
       ],
       "placeholder": "Ställ en fråga…",
       "send": "Skicka",
@@ -107,22 +114,22 @@
   },
   "home": {
     "badge": "Boka online nu, dygnet runt",
-    "heroBody": "Från hälsokontroller till akutvård kombinerar {siteName} modern medicin med en medlemsportal som samlar alla besök, journaler och påminnelser på ett ställe.",
+    "heroBody": "Från hälsokontroller till akutvård kombinerar {siteName} modern medicin med en kundportal som samlar dina djur, bokningar och påminnelser på ett ställe.",
     "loginOrCreateAccount": "Logga in eller skapa konto",
     "bookAppointment": "Boka en tid",
     "exploreServices": "Utforska tjänster",
     "features": {
       "sameWeek": {
         "label": "Tider samma vecka",
-        "detail": "Prioriterad bokning för medlemmar"
+        "detail": "Boka online dygnet runt"
       },
       "inHouse": {
         "label": "Diagnostik på plats",
         "detail": "Svar inom en timme"
       },
       "memberPlans": {
-        "label": "Medlemskap",
-        "detail": "3 nivåer, avsluta när som helst"
+        "label": "Månadens deal",
+        "detail": "Ett nytt erbjudande varje månad"
       },
       "triageLine": {
         "label": "Jourlinje dygnet runt",
@@ -181,8 +188,8 @@
         "beaglePuppyBall": {
           "alt": "En beaglevalp leker med en boll i gräset",
           "eyebrow": "Priser som inte biter",
-          "title": "Medlemskap från 190 kr/månad",
-          "body": "Fördela kostnaden för rutinvård över året — avsluta när som helst."
+          "title": "Ett nytt erbjudande varje månad",
+          "body": "Månadens deal ger dig rabatt på vård ditt djur ändå behöver."
         },
         "goldenRetrieverBokeh": {
           "alt": "En golden retriever i mjukt utomhusljus",
@@ -199,8 +206,8 @@
         "labPuppiesContainer": {
           "alt": "Gula labradorvalpar i en grön låda",
           "eyebrow": "Tider samma vecka",
-          "title": "Medlemmar slipper vänta",
-          "body": "Prioriterad bokning innebär mindre tid i telefonkö, mer tid tillsammans."
+          "title": "Boka när det passar dig",
+          "body": "Onlinebokning dygnet runt innebär mindre tid i telefonkö, mer tid tillsammans."
         }
       }
     },
@@ -210,12 +217,12 @@
         "labPuppiesContainer": {
           "alt": "Gula labradorvalpar",
           "title": "Prissatt för sinnesro",
-          "body": "Medlemskap från bara 190 kr/månad — inga överraskande räkningar för det ditt husdjur behöver varje år."
+          "body": "Tydliga priser för tjänsterna och en ny deal varje månad — inga överraskande räkningar."
         },
         "vetExamTable": {
           "alt": "En veterinär undersöker en hund på ett undersökningsbord",
           "title": "Tider samma vecka",
-          "body": "Medlemmar får prioriterad bokning, så en kontroll inte betyder två veckors väntan."
+          "body": "Boka online dygnet runt, så en kontroll inte betyder två veckors väntan."
         },
         "orangeTabbyFace": {
           "alt": "En orange tabbykatts ansikte",
@@ -233,6 +240,12 @@
           "body": "För oron över en haltande hund eller en katt som inte äter väntar inte på kontorstid."
         }
       }
+    },
+    "carousel": {
+      "label": "Bilder på djur och vård hos {siteName}",
+      "previous": "Föregående bild",
+      "next": "Nästa bild",
+      "goTo": "Visa bild {number}"
     }
   },
   "servicesPage": {
@@ -246,7 +259,7 @@
     "pricingHeading": "Priser",
     "jumpToPricing": "Hoppa till priser",
     "readyToBook": "Redo att boka {category}?",
-    "priorityNote": "Medlemmar får prioriterad bokning, tider samma vecka.",
+    "priorityNote": "Boka online dygnet runt, ofta med tider samma vecka.",
     "bookAppointment": "Boka en tid",
     "pricingDisclaimer": "Priserna som visas är ett typiskt intervall i demosyfte och kan variera beroende på ditt husdjurs storlek, tillstånd och behov av narkos eller medicinering.",
     "durationHr": "~{hours} tim",
@@ -371,7 +384,7 @@
   "contact": {
     "eyebrow": "Kontakt",
     "title": "Vi hjälper gärna till",
-    "body": "Frågor om en behandling, ditt medlemskap eller ditt husdjurs journal? Hör av dig nedan, eller ring oss direkt under klinikens öppettider.",
+    "body": "Frågor om en behandling, ett erbjudande eller ditt husdjur? Hör av dig nedan, eller ring oss direkt under klinikens öppettider.",
     "phone": "Telefon",
     "email": "E-post",
     "address": "Adress",
@@ -388,6 +401,13 @@
       "errorGeneric": "Något gick fel när meddelandet skulle skickas. Försök igen eller ring oss.",
       "successTitle": "Meddelandet har skickats",
       "successBody": "Vi återkommer inom en arbetsdag."
+    },
+    "findUs": {
+      "heading": "Hitta hit",
+      "body": "Kliniken ligger på Kompanigatan 27 i Vellinge.",
+      "google": "Öppna i Google Maps",
+      "apple": "Öppna i Apple Kartor",
+      "note": "Kartan öppnas i en ny flik hos kartleverantören."
     }
   },
   "book": {
@@ -444,8 +464,8 @@
       "account": "Konto"
     },
     "layout": {
-      "liveDemo": "Live-demo — husdjur, bokningar och medlemskap är riktiga. Poäng synkas när personal kan markera besök som avslutade.",
-      "previewBuild": "Förhandsversion — logga in för att hantera riktiga husdjur, bokningar och medlemskap.",
+      "liveDemo": "Live-demo — husdjur och bokningar är riktiga. Poäng synkas när personal kan markera besök som avslutade.",
+      "previewBuild": "Förhandsversion — logga in för att hantera riktiga husdjur och bokningar.",
       "roleClient": "kund",
       "roleStaff": "personal",
       "openCrm": "Personal-CRM",
@@ -831,9 +851,9 @@
           "body": "Hej {{name}},\n\nRegelbundna kontroller hjälper oss att upptäcka små problem innan de blir stora. Vi har lediga tider den här veckan om du vill komma in med ditt husdjur för en snabb hälsokontroll.\n\nSvara på det här mejlet eller ring oss för att boka.\n\nVarma hälsningar,\nTeamet på Öresunds Veterinärklinik"
         },
         "member-offer": {
-          "label": "Medlemserbjudande",
-          "subject": "Ett medlemserbjudande bara för dig",
-          "body": "Hej {{name}},\n\nVi skulle gärna se dig som medlem i vårt medlemsprogram — rutinvård, prioriterad bokning och förutsägbara månadspriser, allt i ett paket.\n\nAnmäl dig den här månaden så bjuder vi på första månadens avgift.\n\nVarma hälsningar,\nTeamet på Öresunds Veterinärklinik"
+          "label": "Erbjudande för kunder",
+          "subject": "Ett erbjudande bara för dig",
+          "body": "Hej {{name}},\n\nDen här månaden har vi ett erbjudande för dig som är kund hos oss. Logga in i kundportalen under Erbjudanden för att se detaljerna, eller nämn det när du bokar.\n\nVarma hälsningar,\nTeamet på Öresunds Veterinärklinik"
         }
       }
     },
@@ -1411,5 +1431,102 @@
     "signed_out": "Din session har gått ut. Logga in igen.",
     "feature_disabled": "Den här inloggningsmetoden är inte tillgänglig.",
     "unknown": "Något gick fel. Försök igen."
+  },
+  "seo": {
+    "services": "Veterinärtjänster i Vellinge",
+    "offers": "Erbjudanden och månadens deal",
+    "about": "Om kliniken och vårt team",
+    "faq": "Vanliga frågor om djurvård",
+    "contact": "Kontakt och hitta hit",
+    "book": "Boka tid hos veterinären",
+    "category": "{name} – veterinär i Vellinge"
+  },
+  "legal": {
+    "draftNotice": "Utkast – texten ska granskas och godkännas av kliniken innan webbplatsen lanseras.",
+    "updated": "Senast uppdaterad: {date}",
+    "contactHeading": "Kontakt",
+    "contactBody": "Frågor om den här texten? Kontakta oss på {email} eller {phone}, eller skriv till {address}.",
+    "footerHeading": "Information",
+    "privacy": {
+      "title": "Integritetspolicy",
+      "description": "Hur Öresunds Veterinärklinik behandlar dina personuppgifter på webbplatsen och i kundportalen.",
+      "intro": "Vi värnar om din integritet. Här beskriver vi vilka personuppgifter vi behandlar när du använder webbplatsen och kundportalen, varför vi gör det och vilka rättigheter du har.",
+      "sections": [
+        {
+          "heading": "Personuppgiftsansvarig",
+          "body": "Öresunds Veterinärklinik, Kompanigatan 27, 235 32 Vellinge, är personuppgiftsansvarig för behandlingen som beskrivs här."
+        },
+        {
+          "heading": "Vilka uppgifter vi behandlar",
+          "body": "Konto: namn, e-postadress, telefonnummer, adress, nödkontakt och hur du vill bli kontaktad.\nDjur: namn, art, ras, kön, födelsedatum, anteckningar och foto som du själv lägger in.\nBokningar och erbjudanden: bokningsförfrågningar och poäng i förmånsprogrammet.\nKontaktformuläret: namn, e-postadress och ditt meddelande.\nAI-assistenten: frågan du skriver.\nTeknisk information: IP-adressen används kortvarigt för att skydda mot missbruk (till exempel för många inloggningsförsök) och sparas då bara i hashad form, som inte går att läsa tillbaka till adressen."
+        },
+        {
+          "heading": "Varför vi behandlar uppgifterna",
+          "body": "Vi behandlar uppgifterna för att kunna erbjuda kundportalen och våra tjänster (avtal), för att besvara dina frågor och för att hålla webbplatsen säker (berättigat intresse), och för att uppfylla krav i lag, till exempel bokföring och journalföring."
+        },
+        {
+          "heading": "Vilka som får tillgång till uppgifterna",
+          "body": "Klinikens personal har tillgång till de uppgifter de behöver i sitt arbete. Vi anlitar också leverantörer som behandlar uppgifter för vår räkning (personuppgiftsbiträden): Supabase för databas och inloggning (servrar inom EU), Vercel för drift av webbplatsen, Provet Cloud för bokning och journal, en e-posttjänst för utskick och Anthropic för AI-assistenten. Frågor till AI-assistenten skickas till Anthropic i USA för att besvaras. Skriv därför inte känsliga personuppgifter i assistenten. Överföring utanför EU sker med stöd av EU-kommissionens standardavtalsklausuler eller motsvarande skyddsåtgärder."
+        },
+        {
+          "heading": "Hur länge vi sparar uppgifterna",
+          "body": "Kontouppgifter och uppgifter om dina djur sparas tills du raderar ditt konto. Meddelanden från kontaktformuläret sparas under en begränsad tid som kliniken bestämmer. Journaluppgifter sparas enligt de regler som gäller för veterinärverksamhet."
+        },
+        {
+          "heading": "Dina rättigheter",
+          "body": "Du har rätt att få veta vilka uppgifter vi har om dig, att få felaktiga uppgifter rättade, att få uppgifter raderade och att invända mot viss behandling. I kundportalen under Konto kan du själv ladda ner dina uppgifter och radera ditt konto. Om du är missnöjd med hur vi behandlar dina uppgifter kan du klaga till Integritetsskyddsmyndigheten (IMY)."
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookies",
+      "description": "Vilka cookies och vilken lokal lagring webbplatsen använder.",
+      "intro": "Webbplatsen använder bara cookies och lokal lagring som behövs för att den ska fungera. Vi använder inga cookies för reklam eller spårning, och därför behöver vi inte be om ditt samtycke.",
+      "sections": [
+        {
+          "heading": "Nödvändiga cookies",
+          "body": "Inloggning: när du loggar in sparas en cookie från Supabase som håller dig inloggad. Den tas bort när du loggar ut.\nSpråk: ditt språkval kan sparas i en cookie så att webbplatsen visas på rätt språk."
+        },
+        {
+          "heading": "Lokal lagring i webbläsaren",
+          "body": "Webbplatsen sparar några små inställningar i din webbläsare: om du vill förbli inloggad på enheten och om du har stängt rutan om att installera appen. Uppgifterna lämnar inte din enhet."
+        },
+        {
+          "heading": "Sociala medier och kartor",
+          "body": "Länkarna till Instagram, Facebook och kartor öppnar respektive tjänst först när du klickar på dem. Då gäller den tjänstens egna regler för cookies. Inget laddas från dem innan du klickar."
+        },
+        {
+          "heading": "Så tar du bort cookies",
+          "body": "Du kan när som helst ta bort cookies och lokal lagring i webbläsarens inställningar. Då blir du utloggad."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Användarvillkor",
+      "description": "Villkor för webbplatsen och kundportalen hos Öresunds Veterinärklinik.",
+      "intro": "Villkoren gäller när du använder webbplatsen och kundportalen hos Öresunds Veterinärklinik.",
+      "sections": [
+        {
+          "heading": "Kundkonto",
+          "body": "Kontot är personligt. Du ansvarar för att uppgifterna du lämnar är riktiga och för att hålla ditt lösenord hemligt. Kontakta oss om du misstänker att någon annan har använt ditt konto."
+        },
+        {
+          "heading": "Bokning",
+          "body": "En bokning eller bokningsförfrågan blir bekräftad först när kliniken har bekräftat den. Av- och ombokning görs enligt klinikens regler."
+        },
+        {
+          "heading": "Erbjudanden",
+          "body": "Erbjudanden och månadens deal gäller under angiven period och enligt villkoren för varje erbjudande. De kan inte kombineras med andra erbjudanden om inget annat anges."
+        },
+        {
+          "heading": "Råd och AI-assistenten",
+          "body": "Information på webbplatsen och svar från AI-assistenten är allmän vägledning och ersätter inte en undersökning av veterinär. Kontakta kliniken, eller vid akuta besvär närmaste djursjukhus, om ditt djur är sjukt eller skadat."
+        },
+        {
+          "heading": "Ändringar",
+          "body": "Vi kan uppdatera villkoren. Den senaste versionen finns alltid på den här sidan."
+        }
+      ]
+    }
   }
 }

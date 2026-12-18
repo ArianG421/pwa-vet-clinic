@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OffersSection } from "@/components/offers/offers-section";
 import { getLocalizedRunningOffers } from "@/lib/server/offers";
+import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "offers" });
-  return { title: t("eyebrow"), description: t("body") };
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ path: "/offers", locale, title: tSeo("offers"), description: t("body") });
 }
 
 // Rendered per request: offers change without a deploy, and signed-in

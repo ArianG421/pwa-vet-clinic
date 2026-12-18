@@ -21,7 +21,7 @@ type Draft = { id: string | null; values: OfferInput; imagePath: string | null }
 const STATUS_STYLE: Record<OfferStatus, string> = {
   draft: "bg-surface-muted text-ink-muted",
   scheduled: "bg-accent-50 text-accent-700",
-  active: "bg-brand-600 text-white",
+  active: "bg-brand-700 text-white",
   ended: "bg-surface-muted text-ink-muted line-through",
 };
 

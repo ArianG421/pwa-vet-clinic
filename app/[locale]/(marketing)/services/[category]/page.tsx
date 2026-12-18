@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ServiceRichContentBlock } from "@/components/service-rich-content";
 import { StickyPricingCta } from "@/components/sticky-pricing-cta";
 import { routing } from "@/lib/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +29,13 @@ export async function generateMetadata({
   const tServices = await getTranslations({ locale, namespace: "services" });
   const cat = getServiceCategory((key) => tServices(key), category);
   if (!cat) return {};
-  return { title: cat.name, description: cat.description };
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    path: `/services/${category}`,
+    locale,
+    title: tSeo("category", { name: cat.name }),
+    description: cat.description,
+  });
 }
 
 export default async function ServiceCategoryPage({

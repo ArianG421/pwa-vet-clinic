@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
@@ -10,8 +11,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-16 sm:px-6">
       <Link href="/" aria-label={site.shortName} className="mx-auto flex items-center gap-2 font-semibold text-ink">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10" />
+        <Image src="/images/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10" />
       </Link>
       <div className="mt-8 rounded-3xl border border-black/5 bg-surface p-8 shadow-sm">{children}</div>
       <p className="mt-6 text-center text-xs text-ink-muted">

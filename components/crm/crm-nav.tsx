@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { LayoutDashboard, Users, Target, Tag, DollarSign, ArrowLeft, ShieldCheck } from "lucide-react";
@@ -26,7 +27,7 @@ export function CrmNav({ isAdmin = false }: { isAdmin?: boolean }) {
     <header className="sticky top-0 z-50 border-b border-black/5 bg-surface/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/crm" className="flex items-center gap-2 font-semibold text-ink">
-          <img src="/images/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9" />
+          <Image src="/images/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9" />
           <span className="text-base sm:text-lg">{site.shortName} {t("crmSuffix")}</span>
         </Link>
 

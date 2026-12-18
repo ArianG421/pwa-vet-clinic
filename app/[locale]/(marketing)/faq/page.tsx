@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getFaqByGroup } from "@/lib/data/faq";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { routing } from "@/lib/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -15,7 +16,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "faq" });
-  return { title: t("eyebrow"), description: t("body") };
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ path: "/faq", locale, title: tSeo("faq"), description: t("body") });
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {

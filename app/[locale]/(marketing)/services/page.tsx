@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { getServiceCategories } from "@/lib/data/services";
 import { CategoryIcon } from "@/components/category-icon";
 import { routing } from "@/lib/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -17,10 +18,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "servicesPage" });
-  return {
-    title: t("eyebrow"),
-    description: t("body"),
-  };
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ path: "/services", locale, title: tSeo("services"), description: t("body") });
 }
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
