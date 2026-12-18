@@ -8,6 +8,7 @@ Här finns alla styrande dokument för projektet, samlade så att mappen kan ski
 | [loggbok.md](loggbok.md) | Vad som gjordes i varje steg, beställarens beslut och frågor att ta upp med kliniken | Efter varje steg |
 | [claudes-beslut.md](claudes-beslut.md) | Beslut som Claude har tagit själv, med skäl, alternativ och hur de ändras | När ett tekniskt val ska förstås eller ändras |
 | [fragor-och-svar.md](fragor-och-svar.md) | De 12 frågorna om masterprompten med beställarens svar, plus senare beslut | Vid större beslut |
+| [designanalys.md](designanalys.md) | Analys av klinikens nuvarande webbplats: typsnitt, färger, komponenter, sidmallar och förslag för att återskapa designen | Vid arbete med den publika sajtens design |
 | [guide-resend.md](guide-resend.md) | Steg för steg: Resend som e-posttjänst för inloggningsmejl och CRM-utskick | När e-posten ska kopplas in |
 | [masterprompt.md](masterprompt.md) | Masterprompten. En riktlinje för säkerhet och arkitektur, men offerten styr omfattningen. | Som referens |
 

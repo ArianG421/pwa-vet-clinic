@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Steg 8 pausas. Den publika sajten ska i stället få klinikens nuvarande design, eftersom vår design är för steril. Analysen finns i [designanalys.md](designanalys.md). | Beställaren | Publika sajten |
 | 2026-12-18 | Beroendena uppdateras för att rätta kända sårbarheter ("Uppdatera beroenden"). | Beställaren | Säkerhet |
 | 2026-12-18 | Steg 12 startat ("Starta steg 12"): AI-assistenten byggs om enligt planen §7. | Beställaren | Steg 12 |
 | 2026-12-18 | Steg 7 driftsatt ("Merga och så går vi vidare"): `main` mergad, inga databasändringar. | Beställaren | Steg 7 |
@@ -58,6 +59,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K9 | **Juridiska texter:** integritetspolicy, cookieinformation och villkor ska granskas av kliniken. | Info | Texterna ska stämma med hur kliniken faktiskt arbetar. | Vi skriver utkast och kliniken godkänner dem. | Lansering | 2026-12-18 |
 | K10 | **Sociala medier på sajten:** inbäddade flöden eller statiska kort med länkar? | Beslut | Inbäddade flöden sätter spårningscookies och kräver en samtyckesbanner. | Statiska kort med länkar: ingen banner och ingen spårning. **Byggt så i steg 7.** | Inget just nu | 2026-12-18 |
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
+| K12 | **Ny design enligt nuvarande sajt:** originalbilder och logotyp, samtycke från personalen till porträtten, licens för banderollbilderna, rätt att återanvända texterna, och om Remiss, Jobba hos oss, Butik och Blogg ska följa med. | Beslut + Info | Designen ska återskapas (se [designanalys.md](designanalys.md)). | Bilder och logotyp i original, skriftligt samtycke från personalen, och att vi börjar med de sidor som finns i offerten. | Designbygget | 2026-12-18 |
 
 ---
 
