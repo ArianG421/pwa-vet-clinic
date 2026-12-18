@@ -17,6 +17,7 @@ Alla beslut som påverkar omfattning, säkerhet, drift eller kostnad, med det se
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
 | 2026-12-18 | Steg 3 driftsatt ("Kör"): `add-pet-fields-and-private-storage.sql` körd på Vetbonus och `main` mergad. Profil- och djurbilder är nu privata. | Beställaren | Steg 3 |
+| 2026-12-18 | Claude får ett tillfälligt testkonto med personalroll och MFA i Vetbonus (`claude-test@example.com`), så att inloggade flöden som CRM-redigeraren kan testas. Det tas bort när allt är klart (P0-rad i planen §4). Lösenordet och TOTP-hemligheten lämnar aldrig Claudes arbetsmapp. | Beställaren | Testning, §4 |
 | 2026-12-18 | Steg 4 startat ("Starta steg 4"). Upplägget följer våra rekommendationer i K3: personal och admin redigerar, valfri begränsning till inloggade, och abonnemangen döljs nu och tas bort senare. Allt går att justera när kliniken har svarat. | Beställaren | Steg 4 |
 | 2026-12-18 | Frågor till kunden och kliniken samlas i sektionen "Att ta upp med kliniken" i loggboken, med vår rekommendation per fråga. | Beställaren | Arbetsrutin |
 | 2026-12-18 | Beslut dokumenteras från och med nu i den här separata beslutsloggen i loggboken. | Beställaren | Arbetsrutin |
