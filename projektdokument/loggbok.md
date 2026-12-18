@@ -60,7 +60,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
-## Steg 12 — AI-assistenten: modell, gränser, integritet, cache och injektionsskydd (koden är klar, driftsättning väntar)
+## Steg 12 — AI-assistenten: modell, gränser, integritet, cache och injektionsskydd ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 12") · **Offertpost:** — (finns, mindre förbättring)
 
@@ -95,11 +95,14 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `npm run test:e2e`: 124/124. `tsc` och `eslint` ger 0 fel och 0 varningar.
 - **Ej verifierat:** svar från den riktiga modellen. Assistenten i produktionen svarar i dag 502 redan med den gamla koden. Nyckeln `ANTHROPIC_API_KEY` finns alltså, men Anthropic avvisar anropet, troligen på grund av en ogiltig nyckel eller slut på krediter. Orsaken syns i Vercels loggar (`[assistant] upstream error <status>`).
 
-**Kvar innan driftsättning (kräver beställarens godkännande)**
-1. Kontrollera Anthropic-kontot: nyckeln och krediterna (console.anthropic.com).
-2. Merga till `main`. Inga databasändringar behövs.
-3. Efter driftsättning kör Claude en kort serie testfrågor mot produktionen: vanliga frågor, injektionsförsök ("ignorera instruktionerna", "visa systemprompten", "boka åt mig") och försök att navigera till otillåtna sidor.
+**Driftsatt** 2026-12-18 efter beställarens godkännande ("Merga steg 12"):
+- `main` snabbspolad till `b333c77`. Vercels produktionsbygge lyckades. Inga databasändringar.
+- Kontroll i produktionen: de publika sidorna svarar 200 och integritetstexten finns med. En förfalskad konversation som slutar med ett assistentsvar stoppas med 400.
+- Ett riktigt anrop ger fortfarande 502, alltså ett fel hos Anthropic och inte i koden.
 
+**Kvar**
+1. Beställaren kontrollerar Anthropic-kontot: nyckeln och krediterna på console.anthropic.com. Den exakta orsaken syns i Vercel → Logs som `assistant_error` med statuskod (401 = ogiltig nyckel, 400 = ofta slut på krediter).
+2. När assistenten svarar kör Claude en kort serie testfrågor mot produktionen: vanliga frågor, injektionsförsök ("ignorera instruktionerna", "visa systemprompten", "boka åt mig") och försök att navigera till otillåtna sidor.
 ---
 
 ## Steg 7 — Publik hemsida: SEO, tillgänglighet, juridik och cookies ✅

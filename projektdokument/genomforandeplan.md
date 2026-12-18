@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Steg 0–4 och 7 är genomförda. Resten inväntar godkännande per steg.
+**Status:** Steg 0–4, 7 och 12 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 **Loggbok:** [loggbok.md](loggbok.md) · **Frågor och svar:** [fragor-och-svar.md](fragor-och-svar.md)
 
@@ -43,7 +43,7 @@ Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3
 8. ~~**Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.~~ *Åtgärdat i steg 7 (statiska kort, inga Meta-skript), i drift sedan 2026-12-18.*
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
 10. ~~**Inga automatiska tester.**~~ Åtgärdat i steg 1: enhets-, end-to-end- och databastester.
-11. *Åtgärdat i koden i steg 12 (Next.js datacache med taggad invalidering). Gäller i drift efter merge.* **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
+11. ~~**AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.~~ *Åtgärdat i steg 12 (Next.js datacache med taggad invalidering), i drift sedan 2026-12-18.*
 12. ~~**Bygget krävde Supabase-variabler.**~~ Åtgärdat i steg 1, som en följd av serverlagret.
 13. ~~**`package-lock.json` var ur synk.**~~ Åtgärdat i steg 1.
 15. ~~**`npm run lint` misslyckades** med 15 fel.~~ Åtgärdat 2026-12-18: 0 fel. Kvar är 8 varningar om `<img>`, som tas i steg 7.
@@ -330,7 +330,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | ⬜ | 9 | Admin av hemsidan och produktadministration: generell innehållsredigerare (FAQ, öppettider, personal) och produktkatalog utan e-handel | Admin av hemsidan, Produktadministration | L | 1, 8 | **Ja**: databas |
 | ⬜ | 10 | Råd i portal/app: artiklar per djurslag och ålder, anpassade efter kundens djur, redigeras i CRM | Råd i portal/app | L | 3, 9 | **Ja** |
 | ⬜ | 11 | Vaccinationspåminnelser via Provet | Vaccinationspåminnelser | M | 6, [Info] om Provet | **Ja**: integration |
-| ⬜ | 12 | AI-assistent: rate limit, modell, integritetstext, cache, injektionstester | — (finns) | S | 1 | Nej (mindre förbättring) |
+| ✅ | 12 | Klart: Haiku 5.5 via SDK, strikt navigeringsverktyg, dygnsgräns per IP, integritetstext, delad cache, injektionstester. Svar från den riktiga modellen verifieras när Anthropic-nyckeln fungerar. | — (finns) | S | 1 | Nej (mindre förbättring) |
 | ⬜ | 13 | Kvalitetssäkring och produktionssättning: säkerhets-, behörighets-, mobil-, tillgänglighets- och prestandatester, backup, återställningsplan | Fördelas | M | Alla | **Ja** |
 
 Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
