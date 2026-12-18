@@ -53,6 +53,13 @@ export function IdleGuard() {
     leave("/login?reason=idle", "signOut");
   }, [leave, show]);
 
+  // The effect below must run once per mount: re-running it marks the user
+  // active. useLeavePage's functions aren't stable, so reach them via a ref.
+  const signOutRef = useRef(signOutNow);
+  useEffect(() => {
+    signOutRef.current = signOutNow;
+  }, [signOutNow]);
+
   const markActive = useCallback((force = false) => {
     const now = Date.now();
     lastRef.current = Math.max(lastRef.current, now);
@@ -66,7 +73,7 @@ export function IdleGuard() {
     const now = Date.now();
     const stored = readActivity();
     if (stored !== null && idleState(stored, now) === "expired") {
-      void signOutNow();
+      void signOutRef.current();
       return;
     }
     markActive(true);
@@ -74,7 +81,19 @@ export function IdleGuard() {
     // While the warning shows, only the button counts as activity, so a
     // stray mouse move doesn't silently cancel it.
     const warningRef = { current: false };
-    const onActivity = () => {
+    // Browsers fire synthetic mousemove events when the content under a
+    // still pointer changes (a re-render, the warning itself). Only a pointer
+    // that actually moved counts, or an unattended screen would stay signed in.
+    const pointer = { x: -1, y: -1 };
+    const onActivity = (event: Event) => {
+      if (event.type === "mousemove") {
+        const { screenX, screenY } = event as MouseEvent;
+        if (screenX === pointer.x && screenY === pointer.y) return;
+        const first = pointer.x === -1;
+        pointer.x = screenX;
+        pointer.y = screenY;
+        if (first) return;
+      }
       if (!warningRef.current) markActive();
     };
 
@@ -86,7 +105,7 @@ export function IdleGuard() {
       const now = Date.now();
       const state = idleState(last, now);
       if (state === "expired") {
-        void signOutNow();
+        void signOutRef.current();
         return;
       }
       warningRef.current = state === "warning";
@@ -103,7 +122,7 @@ export function IdleGuard() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [markActive, signOutNow]);
+  }, [markActive]);
 
   useEffect(() => {
     if (warning) continueRef.current?.focus();

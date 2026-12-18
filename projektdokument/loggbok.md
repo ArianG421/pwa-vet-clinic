@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | `add-blog.sql` och `add-audit-and-notes.sql` körs mot Supabase via Supabases API, eftersom MCP-verktyget inte nådde ut från molnmiljön. | Beställaren | Databas |
 | 2026-12-18 | **Steg 8 startat** med audit-logg, anteckningshistorik och automatisk utloggning av personal (varning efter 25 och utloggning efter 30 minuter). Journalens innehåll väntar på K6. | Beställaren | CRM, Säkerhet, Databas |
 | 2026-12-18 | **K13 delvis besvarad:** Inför ett besök, Butik (informationssida, ingen e-handel), Remiss och en blogg som personalen skriver i CRM byggs utöver offerten. Jobba hos oss, prislistan, nyhetsbrev och Instagramflöde står kvar i K13. | Beställaren | Omfattning, Design, Databas |
 | 2026-12-18 | Tvåstegsverifieringen behålls som den är: koden krävs vid varje ny inloggning, och en inloggad session behåller verifieringen. Ingen "kom ihåg enheten", eftersom den skulle kräva att databasens MFA-krav för personal lättas. | Beställaren | Säkerhet |
@@ -77,7 +78,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
-## Steg 8 — CRM: audit-logg, anteckningshistorik och automatisk utloggning (pågår)
+## Steg 8 — CRM: audit-logg, anteckningshistorik och automatisk utloggning (pågår, journalen väntar på K6)
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 8") · **Offertpost:** Personligt CRM
 
@@ -90,20 +91,23 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 **Verifierat**
 - `tsc` och `eslint` utan fel, 185 enhetstester (8 nya för loggens filter av känsliga värden och inaktivitetstimern) och 154 av 154 e2e-tester gröna. Testerna täcker att `/crm/audit` och `/crm/blog` skickar utloggade till inloggningen och att meddelandet efter inaktivitet visas.
+- **SQL körd 2026-12-18** efter beställarens godkännande. Före körningen sparades en backup av `crm_notes` struktur och policyer (0 rader). Efteråt kontrollerades i databasen att anonyma ser 0 rader i loggen, att loggen inte kan ändras ("The audit log cannot be changed") och att inloggade inte kan skriva i den direkt. Testdatat rullades tillbaka.
+- **Testat i webbläsaren** mot den riktiga databasen med testkontot. En anteckning lades till, visades med författare och togs bort. Personal utan adminroll skickas från `/crm/audit` tillbaka till `/crm` och ser inte fliken Logg. Varningen visas efter 25 minuter, "Fortsätt arbeta" stänger den, och efter 30 minuter loggas man ut till inloggningssidan med förklaringen och utan kvarvarande sessionscookies.
+- **Två fel hittades och rättades i testet:** timern startade om vid varje omritning och markerade då personalen som aktiv, så utloggningen hade aldrig skett. Dessutom räknades webbläsarens konstgjorda musrörelser (när innehållet under en stilla muspekare ändras) som aktivitet. Nu räknas bara verkliga rörelser.
 
 **Avvikelser och kvar**
-- **SQL-filen är inte körd.** Supabase-verktyget svarar fortfarande "fetch failed". Tills filen är körd misslyckas loggskrivningen tyst (C59), och anteckningar och loggsidan visar fel. Efter körningen testar vi flödena med testkontot.
+- **Loggskrivningen är inte provad i praktiken.** Den kräver den hemliga nyckeln, som bara finns i Vercel. Den kontrolleras på preview eller produktion efter merge: en händelse i CRM ska synas under Logg för en admin.
 - **Journalens innehåll** väntar på dialogen med kliniken (K6). Steget bockas därför inte av helt.
 - **Hur länge loggen sparas** är en fråga till kliniken (K16).
 
 **Driftåtgärder (beställaren)**
-- Kör `supabase/add-audit-and-notes.sql`, via Claude när verktyget fungerar eller i Supabase SQL-editorn. Kör `add-blog.sql` först om den inte redan är körd. Ordningen spelar ingen roll tekniskt.
+- Inga. SQL-filen är körd. Supabase-verktyget (MCP) fungerar i molnmiljön från nästa session tack vare `NODE_USE_ENV_PROXY` (C62), men det är skrivskyddat, så SQL körs även fortsättningsvis via Supabases API eller SQL-editorn.
 
 **Commits:** se git-loggen för denna post.
 
 ---
 
-## Tillägg — Inför ett besök, Butik, Remiss och blogg i CRM (pågår)
+## Tillägg — Inför ett besök, Butik, Remiss och blogg i CRM ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör på låter bra, bygg precis som du gjorde") · **Offertpost:** utanför offerten (K13)
 
@@ -121,11 +125,11 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - Skärmdumpar av de nya sidorna och sidhuvudet på 1100, 1280 och 1440 px, på svenska och engelska, utan horisontell rullning.
 
 **Avvikelser och kvar**
-- **SQL-filen är inte körd.** Supabase-verktyget svarade inte i den här sessionen. Tills filen är körd visar bloggen "Inga inlägg ännu" och CRM-fliken ett felmeddelande. Efter körningen läggs de tre inläggen in via CRM med testkontot, och sedan testas flödet.
+- **SQL körd 2026-12-18** efter beställarens godkännande. Det kontrollerades att anonyma bara ser publicerade inlägg. De tre inläggen från dagens sajt lades in via CRM med testkontot, med originaldatum, omslagsbild och bildbeskrivning på svenska och engelska. Listan, inläggssidorna och sitemap visar dem. Den engelska texten saknas, så engelska besökare ser svenskan tills personalen översätter.
 - Remissadressen och bildlicenserna är frågor till kliniken (K14, K15).
 
 **Driftåtgärder (beställaren)**
-- Kör `supabase/add-blog.sql`, antingen via Claude när verktyget fungerar eller i Supabase SQL-editorn.
+- Inga. Bloggen syns på produktion efter merge.
 
 **Commits:** se git-loggen för denna post.
 
