@@ -1,6 +1,6 @@
 # Teknisk genomförandeplan — Öresunds Veterinärklinik
 
-**Status:** Förslag, inväntar godkännande (masterprompt §26, Fas 1). Steg 0 är genomfört.
+**Status:** Steg 0 och 1 är genomförda. Resten inväntar godkännande per steg.
 **Senast uppdaterad:** 2026-12-18
 
 Planen bygger vidare på demot. Den följer offertens avsnitt 2; avsnitt 3 (e-handel) ingår inte. Masterprompten används som riktlinje för säkerhet och arkitektur, i den omfattning som passar en klinik av den här storleken.
@@ -30,21 +30,22 @@ Markeringar:
 
 ### Kända brister i demot som planen åtgärdar
 
-Punkt 1–3 är **åtgärdade i steg 0** (`supabase/fix-access-control.sql`). Rättningen är verifierad med 18 behörighetstester mot en lokal Postgres-emulering av Supabase.
+Punkt 1–3 åtgärdades i steg 0, och 4, 7, 10, 12 och 13 i steg 1. Punkt 1–3 är **åtgärdade i steg 0** (`supabase/fix-access-control.sql`). Rättningen är verifierad med 18 behörighetstester mot en lokal Postgres-emulering av Supabase.
 
 1. ~~**Kritiskt:** en inloggad kund kunde ändra sin egen `role` till `staff` och därmed få full CRM-åtkomst till alla kunders uppgifter.~~ Åtgärdat.
 2. ~~**Kritiskt:** en kund kunde markera en bokning som `completed` med valfritt belopp och fick då lojalitetspoäng. Kunden kunde också boka med någon annans djur.~~ Åtgärdat.
 3. ~~**Kontaktformuläret kunde kringgås** genom att skriva direkt till `contact_messages` via Supabase-API:t.~~ Åtgärdat. Skrivningar sker nu bara via `/api/contact` med en servernyckel, och längdgränser finns även i databasen.
-4. **Webbläsaren skriver direkt till databasen** i 33 anrop, till exempel prenumerationer, bokningar och priser. Säkerheten vilar helt på RLS.
+4. ~~**Webbläsaren skrev direkt till databasen** i 33 anrop.~~ Åtgärdat i steg 1: alla data- och lagringsanrop går via server actions. Bara inloggningen (Supabase Auth) körs kvar i webbläsaren. Den hanteras i steg 2.
 5. **Lojalitetspoängen är bara demo.** De sparas i webbläsarens `localStorage` och inte i databasen.
 6. **Profilbilder** ligger i en publik lagringsbehållare.
-7. **Rate limiting och säkerhetsheaders** (CSP, HSTS m.fl.) saknas.
+7. ~~**Rate limiting och säkerhetsheaders** saknades.~~ Åtgärdat i steg 1.
 8. **Instagram- och Facebook-inbäddningar** laddar tredjepartsskript utan samtycke.
 9. **Portalen har ett eget bokningsformulär** som sparar bokningar lokalt. Det är en parallell kalender till Provet.
-10. **Inga automatiska tester.**
+10. ~~**Inga automatiska tester.**~~ Åtgärdat i steg 1: enhets-, end-to-end- och databastester.
 11. **AI-assistentens cache** ligger i serverns minne och blir inaktuell vid serverless-hosting.
-12. **Bygget kräver Supabase-variabler.** Utan `NEXT_PUBLIC_SUPABASE_*` kraschar `npm run build` på CRM-sidan, eftersom webbläsarklienten skapas redan vid förrendering.
-13. **`package-lock.json` är ur synk** med `package.json`, så `npm ci` misslyckas. Det rättas i steg 1 med en separat commit.
+12. ~~**Bygget krävde Supabase-variabler.**~~ Åtgärdat i steg 1, som en följd av serverlagret.
+13. ~~**`package-lock.json` var ur synk.**~~ Åtgärdat i steg 1.
+15. **`npm run lint` misslyckas** med 15 fel som fanns före steg 1: `set-state-in-effect` i hooks och `require()` i ett skript. Det rättas i ett separat städsteg och påverkar inte funktionen.
 14. **Kunder kan aktivera ett abonnemang själva** utan betalning, via demokassan. Det försvinner när abonnemangen fasas ut i steg 4.
 
 ---
@@ -134,9 +135,9 @@ Alla schemaändringar görs som numrerade migrationsfiler i `supabase/`, och var
 |---|---|
 | ✅ **Klart (steg 0):** kunden kan inte ändra sin roll. Kunden får bara avboka. `completed` och `amount_charged` sätts bara av personal. Bokning kräver eget djur. | Rättighetseskalering, broken access control, poängfusk |
 | ✅ **Klart (steg 0):** den direkta insert-vägen till `contact_messages` är stängd, och längdgränser finns i databasen. | Spam, kringgången validering |
-| Serverlager för alla skrivningar och känsliga läsningar. | IDOR, mass assignment |
-| Säkerhetsheaders: CSP (inkl. `frame-src` för Provet), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`. | XSS, clickjacking |
-| Rate limiting på inloggning (Supabase Auth har inbyggd), kontaktformulär, AI-assistent och e-postutskick. | Brute force, spam, kostnadsmissbruk |
+| ✅ **Klart (steg 1):** serverlager för alla skrivningar och läsningar, med zod-validering och generiska felmeddelanden. | IDOR, mass assignment, informationsläckor |
+| ✅ **Klart (steg 1):** säkerhetsheaders. CSP (statisk, med explicita källor för Supabase, Provet och de sociala inbäddningarna), HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP. | XSS, clickjacking |
+| ✅ **Klart (steg 1):** rate limiting på kontaktformulär (5/10 min), AI-assistent (20/10 min per IP och 1000/dygn totalt) och e-postutskick (30/h per personal). Inloggning skyddas av Supabase Auths inbyggda gränser. | Brute force, spam, kostnadsmissbruk |
 | MFA (TOTP) obligatorisk för personal och admin. Kontrolleras både i `proxy.ts` och i RLS (`aal2` krävs i `is_staff()` och `is_admin()`). | Kontokapning av personalkonton |
 | Privat lagring för profil- och djurbilder, signerade URL:er, typ- och storleksgräns i behållaren och på servern. | Filuppladdningsattacker, informationsläckor |
 | Hemligheter bara i miljövariabler, separata för utveckling och produktion. Service-role-nyckeln bara på servern. | Läckta nycklar |
@@ -316,7 +317,7 @@ Komplexitet: S = liten, M = medel, L = stor. Offertpost anger var arbetet hör h
 | Steg | Innehåll | Offertpost | Komplexitet | Beroenden | Godkännande |
 |---|---|---|---|---|---|
 | 0 ✅ | Klart: rollbuggen, bokningsbuggen och direktvägen till kontaktformuläret är rättade | — (buggrättning) | S | — | Godkänt 2026-12-18 |
-| 1 | Grund: serverlager, testramverk, säkerhetsheaders, rate limiting, miljöer | Fördelas på samtliga | L | 0 | **Ja**: arkitektur, beroenden, miljöer |
+| 1 ✅ | Klart: serverlager, testramverk, säkerhetsheaders, rate limiting. Separat produktionsmiljö väntar på beslut 10. | Fördelas på samtliga | L | 0 | Godkänt 2026-12-18 |
 | 2 | Inloggning och roller: lösenord, återställning, e-postverifiering, adminroll med kontohantering, MFA för personal och admin, `noindex` | Fördelas (portal/CRM) | M | 1 | **Ja**: autentisering, behörighet |
 | 3 | Kundportal och djurprofiler: nya fält, privat bildlagring, kontoinställningar, GDPR-export och radering | Gratis medlemskap | M | 1, 2 | **Ja**: databas, personuppgifter |
 | 4 | Erbjudanden och månadens deal: `offers`, CRM-redigerare, visning publikt och i portalen, utfasning av abonnemang | Betalt medlemskap → deal, Flexibel prissättning | M | 1 | **Ja**: databas, borttagning av funktion |
@@ -336,6 +337,12 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 
 ## 11. Teststrategi
 
+**Kommandon (från steg 1):**
+- `npm test` kör enhetstester med Vitest. Det är 54 tester, och de kontrollerar bland annat att varje server action kräver rätt behörighet.
+- `npm run test:e2e` bygger appen och kör 46 Playwright-tester på dator och mobil: sidor, inloggningsskydd, säkerhetsheaders och CSP.
+- `npm run test:db` kör 23 behörighetstester mot en lokal Postgres med Supabase-emulering.
+
+
 - **Enhetstester (Vitest):** statusregler, poängberäkning, prisformatering, validering.
 - **Behörighetstester:** mot en Supabase-testmiljö med två kunder och en personal. Kund A får inte nå B, och en kund får inte nå `/crm` eller personal-API:er. Även IDOR-försök.
 - **End-to-end (Playwright):** registrering, inloggning, återställning, djurprofil, deal, bokningsingång, CRM-flöden. Mobil och dator.
@@ -351,13 +358,17 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 - Steg 0 godkänt och genomfört.
 - Adminrollen för oss och klinikchefen, med kontohantering i CRM:et (§6).
 
-**Driftåtgärd efter steg 0:** lägg till `SUPABASE_SERVICE_ROLE_KEY` i hostingens miljövariabler och kör `supabase/fix-access-control.sql` i Supabase. Annars svarar kontaktformuläret med ett fel i stället för att spara meddelanden.
+**Driftåtgärder efter steg 0–1** (i den här ordningen):
+1. Kör `supabase/fix-access-control.sql` och sedan `supabase/add-rate-limits.sql` i Supabase SQL Editor.
+2. Lägg till `SUPABASE_SERVICE_ROLE_KEY` i hostingens miljövariabler. Annars svarar kontaktformuläret med ett fel, och rate limiting är avstängd.
+3. Se till att `NEXT_PUBLIC_SUPABASE_URL` (och `NEXT_PUBLIC_PROVET_BOOKING_URL` när den finns) är satta vid **bygget**, eftersom CSP:n byggs in då.
+4. Om ni kör flera serverinstanser utanför Vercel: sätt `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` till samma värde på alla.
 
 **Från er (Rek. = vår rekommendation):**
 1. ~~Steg 0~~ (klart)
-2. **Steg 1 (serverlagret):** flytta databasanropen från webbläsaren till servern. *Rek.:* ja. Det är grunden för säkerheten, betalningar och en eventuell framtida flytt.
-3. **Testberoenden:** Vitest och axe-core som utvecklingsberoenden. *Rek.:* ja. De påverkar inte det som körs i produktion.
-4. **Rate limiting (§4):** *Rek.:* A, en Postgres-baserad räknare, kompletterad med hostingens brandvägg (C). Ingen ny tjänst och ingen ny kostnad.
+2. ~~Steg 1 (serverlagret)~~ (klart)
+3. ~~Testberoenden~~ (klart: Vitest och Playwright. axe-core läggs till i steg 7)
+4. ~~Rate limiting~~ (beslutat och byggt: alternativ A)
 5. **Lojalitet före Provet-API (§8):** *Rek.:* 1, poäng för aktiviteter på webbplatsen. Ingen extra personaltid, och det är lätt att lägga till besökspoäng när Provet-data finns.
 6. **Cookies (§9):** *Rek.:* statiska sociala kort med länkar. Då behövs ingen samtyckesbanner, sidan blir snabbare och ingen spårning sker.
 7. **Animationer (§9):** *Rek.:* ta bort klickeffekten, behåll tassarna diskret bara på startsidan och respektera alltid reduced motion.
