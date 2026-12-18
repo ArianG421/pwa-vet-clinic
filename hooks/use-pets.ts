@@ -1,95 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { addPet as addPetAction, deletePet as deletePetAction, getMyPets, updatePet as updatePetAction } from "@/lib/server/actions/portal";
+import type { PetInput } from "@/lib/server/actions/portal";
 import type { Pet } from "@/lib/supabase/types";
 
-export type PetInput = {
-  name: string;
-  species: string;
-  breed: string;
-  dob: string;
-  notes: string;
-};
+export type { PetInput };
 
 export function usePets() {
   const [pets, setPets] = useState<Pet[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const supabase = createClient();
 
   const load = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      setPets([]);
-      return;
-    }
-    const { data, error: fetchError } = await supabase
-      .from("pets")
-      .select("*")
-      .order("created_at", { ascending: true });
-
-    if (fetchError) setError(fetchError.message);
-    else setPets(data ?? []);
-  }, [supabase]);
+    const result = await getMyPets();
+    if (result.error !== null) setError(result.error);
+    else setPets(result.data);
+  }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const addPet = useCallback(
-    async (input: PetInput) => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return { error: "You must be signed in." };
-
-      const { error: insertError } = await supabase.from("pets").insert({
-        owner_id: user.id,
-        name: input.name,
-        species: input.species,
-        breed: input.breed || null,
-        dob: input.dob || null,
-        notes: input.notes || null,
-      });
-
-      if (insertError) return { error: insertError.message };
+  const mutate = useCallback(
+    async (run: () => Promise<{ error: string | null }>) => {
+      const { error: actionError } = await run();
+      if (actionError) return { error: actionError };
       await load();
       return { error: null };
     },
-    [supabase, load]
+    [load]
   );
 
-  const updatePet = useCallback(
-    async (id: string, input: PetInput) => {
-      const { error: updateError } = await supabase
-        .from("pets")
-        .update({
-          name: input.name,
-          species: input.species,
-          breed: input.breed || null,
-          dob: input.dob || null,
-          notes: input.notes || null,
-        })
-        .eq("id", id);
-
-      if (updateError) return { error: updateError.message };
-      await load();
-      return { error: null };
-    },
-    [supabase, load]
-  );
-
-  const deletePet = useCallback(
-    async (id: string) => {
-      const { error: deleteError } = await supabase.from("pets").delete().eq("id", id);
-      if (deleteError) return { error: deleteError.message };
-      await load();
-      return { error: null };
-    },
-    [supabase, load]
-  );
+  const addPet = useCallback((input: PetInput) => mutate(() => addPetAction(input)), [mutate]);
+  const updatePet = useCallback((id: string, input: PetInput) => mutate(() => updatePetAction(id, input)), [mutate]);
+  const deletePet = useCallback((id: string) => mutate(() => deletePetAction(id)), [mutate]);
 
   return { pets, loaded: pets !== null, error, addPet, updatePet, deletePet };
 }

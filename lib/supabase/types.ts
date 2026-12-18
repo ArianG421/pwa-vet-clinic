@@ -13,9 +13,11 @@ export type LeadStatus = "none" | "contacted" | "converted" | "dismissed";
 
 export type PreferredContact = "email" | "phone" | "sms";
 
+export type Role = "client" | "staff";
+
 export type Profile = {
   id: string;
-  role: "client" | "staff";
+  role: Role;
   full_name: string | null;
   email: string | null;
   phone: string | null;

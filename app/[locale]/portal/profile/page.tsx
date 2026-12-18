@@ -101,7 +101,7 @@ export default function ProfilePage() {
           >
             {avatarUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
           </button>
-          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarChange} className="hidden" />
         </div>
         <div>
           <p className="text-sm font-semibold text-ink">{profile?.full_name || t("unnamed")}</p>

@@ -44,8 +44,8 @@ export function getAssistantIndex(locale: string): Promise<AssistantIndexEntry[]
 
 // Staff can edit prices from /crm/pricing — without this, an edit would
 // show correctly on the (uncached) marketing pages but stay stale here
-// until the server process restarts. Called from hooks/use-crm-pricing.ts
-// via /api/assistant/invalidate after a successful price update.
+// until the server process restarts. Called by the price-update server
+// actions in lib/server/actions/crm.ts.
 export function invalidateAssistantIndex(locale?: string) {
   if (locale) indexCache.delete(locale);
   else indexCache.clear();

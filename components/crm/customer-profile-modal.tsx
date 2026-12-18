@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone, ShieldAlert, User, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getCustomerPets } from "@/lib/server/actions/crm";
 import { PawLoader } from "@/components/paw-loader";
 import type { CustomerActivity } from "@/lib/crm-activity";
 import type { Pet } from "@/lib/supabase/types";
@@ -17,23 +17,17 @@ export function CustomerProfileModal({
 }) {
   const t = useTranslations("crm.customers.profileModal");
   const [pets, setPets] = useState<Pet[] | null>(null);
-  const supabase = createClient();
   const { profile } = customer;
 
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .from("pets")
-      .select("*")
-      .eq("owner_id", profile.id)
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        if (!cancelled) setPets((data as Pet[]) ?? []);
-      });
+    getCustomerPets(profile.id).then((result) => {
+      if (!cancelled) setPets(result.data ?? []);
+    });
     return () => {
       cancelled = true;
     };
-  }, [supabase, profile.id]);
+  }, [profile.id]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">

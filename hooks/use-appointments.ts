@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import {
+  bookAppointment as bookAppointmentAction,
+  cancelAppointment as cancelAppointmentAction,
+  getMyAppointments,
+} from "@/lib/server/actions/portal";
 import type { Appointment, ServiceCategoryRow, ServiceRow } from "@/lib/supabase/types";
 
 export function useAppointments() {
@@ -9,32 +13,17 @@ export function useAppointments() {
   const [categories, setCategories] = useState<ServiceCategoryRow[]>([]);
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const supabase = createClient();
 
   const load = useCallback(async () => {
-    const [{ data: cats }, { data: svcs }] = await Promise.all([
-      supabase.from("service_categories").select("*").order("sort_order"),
-      supabase.from("services").select("*"),
-    ]);
-    setCategories(cats ?? []);
-    setServices(svcs ?? []);
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      setAppointments([]);
+    const result = await getMyAppointments();
+    if (result.error !== null) {
+      setError(result.error);
       return;
     }
-
-    const { data, error: fetchError } = await supabase
-      .from("appointments")
-      .select("*, pets(name), services(name, slug)")
-      .order("requested_at", { ascending: false });
-
-    if (fetchError) setError(fetchError.message);
-    else setAppointments((data as Appointment[]) ?? []);
-  }, [supabase]);
+    setAppointments(result.data.appointments);
+    setCategories(result.data.categories);
+    setServices(result.data.services);
+  }, []);
 
   useEffect(() => {
     load();
@@ -42,38 +31,22 @@ export function useAppointments() {
 
   const bookAppointment = useCallback(
     async (petId: string, serviceId: string, requestedAtIso: string) => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return { error: "You must be signed in." };
-
-      const { error: insertError } = await supabase.from("appointments").insert({
-        owner_id: user.id,
-        pet_id: petId,
-        service_id: serviceId,
-        requested_at: requestedAtIso,
-        status: "pending",
-      });
-
-      if (insertError) return { error: insertError.message };
+      const { error: actionError } = await bookAppointmentAction(petId, serviceId, requestedAtIso);
+      if (actionError) return { error: actionError };
       await load();
       return { error: null };
     },
-    [supabase, load]
+    [load]
   );
 
   const cancelAppointment = useCallback(
     async (id: string) => {
-      const { error: updateError } = await supabase
-        .from("appointments")
-        .update({ status: "cancelled" })
-        .eq("id", id);
-
-      if (updateError) return { error: updateError.message };
+      const { error: actionError } = await cancelAppointmentAction(id);
+      if (actionError) return { error: actionError };
       await load();
       return { error: null };
     },
-    [supabase, load]
+    [load]
   );
 
   return {
