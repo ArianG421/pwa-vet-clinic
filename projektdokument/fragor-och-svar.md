@@ -115,6 +115,7 @@ Om ett svar ändras: uppdatera det här, skriv det nya svaret och datumet under 
 | 2026-12-18 | Steg 0 och steg 1 är godkända och genomförda. | "Starta steg 1" |
 | 2026-12-18 | Claude har fått åtkomst till Supabase (Vetbonus). Läsning är fri. Allt som skriver eller ändrar körs **bara efter beställarens godkännande av just den ändringen**. | Beställaren: "Det är okej att du kan göra det så länge du frågar mig först." |
 | 2026-12-18 | "Kör allt enligt dina senaste rekommendationer": SQL-filerna är körda på Vetbonus. **Vetbonus är utvecklings- och demoprojekt**, och ett separat produktionsprojekt skapas före lansering, innan riktiga kunddata läggs in. Supabase-projektet flyttas på sikt till en gemensam organisation (ni båda). Claude frågar igen vid varje nytt set av rekommendationer. | Beställaren |
+| 2026-12-18 | Supabases nya nycklar används (secret och publishable). Triggerfunktionerna är stängda för API:t, förhandsadresserna är tillåtna och lösenord kräver minst 8 tecken. **Resend som e-posttjänst för Supabase Auth väntar.** | Beställaren |
 | Tidigare | "Månadens deal" ersätter abonnemangssystemet och redigeras av kliniken själv. | Beställaren |
 | Tidigare | Ingen betalning nu, men arkitekturen ska klara betalningar senare. | Beställaren och masterprompten |
 

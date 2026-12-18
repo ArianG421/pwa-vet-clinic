@@ -9,6 +9,30 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Säkerhetsrekommendationer från Supabases kontroll ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("2. kör, 3. kör, 4. kör, 5. Vi väntar") · **Projekt:** Vetbonus
+
+**Gjort**
+1. **Publishable-nyckel:** koden använder nu `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) i stället för `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Det gäller `lib/supabase/{config,client,server}.ts`, `proxy.ts`, testkonfigurationen och `.env.local.example`. Variabeln måste ha prefixet `NEXT_PUBLIC_`, annars når nyckeln inte webbläsaren och inloggningen slutar fungera.
+2. **Triggerfunktioner** (`supabase/revoke-trigger-functions.sql`): `EXECUTE` är borttaget för `public`, `anon` och `authenticated` på `handle_new_user`, `award_points_on_completion`, `enforce_loyalty_balance`, `guard_profile_update` och `guard_appointment_write`.
+   - `is_staff()` behålls avsiktligt, eftersom RLS-policyerna anropar den som den inloggade användaren.
+   - Behörigheterna från före ändringen är sparade: alla hade `{=X, anon=X, authenticated=X, service_role=X}`.
+3. **Adresser för förhandsversioner:** `https://pwa-vet-clinic-*-pwav-et.vercel.app/**` är tillagd i Supabase Auths lista över tillåtna adresser. Mönstret gäller bara Vercel-teamet `pwav-et`. Före ändringen innehöll listan bara localhost och produktionsadressen.
+4. **Lösenord:** minsta längd är ändrad från 6 till 8 tecken.
+
+**Verifierat**
+- `npm run test:db`: 29/29. Sex nya kontroller bekräftar att triggerfunktionerna inte går att köra för `anon` och `authenticated`, och att en ny användare fortfarande får en profil.
+- På Vetbonus är behörigheterna borttagna, och Supabases kontroll varnar inte längre för de fem funktionerna. Kvar är bara `is_staff` (avsiktligt), `rate_limits` utan policyer (avsiktligt) och HaveIBeenPwned (kräver Pro).
+- Auth-inställningarna lästes tillbaka efter ändringen, och värdena stämmer.
+- `tsc` är utan fel, `npm test` ger 54/54 och `npm run test:e2e` ger 46/46.
+
+**Kvar**
+- Rekommendation 5, Resend som e-posttjänst för Supabase Auth, väntar på beslut från beställaren.
+- Stäng av de gamla nycklarna (`anon` och `service_role`) när den nya koden är driftsatt och fungerar.
+
+---
+
 ## Byte till Supabases nya secret-nyckel ✅
 
 **Datum:** 2026-12-18 · **Initiativ:** beställaren ("service_role är en legacy-nyckel")

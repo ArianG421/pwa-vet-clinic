@@ -12,7 +12,8 @@ cd "$(dirname "$0")/../.."
 DB=access_control_test
 MIGRATIONS="supabase/tests/supabase-shim.sql supabase/schema.sql supabase/rls.sql
   supabase/add-service-slug.sql supabase/add-crm.sql supabase/add-profile-details.sql
-  supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql"
+  supabase/seed.sql supabase/fix-access-control.sql supabase/add-rate-limits.sql
+  supabase/revoke-trigger-functions.sql"
 
 psql -qX -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 for f in $MIGRATIONS; do
@@ -64,6 +65,10 @@ check deny anon ""         "anonym anropar rate limit-funktionen" "select public
 check deny authenticated $A "kund anropar rate limit-funktionen" "select public.check_rate_limit('x', 100, 60)"
 check deny authenticated $A "kund läser rate_limits" "select * from public.rate_limits"
 check deny authenticated $A "kund nollställer sin räknare" "delete from public.rate_limits"
+for fn in handle_new_user award_points_on_completion enforce_loyalty_balance guard_profile_update guard_appointment_write; do
+  check ok postgres "" "triggerfunktionen $fn är inte körbar för anon/authenticated" "do \$\$ begin if has_function_privilege('anon','public.$fn()','execute') or has_function_privilege('authenticated','public.$fn()','execute') then raise exception 'exposed'; end if; end \$\$"
+done
+check ok   postgres ""     "ny användare får fortfarande en profil (trigger körs)" "insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000c1','c@x.se'); do \$\$ begin if not exists (select 1 from public.profiles where id='00000000-0000-0000-0000-0000000000c1') then raise exception 'no profile'; end if; end \$\$"
 rl=$($P <<'RL'
 begin; set local role service_role;
 select string_agg(public.check_rate_limit('t:key', 2, 3600)::text, ',') from generate_series(1, 3);
