@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   // supabase/fix-access-control.sql), so this server route is the only way
   // in. Fail closed if the server key is missing rather than fall back.
   if (!isSupabaseAdminConfigured) {
-    console.error("[contact] SUPABASE_SERVICE_ROLE_KEY is not configured");
+    console.error("[contact] SUPABASE_SECRET_KEY is not configured");
     return NextResponse.json({ error: "Could not save your message." }, { status: 503 });
   }
 

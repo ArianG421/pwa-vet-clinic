@@ -361,7 +361,7 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 
 **Driftåtgärder efter steg 0–1** (i den här ordningen):
 1. ✅ ~~Kör `supabase/fix-access-control.sql` och sedan `supabase/add-rate-limits.sql`.~~ Kört på Vetbonus 2026-12-18 och verifierat (se loggboken).
-2. ⬜ Lägg till `SUPABASE_SERVICE_ROLE_KEY` i Vercels miljövariabler. Annars svarar kontaktformuläret med ett fel, och rate limiting är avstängd.
+2. ⬜ Lägg till `SUPABASE_SECRET_KEY` i Vercels miljövariabler. Annars svarar kontaktformuläret med ett fel, och rate limiting är avstängd.
 3. Se till att `NEXT_PUBLIC_SUPABASE_URL` (och `NEXT_PUBLIC_PROVET_BOOKING_URL` när den finns) är satta vid **bygget**, eftersom CSP:n byggs in då.
 4. Om ni kör flera serverinstanser utanför Vercel: sätt `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` till samma värde på alla.
 

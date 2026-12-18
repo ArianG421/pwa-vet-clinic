@@ -25,7 +25,7 @@ export function getClientIp(headers: Headers): string {
 }
 
 // HMAC so the stored key reveals neither the IP nor the user id. Keyed with
-// the service-role secret, which only the server holds.
+// the Supabase secret key, which only the server holds.
 export function rateLimitKey(name: string, identifier: string, secret: string): string {
   const digest = createHmac("sha256", secret).update(identifier).digest("base64url");
   return `${name}:${digest}`;
@@ -40,7 +40,7 @@ export function secondsUntilWindowEnds(windowSeconds: number, nowMs = Date.now()
 // nothing is stored and no AI or e-mail cost can be incurred without keys
 // either. With a backend, a database error denies the request (fail closed).
 export async function checkRateLimit(name: string, identifier: string, rule: RateLimitRule): Promise<RateLimitResult> {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = process.env.SUPABASE_SECRET_KEY;
   if (!isSupabaseAdminConfigured || !secret) {
     return { allowed: true, retryAfterSeconds: 0 };
   }

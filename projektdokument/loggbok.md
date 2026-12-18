@@ -9,6 +9,25 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Byte till Supabases nya secret-nyckel ✅
+
+**Datum:** 2026-12-18 · **Initiativ:** beställaren ("service_role är en legacy-nyckel")
+
+**Gjort**
+- Servern använder nu `SUPABASE_SECRET_KEY` (`sb_secret_…`) i stället för den gamla JWT-nyckeln `SUPABASE_SERVICE_ROLE_KEY`. Det gäller `lib/supabase/admin.ts`, `lib/server/rate-limit.ts`, `app/api/contact/route.ts` och `.env.local.example`.
+- Ingen reservlösning finns för den gamla variabeln, så det finns bara en nyckel att hantera.
+- Kontrollerade att Vetbonus redan har både en publishable- och en secret-nyckel.
+
+**Verifierat**
+- `tsc` är utan fel och `npm test` ger 54/54.
+- Bygget lyckas, och klientbundeln innehåller varken nyckelnamnet eller `createAdminClient`.
+
+**Kvar**
+- Lägg in `SUPABASE_SECRET_KEY` i Vercel.
+- Stäng av de gamla nycklarna när allt använder de nya (se rekommendationerna).
+
+---
+
 ## Driftåtgärd — SQL körd på Vetbonus ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör allt enligt dina senaste rekommendationer") · **Projekt:** Vetbonus (`aqazuushtjgykrgsoils`, EU)
@@ -27,7 +46,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 - Datat är oförändrat: 1 kund och 1 personal.
 
 **Kvar**
-- Kontaktformuläret fungerar inte på den publicerade sajten förrän den nya koden är driftsatt och `SUPABASE_SERVICE_ROLE_KEY` finns i Vercel.
+- Kontaktformuläret fungerar inte på den publicerade sajten förrän den nya koden är driftsatt och `SUPABASE_SECRET_KEY` finns i Vercel.
 - Supabases säkerhetskontroll har gett nya rekommendationer. De ska godkännas innan något görs.
 
 ---
@@ -66,7 +85,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Driftåtgärder (beställaren)**
 1. Kör `supabase/add-rate-limits.sql` i Supabase, efter `fix-access-control.sql` från steg 0.
-2. Lägg in `SUPABASE_SERVICE_ROLE_KEY` hos hostingen.
+2. Lägg in `SUPABASE_SECRET_KEY` hos hostingen.
 3. Se till att `NEXT_PUBLIC_SUPABASE_URL` finns när sidan byggs.
 
 **Commits:** `67de2e0`, `0d4d16d`, `9985db6`, `3d7724c`, `d7bc640`, `4f336ae`
@@ -87,7 +106,7 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 **Driftåtgärder (beställaren)**
 - Kör `supabase/fix-access-control.sql` i Supabase.
-- Lägg in `SUPABASE_SERVICE_ROLE_KEY` hos hostingen.
+- Lägg in `SUPABASE_SECRET_KEY` hos hostingen.
 
 **Commits:** `ea8c84d`
 
