@@ -6,8 +6,16 @@ export type Pet = {
   breed: string | null;
   dob: string | null;
   notes: string | null;
+  sex?: PetSex | null;
+  birth_date_estimated?: boolean;
+  photo_path?: string | null;
+  provet_patient_id?: string | null;
+  // Signed, short-lived URL added by the server; never stored.
+  photo_url?: string | null;
   created_at: string;
 };
+
+export type PetSex = "female" | "male" | "unknown";
 
 export type LeadStatus = "none" | "contacted" | "converted" | "dismissed";
 
@@ -27,6 +35,9 @@ export type Profile = {
   emergency_contact_phone: string | null;
   preferred_contact: PreferredContact;
   lead_status: LeadStatus;
+  // Storage path of the profile photo; avatar_url is the signed URL the
+  // server derives from it for display.
+  avatar_path?: string | null;
   disabled_at?: string | null;
   created_at: string;
 };

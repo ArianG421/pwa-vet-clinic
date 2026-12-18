@@ -17,7 +17,7 @@ test.describe("public pages", () => {
 });
 
 test.describe("private pages fail closed when signed out", () => {
-  for (const path of ["/portal", "/crm", "/crm/team", "/mfa", "/sv/portal", "/sv/crm"]) {
+  for (const path of ["/portal", "/portal/account", "/crm", "/crm/team", "/mfa", "/sv/portal", "/sv/crm"]) {
     test(`${path} redirects to login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?redirect=/);

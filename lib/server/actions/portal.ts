@@ -7,10 +7,11 @@
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
-import { detectImageType, MAX_AVATAR_BYTES } from "@/lib/server/images";
+import { readImageUpload, signPaths, siblingPaths } from "@/lib/server/storage";
 import type {
   Appointment,
   Pet,
+  PetSex,
   PreferredContact,
   Profile,
   ServiceCategoryRow,
@@ -39,6 +40,11 @@ const petInput = z.object({
   breed: optionalText(100),
   dob: z.union([isoDate, z.literal("")]).transform((v) => v || null),
   notes: optionalText(2000),
+  sex: z
+    .union([z.enum(["female", "male", "unknown"] satisfies [PetSex, ...PetSex[]]), z.literal("")])
+    .optional()
+    .transform((v) => v || null),
+  birth_date_estimated: z.boolean().optional().default(false),
 });
 
 export type PetInput = z.input<typeof petInput>;
@@ -46,10 +52,12 @@ export type PetInput = z.input<typeof petInput>;
 export async function getMyPets(): Promise<ActionResult<Pet[]>> {
   return runAction("getMyPets", async () => {
     const { supabase, user } = await requireUser();
-    return must(
+    const pets = must(
       "getMyPets",
       await supabase.from("pets").select("*").eq("owner_id", user.id).order("created_at", { ascending: true })
     ) as Pet[];
+    const urls = await signPaths(supabase, "pet-photos", pets.map((p) => p.photo_path));
+    return pets.map((p) => ({ ...p, photo_url: p.photo_path ? (urls.get(p.photo_path) ?? null) : null }));
   });
 }
 
@@ -74,7 +82,36 @@ export async function updatePet(petId: string, input: PetInput): Promise<ActionR
 export async function deletePet(petId: string): Promise<ActionResult<null>> {
   return runAction("deletePet", async () => {
     const { supabase, user } = await requireUser();
-    must("deletePet", await supabase.from("pets").delete().eq("id", id.parse(petId)).eq("owner_id", user.id));
+    const petIdValue = id.parse(petId);
+    must("deletePet", await supabase.from("pets").delete().eq("id", petIdValue).eq("owner_id", user.id));
+    // The photo goes with the pet.
+    await supabase.storage.from("pet-photos").remove(siblingPaths(`${user.id}/${petIdValue}`, ""));
+    return null;
+  });
+}
+
+export async function uploadPetPhoto(petId: string, formData: FormData): Promise<ActionResult<null>> {
+  return runAction("uploadPetPhoto", async () => {
+    const { supabase, user } = await requireUser();
+    const petIdValue = id.parse(petId);
+    // Only for the caller's own pet (RLS would also hide anyone else's).
+    must(
+      "uploadPetPhoto",
+      await supabase.from("pets").select("id").eq("id", petIdValue).eq("owner_id", user.id).single()
+    );
+
+    const { bytes, type } = await readImageUpload(formData);
+    const base = `${user.id}/${petIdValue}`;
+    const path = `${base}.${type.extension}`;
+    must(
+      "uploadPetPhoto",
+      await supabase.storage.from("pet-photos").upload(path, bytes, { upsert: true, contentType: type.mime })
+    );
+    await supabase.storage.from("pet-photos").remove(siblingPaths(base, type.extension));
+    must(
+      "uploadPetPhoto",
+      await supabase.from("pets").update({ photo_path: path }).eq("id", petIdValue).eq("owner_id", user.id)
+    );
     return null;
   });
 }
@@ -164,7 +201,9 @@ export type ProfileInput = z.input<typeof profileInput>;
 export async function getMyProfile(): Promise<ActionResult<Profile | null>> {
   return runAction("getMyProfile", async () => {
     const { supabase, user } = await requireUser();
-    return must("getMyProfile", await supabase.from("profiles").select("*").eq("id", user.id).single()) as Profile;
+    const profile = must("getMyProfile", await supabase.from("profiles").select("*").eq("id", user.id).single()) as Profile;
+    const urls = await signPaths(supabase, "avatars", [profile.avatar_path]);
+    return { ...profile, avatar_url: profile.avatar_path ? (urls.get(profile.avatar_path) ?? null) : null };
   });
 }
 
@@ -179,33 +218,18 @@ export async function updateMyProfile(input: ProfileInput): Promise<ActionResult
 export async function uploadMyAvatar(formData: FormData): Promise<ActionResult<null>> {
   return runAction("uploadMyAvatar", async () => {
     const { supabase, user } = await requireUser();
-    const file = formData.get("file");
-    if (!(file instanceof File) || file.size === 0 || file.size > MAX_AVATAR_BYTES) {
-      throw new z.ZodError([]);
-    }
+    const { bytes, type } = await readImageUpload(formData);
 
-    // Trust the file's actual bytes, not its name or the browser's claimed
-    // type, and derive the stored extension from what was detected.
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const type = detectImageType(bytes);
-    if (!type) throw new z.ZodError([]);
-
-    const path = `${user.id}/avatar.${type.extension}`;
+    const base = `${user.id}/avatar`;
+    const path = `${base}.${type.extension}`;
     must(
       "uploadMyAvatar",
-      await supabase.storage
-        .from("avatars")
-        .upload(path, bytes, { upsert: true, contentType: type.mime, cacheControl: "3600" })
+      await supabase.storage.from("avatars").upload(path, bytes, { upsert: true, contentType: type.mime })
     );
-
-    const { data: publicUrl } = supabase.storage.from("avatars").getPublicUrl(path);
-    // Cache-bust: the path is stable, so a re-upload needs a fresh URL.
+    await supabase.storage.from("avatars").remove(siblingPaths(base, type.extension));
     must(
       "uploadMyAvatar",
-      await supabase
-        .from("profiles")
-        .update({ avatar_url: `${publicUrl.publicUrl}?t=${Date.now()}` })
-        .eq("id", user.id)
+      await supabase.from("profiles").update({ avatar_path: path, avatar_url: null }).eq("id", user.id)
     );
     return null;
   });

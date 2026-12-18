@@ -88,6 +88,7 @@ check ok   authenticated:aal2 $ST "personal (MFA) sätter Provet-koppling" "$(cn
 check ok   authenticated $A "kund sätter sin avatar_path" "$(cnt "update public.profiles set avatar_path='$A/avatar.jpg' where id='$A'")"
 check ok   postgres ""     "bucketarna är privata med storleks- och typgräns" "select 1/(count(*)=2)::int from storage.buckets where id in ('avatars','pet-photos') and not public and file_size_limit=3145728"
 check ok   postgres ""     "den publika läsregeln för avatars är borta" "select 1/(count(*)=0)::int from pg_policies where policyname='avatars_public_read'"
+check ok   postgres ""     "byte av e-post uppdaterar profilen" "update auth.users set email='ny@x.se' where id='$B'; select 1/(count(*)=1)::int from public.profiles where id='$B' and email='ny@x.se'"
 check deny anon ""         "anonym skriver direkt i contact_messages" "insert into public.contact_messages (name,email,message) values ('spam','s@s.se','spam')"
 check ok   service_role "" "servern (service role) sparar kontaktmeddelande" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se','Hej')"
 check deny service_role "" "för långt kontaktmeddelande stoppas i databasen" "insert into public.contact_messages (name,email,message) values ('Anna','a@x.se',repeat('x',4001))"

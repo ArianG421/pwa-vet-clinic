@@ -10,6 +10,7 @@ import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { computeCustomerActivity, type CustomerActivity } from "@/lib/crm-activity";
 import { buildLeads, type Lead } from "@/lib/crm-leads";
 import { invalidateAssistantIndex } from "@/lib/data/assistant-index";
+import { signPaths } from "@/lib/server/storage";
 import type {
   ContactMessageRow,
   CrmEmailRow,
@@ -33,9 +34,11 @@ async function loadCustomerData(action: string) {
     supabase.from("appointments").select("owner_id, requested_at"),
     supabase.from("subscriptions").select("owner_id, status"),
   ]);
+  const profileRows = must(action, profiles) as Profile[];
+  const avatarUrls = await signPaths(supabase, "avatars", profileRows.map((p) => p.avatar_path));
   return {
     supabase,
-    profiles: must(action, profiles) as Profile[],
+    profiles: profileRows.map((p) => ({ ...p, avatar_url: p.avatar_path ? (avatarUrls.get(p.avatar_path) ?? null) : null })),
     appointments: must(action, appointments) as { owner_id: string; requested_at: string }[],
     subscriptions: must(action, subscriptions) as { owner_id: string; status: string }[],
   };
@@ -83,10 +86,12 @@ export async function setLeadStatus(source: Lead["source"], leadId: string, stat
 export async function getCustomerPets(ownerId: string): Promise<ActionResult<Pet[]>> {
   return runAction("getCustomerPets", async () => {
     const { supabase } = await requireStaff();
-    return must(
+    const pets = must(
       "getCustomerPets",
       await supabase.from("pets").select("*").eq("owner_id", id.parse(ownerId)).order("created_at", { ascending: true })
     ) as Pet[];
+    const urls = await signPaths(supabase, "pet-photos", pets.map((p) => p.photo_path));
+    return pets.map((p) => ({ ...p, photo_url: p.photo_path ? (urls.get(p.photo_path) ?? null) : null }));
   });
 }
 

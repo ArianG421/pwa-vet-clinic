@@ -101,6 +101,27 @@ end;
 $$;
 revoke execute on function public.guard_profile_update() from public, anon, authenticated;
 
+-- Keep profiles.email in step with the login address after an e-mail
+-- change (the sign-up trigger only copies it once).
+create or replace function public.sync_profile_email()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.profiles set email = new.email where id = new.id;
+  return new;
+end;
+$$;
+revoke execute on function public.sync_profile_email() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_email_changed on auth.users;
+create trigger on_auth_user_email_changed
+  after update of email on auth.users
+  for each row when (new.email is distinct from old.email)
+  execute function public.sync_profile_email();
+
 -- 3. Private storage --------------------------------------------------------------
 
 -- Existing avatar URLs (public links) become storage paths.

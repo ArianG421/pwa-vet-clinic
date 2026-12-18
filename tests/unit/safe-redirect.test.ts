@@ -39,3 +39,12 @@ describe("localizePath", () => {
     expect(localizePath("/mfa?redirect=/crm", "sv")).toBe("/sv/mfa?redirect=/crm");
   });
 });
+
+describe("exactLikePattern", () => {
+  it("escapes LIKE wildcards so only the exact address matches", async () => {
+    const { exactLikePattern } = await import("@/lib/like-escape");
+    expect(exactLikePattern("a_b%c@x.se")).toBe("a\\_b\\%c@x.se");
+    expect(exactLikePattern("back\\slash@x.se")).toBe("back\\\\slash@x.se");
+    expect(exactLikePattern("plain@x.se")).toBe("plain@x.se");
+  });
+});

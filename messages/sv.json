@@ -431,7 +431,8 @@
       "appointments": "Bokningar",
       "rewards": "Förmåner",
       "membership": "Medlemskap",
-      "profile": "Profil"
+      "profile": "Profil",
+      "account": "Konto"
     },
     "layout": {
       "liveDemo": "Live-demo — husdjur, bokningar och medlemskap är riktiga. Poäng synkas när personal kan markera besök som avslutade.",
@@ -489,8 +490,17 @@
         "notesPlaceholder": "Allergier, temperament, allt kliniken bör veta",
         "cancel": "Avbryt",
         "saveChanges": "Spara ändringar",
-        "addPet": "Lägg till husdjur"
-      }
+        "addPet": "Lägg till husdjur",
+        "sex": "Kön",
+        "sexNone": "Inte angivet",
+        "dobEstimated": "Födelsedatumet är uppskattat"
+      },
+      "sexFemale": "Hona",
+      "sexMale": "Hane",
+      "sexUnknown": "Okänt",
+      "estimated": "ca",
+      "photoAria": "Byt foto på {name}",
+      "photoError": "Fotot kunde inte laddas upp. Använd en JPEG-, PNG- eller WebP-bild under 3 MB."
     },
     "appointments": {
       "eyebrow": "Bokningar",
@@ -653,6 +663,31 @@
           "detail": "Besök 22 juli"
         }
       }
+    },
+    "account": {
+      "eyebrow": "Konto",
+      "title": "Kontoinställningar",
+      "subtitle": "Din inloggning, dina uppgifter och ditt konto.",
+      "passwordTitle": "Lösenord",
+      "passwordBody": "Välj ett nytt lösenord för ditt konto.",
+      "changePassword": "Byt lösenord",
+      "emailTitle": "E-postadress",
+      "emailBody": "Du loggar in med {email}. Vi skickar en bekräftelselänk till den nya adressen, och bytet gäller när du öppnat den.",
+      "newEmail": "Ny e-postadress",
+      "changeEmail": "Byt e-post",
+      "emailSent": "Kolla {email} efter en bekräftelselänk.",
+      "exportTitle": "Ladda ner mina uppgifter",
+      "exportBody": "En fil (JSON) med allt som finns sparat om dig på webbplatsen: profil, husdjur, bokningar, poäng och meddelanden.",
+      "export": "Ladda ner mina uppgifter",
+      "exporting": "Förbereder…",
+      "deleteTitle": "Radera mitt konto",
+      "deleteBody": "Ditt konto, dina husdjur, bokningar, poäng, foton och meddelanden raderas permanent. Det går inte att ångra. Dina uppgifter hos kliniken (i Provet) påverkas inte.",
+      "deletePassword": "Ange ditt lösenord för att bekräfta",
+      "delete": "Radera mitt konto permanent",
+      "deleting": "Raderar…",
+      "deleteConfirm": "Radera ditt konto permanent?",
+      "staffNote": "Personalkonton tas bort av en admin.",
+      "saving": "Sparar…"
     }
   },
   "crm": {

@@ -431,7 +431,8 @@
       "appointments": "Appointments",
       "rewards": "Rewards",
       "membership": "Membership",
-      "profile": "Profile"
+      "profile": "Profile",
+      "account": "Account"
     },
     "layout": {
       "liveDemo": "Live demo — pets, appointments, and membership are real. Rewards points sync once staff can mark visits complete.",
@@ -489,8 +490,17 @@
         "notesPlaceholder": "Allergies, temperament, anything the clinic should know",
         "cancel": "Cancel",
         "saveChanges": "Save changes",
-        "addPet": "Add pet"
-      }
+        "addPet": "Add pet",
+        "sex": "Sex",
+        "sexNone": "Not specified",
+        "dobEstimated": "The birth date is an estimate"
+      },
+      "sexFemale": "Female",
+      "sexMale": "Male",
+      "sexUnknown": "Unknown",
+      "estimated": "approx.",
+      "photoAria": "Change photo of {name}",
+      "photoError": "The photo could not be uploaded. Use a JPEG, PNG or WebP image under 3 MB."
     },
     "appointments": {
       "eyebrow": "Appointments",
@@ -653,6 +663,31 @@
           "detail": "Visit on Jul 22"
         }
       }
+    },
+    "account": {
+      "eyebrow": "Account",
+      "title": "Account settings",
+      "subtitle": "Your login, your data and your account.",
+      "passwordTitle": "Password",
+      "passwordBody": "Choose a new password for your account.",
+      "changePassword": "Change password",
+      "emailTitle": "E-mail address",
+      "emailBody": "You log in with {email}. We send a confirmation link to the new address; the change takes effect when you open it.",
+      "newEmail": "New e-mail address",
+      "changeEmail": "Change e-mail",
+      "emailSent": "Check {email} for a confirmation link.",
+      "exportTitle": "Download my data",
+      "exportBody": "A file (JSON) with everything stored about you on this website: profile, pets, appointments, points and messages.",
+      "export": "Download my data",
+      "exporting": "Preparing…",
+      "deleteTitle": "Delete my account",
+      "deleteBody": "Your account, pets, appointments, points, photos and messages are deleted permanently. This can't be undone. Your records at the clinic (in Provet) are not affected.",
+      "deletePassword": "Enter your password to confirm",
+      "delete": "Delete my account permanently",
+      "deleting": "Deleting…",
+      "deleteConfirm": "Delete your account permanently?",
+      "staffNote": "Staff accounts are removed by an admin.",
+      "saving": "Saving…"
     }
   },
   "crm": {

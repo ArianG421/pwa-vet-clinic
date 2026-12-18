@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, X } from "lucide-react";
-import type { Pet } from "@/lib/supabase/types";
+import type { Pet, PetSex } from "@/lib/supabase/types";
 import type { PetInput } from "@/hooks/use-pets";
 
 const SPECIES_VALUES = ["Dog", "Cat", "Rabbit", "Bird", "Other"] as const;
@@ -31,6 +31,8 @@ export function PetForm({
   const [breed, setBreed] = useState(pet?.breed ?? "");
   const [dob, setDob] = useState(pet?.dob ?? "");
   const [notes, setNotes] = useState(pet?.notes ?? "");
+  const [sex, setSex] = useState<PetSex | "">(pet?.sex ?? "");
+  const [dobEstimated, setDobEstimated] = useState(pet?.birth_date_estimated ?? false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +40,7 @@ export function PetForm({
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const result = await onSubmit({ name, species, breed, dob, notes });
+    const result = await onSubmit({ name, species, breed, dob, notes, sex, birth_date_estimated: dobEstimated });
     setSubmitting(false);
     if (result.error) setError(result.error);
     else onClose();
@@ -91,16 +93,42 @@ export function PetForm({
             </div>
           </div>
 
-          <div>
-            <label htmlFor="pet-dob" className="text-sm font-medium text-ink">{tForm("dob")}</label>
-            <input
-              id="pet-dob"
-              type="date"
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="pet-dob" className="text-sm font-medium text-ink">{tForm("dob")}</label>
+              <input
+                id="pet-dob"
+                type="date"
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              />
+            </div>
+            <div>
+              <label htmlFor="pet-sex" className="text-sm font-medium text-ink">{tForm("sex")}</label>
+              <select
+                id="pet-sex"
+                value={sex}
+                onChange={(e) => setSex(e.target.value as PetSex | "")}
+                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              >
+                <option value="">{tForm("sexNone")}</option>
+                <option value="female">{t("sexFemale")}</option>
+                <option value="male">{t("sexMale")}</option>
+                <option value="unknown">{t("sexUnknown")}</option>
+              </select>
+            </div>
           </div>
+
+          <label className="flex items-center gap-2 text-sm text-ink-muted">
+            <input
+              type="checkbox"
+              checked={dobEstimated}
+              onChange={(e) => setDobEstimated(e.target.checked)}
+              className="h-4 w-4 rounded border-black/20 text-brand-700 focus:ring-brand-200"
+            />
+            {tForm("dobEstimated")}
+          </label>
 
           <div>
             <label htmlFor="pet-notes" className="text-sm font-medium text-ink">{tForm("notes")}</label>

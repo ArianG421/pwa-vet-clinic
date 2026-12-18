@@ -43,6 +43,7 @@ vi.mock("@/lib/server/auth", async () => {
 const portal = await import("@/lib/server/actions/portal");
 const crm = await import("@/lib/server/actions/crm");
 const team = await import("@/lib/server/actions/team");
+const account = await import("@/lib/server/actions/account");
 
 const UUID = "00000000-0000-0000-0000-000000000001";
 // Plausible arguments so a missing guard can't hide behind input validation.
@@ -61,6 +62,13 @@ describe("portal actions require a signed-in user", () => {
   it.each(actions(portal))("%s", async (_name, action) => {
     const result = await action(...sampleArgs);
     expect(result.error).toBe("You must be signed in.");
+  });
+});
+
+describe("account actions require a signed-in user", () => {
+  it.each(actions(account))("%s", async (_name, action) => {
+    authState.mode = "signed-out";
+    expect((await action({ email: "a@x.se", password: "x" })).error).toBe("You must be signed in.");
   });
 });
 
@@ -100,7 +108,8 @@ describe("team actions require an admin", () => {
 });
 
 it("finds the actions it is meant to check", () => {
-  expect(actions(portal).length).toBeGreaterThanOrEqual(13);
+  expect(actions(portal).length).toBeGreaterThanOrEqual(14);
+  expect(actions(account).length).toBeGreaterThanOrEqual(3);
   expect(actions(crm).length).toBeGreaterThanOrEqual(7);
   expect(actions(team).length).toBeGreaterThanOrEqual(5);
 });
