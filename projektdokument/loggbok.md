@@ -9,6 +9,26 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Driftsättning till main ⚠️ (en variabel saknas i Production)
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Preview fungerar, merga")
+
+**Gjort**
+- `main` är fast-forwardad från `54838d9` till `b0c2d22`, och Vercels produktionsbygge lyckades.
+
+**Verifierat på pwa-vet-clinic-tan.vercel.app**
+- Säkerhetsheaders och CSP är aktiva. Kontakt-API:t avvisar ogiltig data med 400.
+- Klientbundeln innehåller ingen hemlig nyckel. Strängen `sb_secret_` som hittades är bara supabase-js prefixkontroll.
+- **Fel:** `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` saknas i Production-bygget. Supabase-adressen finns, men nyckeln gör det inte. Sajten körs därför i demoläge:
+  - Inloggningen fungerar inte.
+  - `/portal` och `/crm` visas utan att man skickas till inloggningen. De når ingen data, eftersom servern saknar en databasklient.
+
+**Kvar**
+- Beställaren lägger in variabeln för Production och bygger om. Därefter verifierar Claude produktionen igen.
+- De gamla nycklarna stängs av först efter den verifieringen.
+
+---
+
 ## Lint-städning och förberedelse för driftsättning ✅ (driftsättning väntar)
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör nya rek 1 till 3")
