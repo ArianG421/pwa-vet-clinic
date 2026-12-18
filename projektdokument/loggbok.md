@@ -16,6 +16,7 @@ Beställarens beslut som påverkar omfattning, säkerhet, drift eller kostnad, m
 
 | Datum | Beslut | Vem | Påverkar |
 |---|---|---|---|
+| 2026-12-18 | Tvåstegsverifieringen behålls som den är: koden krävs vid varje ny inloggning, och en inloggad session behåller verifieringen. Ingen "kom ihåg enheten", eftersom den skulle kräva att databasens MFA-krav för personal lättas. | Beställaren | Säkerhet |
 | 2026-12-18 | Fixen för felsidan vid inloggning och utloggning (`217d72b`) mergas till main. | Beställaren | Drift, Portal |
 | 2026-12-18 | Portal, CRM, laddningsskärm och PWA-översyn driftsatta ("Merga ändringarna"): `main` mergad, inga databasändringar. | Beställaren | Portal, CRM, inloggning, PWA |
 | 2026-12-18 | Portalen, CRM och inloggningssidorna får samma designprinciper som den publika sajten (varmare för kunderna, kompakt i CRM). Inloggningen får en laddningsskärm med studsande tassar i stället för att sidan står still. PWA-installationen ses över. | Beställaren | Portal, CRM, inloggning, PWA |
