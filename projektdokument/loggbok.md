@@ -9,6 +9,29 @@ En post per genomfört steg i [genomförandeplanen](genomforandeplan.md), med de
 
 ---
 
+## Driftåtgärd — SQL körd på Vetbonus ✅
+
+**Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Kör allt enligt dina senaste rekommendationer") · **Projekt:** Vetbonus (`aqazuushtjgykrgsoils`, EU)
+
+**Gjort**
+- Sparade en säkerhetskopia av alla RLS-policyer före ändringen. Den borttagna policyn var `contact_messages_insert_public`: INSERT för alla, `with check (true)`.
+- Kontrollerade att allt som filerna förutsätter finns i databasen: `is_staff()`, profilkolumnerna och `contact_messages`.
+- Körde `supabase/fix-access-control.sql` och sedan `supabase/add-rate-limits.sql`, var och en i en egen transaktion, via Supabase Management API.
+- Lade in `SUPABASE_PROJECT_REF` i Claude-miljön. Det gör att Supabase-verktyget fungerar från nästa session.
+
+**Verifierat**
+- Triggrarna `profiles_guard_update` och `appointments_guard_write` finns.
+- Den publika insert-policyn för `contact_messages` är borta, och villkoret `contact_messages_limits` finns.
+- `rate_limits` finns. Bara `service_role` får köra `check_rate_limit`, och varken `anon` eller `authenticated` kan läsa tabellen.
+- Ett försök att uppgradera en kund till personal stoppades med "Not allowed to change these profile fields". Testet kördes i en transaktion som rullades tillbaka.
+- Datat är oförändrat: 1 kund och 1 personal.
+
+**Kvar**
+- Kontaktformuläret fungerar inte på den publicerade sajten förrän den nya koden är driftsatt och `SUPABASE_SERVICE_ROLE_KEY` finns i Vercel.
+- Supabases säkerhetskontroll har gett nya rekommendationer. De ska godkännas innan något görs.
+
+---
+
 ## Steg 1 — Grund: serverlager, tester, säkerhetsheaders, rate limiting ✅
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 1") · **Offertpost:** fördelas på samtliga

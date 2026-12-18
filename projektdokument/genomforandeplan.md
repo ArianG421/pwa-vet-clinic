@@ -360,8 +360,8 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 - Adminrollen för oss och klinikchefen, med kontohantering i CRM:et (§6).
 
 **Driftåtgärder efter steg 0–1** (i den här ordningen):
-1. Kör `supabase/fix-access-control.sql` och sedan `supabase/add-rate-limits.sql` i Supabase SQL Editor.
-2. Lägg till `SUPABASE_SERVICE_ROLE_KEY` i hostingens miljövariabler. Annars svarar kontaktformuläret med ett fel, och rate limiting är avstängd.
+1. ✅ ~~Kör `supabase/fix-access-control.sql` och sedan `supabase/add-rate-limits.sql`.~~ Kört på Vetbonus 2026-12-18 och verifierat (se loggboken).
+2. ⬜ Lägg till `SUPABASE_SERVICE_ROLE_KEY` i Vercels miljövariabler. Annars svarar kontaktformuläret med ett fel, och rate limiting är avstängd.
 3. Se till att `NEXT_PUBLIC_SUPABASE_URL` (och `NEXT_PUBLIC_PROVET_BOOKING_URL` när den finns) är satta vid **bygget**, eftersom CSP:n byggs in då.
 4. Om ni kör flera serverinstanser utanför Vercel: sätt `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` till samma värde på alla.
 
@@ -375,7 +375,7 @@ Steg 3–5 och 7 kan delvis köras parallellt efter steg 1–2.
 7. **Animationer (§9):** *Rek.:* ta bort klickeffekten, behåll tassarna diskret bara på startsidan och respektera alltid reduced motion.
 8. **Abonnemangstabellerna (§3):** *Rek.:* dölj dem i steg 4 och ta bort dem i en senare migration, när månadens deal har bekräftats av kunden.
 9. ~~Personalkonton~~ (beslutat: hanteras av admin i CRM:et, §6)
-10. **Miljöer:** *Rek.:* **ett separat Supabase-projekt för produktion** före lansering. Det nuvarande projektet blir utvecklings- och testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt. Det här är den enda ändringen vi anser nödvändig.
+10. **Miljöer:** ✅ *Beslutat 2026-12-18 enligt rek.: Vetbonus är utvecklings- och demoprojekt, och ett produktionsprojekt skapas före lansering.* *Rek.:* **ett separat Supabase-projekt för produktion** före lansering. Det nuvarande projektet blir utvecklings- och testmiljö, och testdata och AI-verktyg rör aldrig riktiga kunduppgifter (§21). Gratisplanen räcker för två projekt. Det här är den enda ändringen vi anser nödvändig.
 11. **Hosting:** *Rek.:* Vercel Pro i EU-region (enklast för Next.js), med kontona i klinikens namn och oss som inbjudna medlemmar. Då äger kliniken sin data och sina avtal.
 
 **Från kliniken eller Provet:**
