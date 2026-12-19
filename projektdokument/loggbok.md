@@ -100,7 +100,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `tsc` och `eslint` utan fel, 190 enhetstester och 157 e2e-tester gröna.
 
 **Kvar**
-- Mergas till main efter godkännande. Därefter kontrolleras svarstiderna på produktion.
+- **Mergat till main och kontrollerat på produktion 2026-12-19:** sidorna kommer från Vercels cache (`x-vercel-cache: HIT`). Tjänstesidan svarar på cirka 0,13 sekunder mot 0,6 förut, en omladdning tar 0,25 sekunder mot 0,7, och klick i menyn tar 0,24–0,5 sekunder mot 0,3–0,85. Databasens priser visas, och mobilmenyn klarade 60 av 60 tryck.
 - Att en prisändring i CRM syns direkt på produktion är inte provat, eftersom det kräver en ändring i databasen. Personalen kan prova genom att ändra ett pris och öppna tjänstesidan, eller så gör vi det med testkontot efter godkännande.
 - Rekommendation: ett unikt index på `services.slug` i databasen, så att två tjänster aldrig kan få samma slug. Kräver godkännande eftersom det är en ändring i databasen.
 
