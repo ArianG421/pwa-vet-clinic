@@ -166,7 +166,7 @@ export function LoginForm() {
             {t("rememberMe")}
           </label>
           {!isCode && (
-            <Link href="/reset-password" className="text-sm font-medium text-brand-700 hover:text-brand-800">
+            <Link href="/reset-password" className="-my-1 py-1 text-sm font-medium text-brand-700 hover:text-brand-800">
               {t("forgotPassword")}
             </Link>
           )}

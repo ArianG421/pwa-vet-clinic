@@ -47,6 +47,37 @@ test.describe("public pages", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  // Regression: the desktop dropdown's click-outside handler closed the
+  // mobile accordion on mousedown, so a tap on a sub-item never navigated.
+  test("sub-items in the mobile menu can be tapped", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "mobile menu only");
+    for (const [group, link, path] of [
+      // Category pages read prices from Supabase, which is unreachable here,
+      // so the test uses links to pages that render without it.
+      ["Vi erbjuder", "Alla tjänster", "/sv/services"],
+      ["Om oss", "Remiss", "/sv/referral"],
+    ]) {
+      await page.goto("/sv");
+      await page.getByRole("button", { name: "Visa/dölj meny" }).tap();
+      const menu = page.locator("#mobile-menu");
+      await menu.getByRole("button", { name: group }).tap();
+      await menu.getByRole("link", { name: link, exact: true }).tap();
+      await expect(page).toHaveURL(path);
+      await expect(menu).toBeHidden();
+    }
+  });
+
+  // The page clips horizontal overflow, so the scroll check above cannot see
+  // content cut off at the right edge; check the price list explicitly.
+  test("service prices fit on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/sv/services/orthopedics");
+    const overflow = await page.locator("#pricing li").evaluateAll((items) =>
+      items.flatMap((li) => [...li.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1).map((el) => el.textContent))
+    );
+    expect(overflow).toEqual([]);
+  });
 });
 
 test.describe("private pages fail closed when signed out", () => {

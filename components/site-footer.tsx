@@ -90,7 +90,7 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-3">
               <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
-              <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
+              <a href={site.phoneHref} className="-my-1 py-1 hover:text-white">{site.phone}</a>
             </li>
             <li className="flex items-start gap-3">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
@@ -98,7 +98,7 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-3">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
-              <a href={`mailto:${site.email}`} className="break-all hover:text-white">{site.email}</a>
+              <a href={`mailto:${site.email}`} className="-my-1 break-all py-1 hover:text-white">{site.email}</a>
             </li>
           </ul>
         </div>

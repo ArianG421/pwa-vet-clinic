@@ -61,7 +61,7 @@ export default async function BlogPostPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className="bg-pattern">
         <div className="site-container py-12 lg:py-16">
-          <Link href="/blog" className="inline-flex items-center gap-1.5 font-heading text-sm font-bold text-brand-800 hover:text-brand-700">
+          <Link href="/blog" className="-my-1 inline-flex items-center gap-1.5 py-1 font-heading text-sm font-bold text-brand-800 hover:text-brand-700">
             <ArrowLeft className="h-4 w-4" aria-hidden /> {t("back")}
           </Link>
           <div className="mt-6 max-w-3xl">

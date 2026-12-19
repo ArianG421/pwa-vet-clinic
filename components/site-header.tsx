@@ -27,6 +27,10 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  // The mobile accordion has its own state: the desktop dropdown's
+  // click-outside handler must never close it, or the tap on a sub-item
+  // closes the list on mousedown before the link receives the click.
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const signedIn = useSignedIn();
   const account = signedIn ? { href: "/portal", label: t("myPages") } : { href: "/login", label: t("clientLogin") };
@@ -78,11 +82,19 @@ export function SiteHeader() {
     };
   }, [openMenu]);
 
+  // A tap on a link closes the mobile menu, also when it points to the page
+  // that is already open (the pathname then does not change).
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setMobileGroup(null);
+  };
+
   // A new page closes every menu.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setOpenMenu(null);
+    setMobileGroup(null);
     setMobileOpen(false);
   }
 
@@ -203,7 +215,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!mobileOpen} className="absolute inset-x-0 top-full max-h-[calc(100vh-5rem)] overflow-y-auto border-b border-black/5 bg-white shadow-lg xl:hidden">
+      <div id="mobile-menu" hidden={!mobileOpen} className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-7.75rem)] border-b border-black/5 bg-white shadow-lg xl:hidden">
         <nav aria-label={t("primary")} className="site-container py-4">
           <ul className="flex flex-col">
             {items.map((item) =>
@@ -211,19 +223,20 @@ export function SiteHeader() {
                 <li key={item.id} className="border-b border-black/5">
                   <button
                     type="button"
-                    aria-expanded={openMenu === `m-${item.id}`}
+                    aria-expanded={mobileGroup === item.id}
                     aria-controls={`mobile-menu-${item.id}`}
-                    onClick={() => setOpenMenu((v) => (v === `m-${item.id}` ? null : `m-${item.id}`))}
+                    onClick={() => setMobileGroup((v) => (v === item.id ? null : item.id))}
                     className="flex w-full items-center justify-between py-3.5 font-heading text-base font-semibold text-ink"
                   >
                     {item.label}
-                    <ChevronDown className={`h-5 w-5 transition-transform ${openMenu === `m-${item.id}` ? "rotate-180" : ""}`} aria-hidden />
+                    <ChevronDown className={`h-5 w-5 transition-transform ${mobileGroup === item.id ? "rotate-180" : ""}`} aria-hidden />
                   </button>
-                  <ul id={`mobile-menu-${item.id}`} hidden={openMenu !== `m-${item.id}`} className="pb-3 pl-3">
+                  <ul id={`mobile-menu-${item.id}`} hidden={mobileGroup !== item.id} className="pb-3 pl-3">
                     {item.children.map((child) => (
                       <li key={child.href}>
                         <Link
                           href={child.href}
+                          onClick={closeMobile}
                           aria-current={pathname === child.href ? "page" : undefined}
                           className="block py-2 text-[0.9375rem] text-ink-muted hover:text-ink"
                         >
@@ -237,6 +250,7 @@ export function SiteHeader() {
                 <li key={item.href} className="border-b border-black/5">
                   <Link
                     href={item.href}
+                    onClick={closeMobile}
                     aria-current={pathname === item.href ? "page" : undefined}
                     className="block py-3.5 font-heading text-base font-semibold text-ink"
                   >
@@ -247,10 +261,10 @@ export function SiteHeader() {
             )}
           </ul>
           <div className="mt-5 flex flex-col gap-3">
-            <Link href="/book" className="btn btn-primary">
+            <Link href="/book" onClick={closeMobile} className="btn btn-primary">
               {t("onlineBooking")}
             </Link>
-            <Link href={account.href} className="btn btn-outline">
+            <Link href={account.href} onClick={closeMobile} className="btn btn-outline">
               {account.label}
             </Link>
             <a href={site.phoneHref} className="btn btn-dark">

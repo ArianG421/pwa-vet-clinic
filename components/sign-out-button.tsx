@@ -25,7 +25,7 @@ export function SignOutButton({ tone = "light" }: { tone?: "light" | "dark" }) {
     <button
       type="button"
       onClick={handleSignOut}
-      className={`flex items-center gap-1.5 font-heading text-sm font-semibold ${tone === "dark" ? "text-white/80 hover:text-white" : "text-ink-muted hover:text-brand-700"}`}
+      className={`-my-1 flex items-center gap-1.5 py-1 font-heading text-sm font-semibold ${tone === "dark" ? "text-white/80 hover:text-white" : "text-ink-muted hover:text-brand-700"}`}
     >
       <LogOut className="h-4 w-4" /> {t("signOut")}
     </button>

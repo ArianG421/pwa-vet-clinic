@@ -78,6 +78,34 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
+## Fix — Mobilmenyn och mobilanpassningen ✅
+
+**Datum:** 2026-12-19 · **Begärt av:** beställaren (undermenyerna under "Vi erbjuder" och "Om oss" gick inte att trycka på i mobilen) · **Offertpost:** buggrättning
+
+**Orsak**
+- Datormenyn stänger sina undermenyer när man klickar utanför den. Den hanteraren kände bara till datormenyn, så ett tryck i mobilmenyn räknades som ett klick utanför. Undermenyn stängdes redan när fingret nuddade skärmen, och länken försvann innan den hann ta emot trycket.
+
+**Gjort**
+- Mobilmenyn har fått ett eget tillstånd för undermenyerna (C65). Menyn stängs nu också när man trycker på en länk till sidan man redan är på. Höjden räknas så att menyns nedersta knappar inte hamnar bakom Safaris verktygsrad.
+- Vid genomgången av mobilanpassningen hittades och rättades tre saker till:
+  - **Prislistorna på tjänstesidorna:** långa prisintervall klipptes av i högerkanten, till exempel "18 000 KR–" i stället för "18 000 kr–32 000 kr". På mobil står priset nu under namnet (C66).
+  - **Korten för Instagram och Facebook på startsidan:** på små telefoner (320 px) var de 30 px för breda och klipptes av.
+  - **Små tryckytor:** åtta länkar var 14–23 px höga och fick en större, osynlig tryckyta (C67).
+
+**Verifierat**
+- På produktion (före rättningen) misslyckades alla tryck på underlänkar på iPhone, Pixel och iPad, så felet gick att återskapa.
+- Efter rättningen fungerade alla 15 underlänkar på iPhone SE, iPhone 13, Pixel 7 och iPad Mini, 60 av 60 tryck.
+- Automatisk genomgång av alla 29 publika sidor och 14 inloggade sidor (portal och CRM) vid 320 och 375 px bredd: ingen horisontell scroll, inget innehåll utanför skärmen och inga tryckytor under 24 px. Det enda undantaget är kryssrutan "Kom ihåg mig", som ligger i en klickbar etikett.
+- Två nya e2e-tester: underlänkar i mobilmenyn går att trycka på, och prislistan får plats på en 320 px bred skärm. `tsc` och `eslint` utan fel, 190 enhetstester och 156 e2e-tester gröna.
+
+**Kvar**
+- Mergas till main efter godkännande.
+- Iakttagelse: tjänstekategorisidorna hämtar priser från databasen vid varje besök (cirka 0,6 sekunder mot 0,2 för statiska sidor). De kan cachas, så att sidan laddas snabbare. Se rekommendationen till beställaren.
+
+**Commits:** se git-loggen för denna post.
+
+---
+
 ## Fix — "This page couldn't load" vid inloggning, på riktigt den här gången ✅
 
 **Datum:** 2026-12-19 · **Begärt av:** beställaren (skärmdump från mobil: felet visas fortfarande vid inloggning på dator och mobil) · **Offertpost:** buggrättning

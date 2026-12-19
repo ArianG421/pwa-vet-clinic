@@ -29,7 +29,7 @@ export default async function PortalLayout({ children }: { children: React.React
                 <span className="rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                   {role === "admin" ? t("roleAdmin") : t("roleStaff")}
                 </span>
-                <Link href="/crm" className="flex items-center gap-1.5 font-heading font-semibold text-brand-700 hover:text-brand-800">
+                <Link href="/crm" className="-my-1 flex items-center gap-1.5 py-1 font-heading font-semibold text-brand-700 hover:text-brand-800">
                   <LayoutDashboard className="h-4 w-4" aria-hidden /> {t("openCrm")}
                 </Link>
               </>

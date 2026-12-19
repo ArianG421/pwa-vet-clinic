@@ -15,7 +15,7 @@ export function SocialPreviews() {
   ];
 
   return (
-    <ul className="grid gap-5 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       {cards.map(({ href, Icon, name, handle, body }) => (
         <li key={name}>
           <a

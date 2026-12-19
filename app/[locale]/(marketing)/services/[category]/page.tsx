@@ -144,10 +144,13 @@ export default async function ServiceCategoryPage({
             <ul className="mt-8 space-y-6 rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(45,46,51,0.35)] sm:p-10">
               {services.map((service) => (
                 <li key={service.slug}>
-                  <div className="flex items-baseline gap-3">
+                  {/* On phones the price goes under the name: side by side, a
+                      long name pushed a price like "18 000 kr–32 000 kr" off
+                      the card. */}
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
                     <h3 className="font-heading text-lg font-bold text-ink">{service.name}</h3>
-                    <span className="min-w-6 flex-1 translate-y-[-4px] border-b-2 border-dotted border-black/15" aria-hidden />
-                    <p className="shrink-0 text-right font-bold uppercase tracking-wide text-accent-500">
+                    <span className="hidden min-w-6 flex-1 translate-y-[-4px] border-b-2 border-dotted border-black/15 sm:block" aria-hidden />
+                    <p className="mt-0.5 font-bold uppercase tracking-wide text-accent-500 sm:mt-0 sm:shrink-0 sm:whitespace-nowrap sm:text-right">
                       {formatPrice(service.priceFrom, service.priceTo)}
                     </p>
                   </div>
