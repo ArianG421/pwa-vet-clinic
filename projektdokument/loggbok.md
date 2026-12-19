@@ -59,6 +59,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 | # | Fråga | Typ | Varför det spelar roll | Vår rekommendation | Blockerar | Tillagd |
 |---|---|---|---|---|---|---|
+| K17 | **Priset för kastrering av katt ser felskrivet ut:** i databasen står "80 kr–1 350 kr". Det ursprungliga priset var "850 kr–1 350 kr". Ändringen gjordes innan audit-loggen fanns, så det syns inte vem som gjorde den. Priset visas på sajten och citeras av AI-assistenten. | Info | Ett för lågt pris på sajten kan ge fel förväntningar hos kunden. | Kliniken bekräftar det rätta priset, och personalen ändrar det under Priser i CRM. Vi ändrar det inte själva. | Inget | 2026-12-19 |
 | K16 | **Hur länge audit-loggen sparas:** loggen visar vem i personalen som öppnat och ändrat vad. Den innehåller personuppgifter om personalen och kunderna. | Beslut | GDPR kräver att uppgifter inte sparas längre än nödvändigt. Vården behöver samtidigt kunna utreda incidenter i efterhand. | Spara loggen i 24 månader och radera äldre rader automatiskt. Tills kliniken har bestämt sig raderas ingenting. | Inget | 2026-12-18 |
 | K14 | **Remissadressen:** dagens sajt skickar remisser till `vellinge@veterinarkliniken.se`, en annan domän än klinikens `info@oresundsveterinarklinik.se`. | Info | Remisser innehåller journaler och ska komma fram till rätt inkorg. | Kliniken bekräftar adressen. Den ändras på ett ställe (`referralEmail` i `lib/site.ts`). | Inget | 2026-12-18 |
 | K15 | **Bloggbilderna:** omslaget till munhälsoinlägget kommer från Adobe Stock, och nyårsinlägget har kampanjbilder. | Info | Licensen för bilderna bör följa med till den nya sajten. | Kliniken bekräftar licensen, annars byter personalen bild i CRM. | Inget | 2026-12-18 |
@@ -75,6 +76,35 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 | K11 | **Klinikchefens adminkonto:** chefen behöver en autentiseringsapp (t.ex. Google Authenticator eller Microsoft Authenticator) för MFA. Personalens konton skapas av admin. | Info | MFA krävs för personal och admin. | Vi går igenom inloggning och MFA med chefen vid ett tillfälle. | Personalens åtkomst till CRM | 2026-12-18 |
 | ~~K12~~ | ~~**Ny design enligt nuvarande sajt**~~ | — | — | **Besvarad 2026-12-18**, se beslutsloggen. | — | 2026-12-18 |
 | K13 | **Utöver offerten i designbygget (Inför ett besök, Butik, Remiss och Blogg är beslutade, se beslutsloggen):** fullständig prislista ("Våra priser"), Jobba hos oss, nyhetsbrev och ett levande Instagramflöde. Foton saknas för Martina Ljunggren, Ellen Herrlin Vuris och Peter Kanne. | Beslut + Info | Sidorna finns på dagens sajt men ingår inte i offerten. Personalen bör ha samtyckt till porträtten, och licensen för banderollbilderna (Adobe Stock) bör följa med till den nya sajten. | Inför ett besök och prislistan är små tillägg (bilderna finns redan). Blogg och Jobba hos oss passar bättre när innehållsredigeraren i steg 9 finns. Butik hör till e-handeln (offertens avsnitt 3). Behåll statiska sociala kort (K10). Kliniken skickar de tre saknade fotona och bekräftar samtycke och licens. | Inget just nu | 2026-12-18 |
+
+---
+
+## Prestanda — Publika sidor serveras statiskt, priserna cachas ✅
+
+**Datum:** 2026-12-19 · **Begärt av:** beställaren ("Cacha priserna", efter vår rekommendation) · **Offertpost:** prestanda
+
+**Orsak**
+- Tjänstesidorna läste priserna från databasen vid varje besök. Det tog cirka 0,6 sekunder.
+- Vid genomgången visade det sig att **alla** publika sidor byggdes om vid varje besök, även de utan databas. Orsaken var att den publika layouten läste språket med `getLocale()`, som läser anropets headers.
+
+**Gjort (C68)**
+- Priserna läses en gång och sparas i Next.js datacache (`lib/data/service-prices.ts`), som besökare utan inloggning. När personalen ändrar ett pris i CRM töms cachen direkt, och tjänstesidorna byggs om. Om priset ändras på annat sätt än via CRM syns det inom en timme.
+- Den publika layouten tar språket från adressen. Därmed serveras alla publika sidor statiskt och förnyas högst en gång i timmen. Inloggade sidor, erbjudandesidan och blogginläggen är fortfarande dynamiska.
+- Konsekvens: AI-assistentens lista över dagens erbjudanden kan dröja upp till en timme efter midnatt när ett erbjudande börjar eller slutar. Ändringar i CRM syns direkt som förut.
+
+**Verifierat**
+- Lokalt mot den riktiga databasen var svarstiden 4–7 ms i stället för cirka 600 ms (`x-nextjs-cache: HIT`). Klick i mobilmenyn tog 0,2–0,3 sekunder.
+- Sidan visar databasens pris och inte det hårdkodade. Det enda pris som skiljer sig (kastrering katt, se K17) visades med databasens värde.
+- Alla 27 tjänster har unika slugs, och priserna matchas på dem. Besökare utan inloggning får läsa tabellen.
+- Inloggad visar sidhuvudet "Mina sidor" även på de statiska sidorna. Efter utloggning är inga sessionscookies kvar. Mobilmenyn klarade 60 av 60 tryck.
+- `tsc` och `eslint` utan fel, 190 enhetstester och 157 e2e-tester gröna.
+
+**Kvar**
+- Mergas till main efter godkännande. Därefter kontrolleras svarstiderna på produktion.
+- Att en prisändring i CRM syns direkt på produktion är inte provat, eftersom det kräver en ändring i databasen. Personalen kan prova genom att ändra ett pris och öppna tjänstesidan, eller så gör vi det med testkontot efter godkännande.
+- Rekommendation: ett unikt index på `services.slug` i databasen, så att två tjänster aldrig kan få samma slug. Kräver godkännande eftersom det är en ändring i databasen.
+
+**Commits:** se git-loggen för denna post.
 
 ---
 

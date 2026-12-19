@@ -14,8 +14,11 @@ import { ServiceRichContentBlock } from "@/components/service-rich-content";
 import { StickyPricingCta } from "@/components/sticky-pricing-cta";
 import { routing } from "@/lib/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { getServicePrices } from "@/lib/data/service-prices";
+
+// Served statically and regenerated at most once an hour; a price change in
+// the CRM regenerates it at once through the cache tag (C68).
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
@@ -54,15 +57,8 @@ export default async function ServiceCategoryPage({
   if (!cat) notFound();
   const richContent = getServiceRichContent((key) => tServices.raw(key), category);
 
-  let services = cat.services;
-  if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("services")
-      .select("slug, price_from, price_to, service_categories!inner(slug)")
-      .eq("service_categories.slug", category);
-    if (data) services = withDbServicePrices(cat.services, data as { slug: string | null; price_from: number; price_to: number }[]);
-  }
+  // Prices are matched by slug, which is unique across categories.
+  const services = withDbServicePrices(cat.services, await getServicePrices());
 
   function formatPrice(from: number, to: number) {
     if (from === 0 && to === 0) return t("priceIncluded");

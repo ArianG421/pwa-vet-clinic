@@ -10,8 +10,9 @@ import { logAudit } from "@/lib/server/audit";
 import { must, runAction, type ActionResult } from "@/lib/server/action-result";
 import { computeCustomerActivity, type CustomerActivity } from "@/lib/crm-activity";
 import { buildLeads, type Lead } from "@/lib/crm-leads";
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { ASSISTANT_INDEX_TAG } from "@/lib/data/assistant-index";
+import { SERVICE_PRICES_TAG } from "@/lib/data/service-prices";
 import { signPaths } from "@/lib/server/storage";
 import type {
   ContactMessageRow,
@@ -147,8 +148,11 @@ export async function updateServicePrice(serviceId: string, priceFrom: number, p
       from_after: input.priceFrom,
       to_after: input.priceTo,
     });
-    // The AI assistant quotes prices; drop its cached copy.
+    // The AI assistant and the service pages show prices; drop their cached
+    // copies so the new price shows on the next visit.
     updateTag(ASSISTANT_INDEX_TAG);
+    updateTag(SERVICE_PRICES_TAG);
+    revalidatePath("/[locale]/(marketing)/services/[category]", "page");
     return null;
   });
 }

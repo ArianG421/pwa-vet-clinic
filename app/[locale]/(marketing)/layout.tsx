@@ -1,11 +1,21 @@
-import { getLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteAssistant } from "@/components/site-assistant";
 import { getAssistantIndex } from "@/lib/data/assistant-index";
 
-export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+// The locale comes from the URL, not from getLocale(): getLocale() reads the
+// request headers, which made every public page render on every request
+// instead of being served statically (C68).
+export default async function MarketingLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const assistantIndex = await getAssistantIndex(locale);
 
   return (
