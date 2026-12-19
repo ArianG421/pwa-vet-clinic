@@ -101,7 +101,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 **Kvar**
 - **Mergat till main och kontrollerat på produktion 2026-12-19:** sidorna kommer från Vercels cache (`x-vercel-cache: HIT`). Tjänstesidan svarar på cirka 0,13 sekunder mot 0,6 förut, en omladdning tar 0,25 sekunder mot 0,7, och klick i menyn tar 0,24–0,5 sekunder mot 0,3–0,85. Databasens priser visas, och mobilmenyn klarade 60 av 60 tryck.
-- Att en prisändring i CRM syns direkt på produktion är inte provat, eftersom det kräver en ändring i databasen. Personalen kan prova genom att ändra ett pris och öppna tjänstesidan, eller så gör vi det med testkontot efter godkännande.
+- **Prisändring provad på produktion 2026-12-19, med beställarens godkännande:** raden säkerhetskopierades först. Därefter ändrades priset för ortopedisk konsultation i CRM med testkontot från 850–1 400 kr till 850–1 401 kr. Den publika sidan visade det nya priset efter 0,8 sekunder. Priset sattes sedan tillbaka, och sidan visade 850–1 400 kr efter 0,8 sekunder, på både svenska och engelska. Databasen har det ursprungliga priset, och båda ändringarna finns i audit-loggen (`price.update`, 13:51 UTC).
 - Rekommendation: ett unikt index på `services.slug` i databasen, så att två tjänster aldrig kan få samma slug. Kräver godkännande eftersom det är en ändring i databasen.
 
 **Commits:** se git-loggen för denna post.
