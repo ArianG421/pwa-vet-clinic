@@ -7,7 +7,8 @@ import { AuthShell, Field, FormError, inputClass, primaryButtonClass } from "@/c
 import { useLeavePage } from "@/lib/hooks/use-leave-page";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getMfaState, startTotpEnrollment, verifyTotp, type AuthErrorCode } from "@/lib/server/actions/auth";
+import { callAuth } from "@/lib/auth/auth-client";
+import type { AuthErrorCode } from "@/lib/server/actions/auth";
 
 type Enrollment = { factorId: string; qrCode: string; secret: string };
 type View = { kind: "loading" } | { kind: "setup"; enrollment: Enrollment } | { kind: "verify" };
@@ -26,7 +27,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const state = await getMfaState();
+      const state = await callAuth("mfaState");
       if (!active) return;
       if (!state.ok) {
         setError(tErr(state.code));
@@ -40,7 +41,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
         setView({ kind: "verify" });
         return;
       }
-      const enrollment = await startTotpEnrollment();
+      const enrollment = await callAuth("startEnrollment");
       if (!active) return;
       if (!enrollment.ok) setError(tErr(enrollment.code));
       else setView({ kind: "setup", enrollment: enrollment.data });
@@ -64,7 +65,7 @@ export function MfaForm({ redirect }: { redirect: string }) {
     setBusy(true);
     setError(null);
     show("signIn");
-    const result = await verifyTotp({
+    const result = await callAuth("verifyTotp", {
       code,
       factorId: view.kind === "setup" ? view.enrollment.factorId : undefined,
       redirect,

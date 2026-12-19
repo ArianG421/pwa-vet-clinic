@@ -1752,5 +1752,11 @@
     "bookTitle": "Want to talk to a vet?",
     "bookBody": "Book online or call us on {phone}.",
     "bookButton": "Book online"
+  },
+  "errorPage": {
+    "title": "The page couldn't be shown",
+    "body": "Something went wrong while loading the page. Please try again in a moment. If it keeps happening, give us a call.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   }
 }

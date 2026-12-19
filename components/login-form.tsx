@@ -9,7 +9,8 @@ import { AUTH_FEATURES } from "@/lib/auth/features";
 import { Link } from "@/lib/i18n/navigation";
 import { useLeavePage } from "@/lib/hooks/use-leave-page";
 import { safeRedirectPath } from "@/lib/safe-redirect";
-import { sendLoginCode, signInWithPassword, verifyLoginCode, type AuthErrorCode } from "@/lib/server/actions/auth";
+import { callAuth } from "@/lib/auth/auth-client";
+import { sendLoginCode, type AuthErrorCode } from "@/lib/server/actions/auth";
 import { setRememberMe as persistRememberMe } from "@/lib/supabase/remember";
 
 type Mode = "password" | "code" | "codeSent";
@@ -50,7 +51,7 @@ export function LoginForm() {
     setError(null);
     persistRememberMe(rememberMe);
     show("signIn");
-    const result = await signInWithPassword({ email, password, redirect });
+    const result = await callAuth("signIn", { email, password, redirect });
     if (!result.ok) return showError(result.code);
     go(result.data.next);
   }
@@ -71,7 +72,7 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     show("signIn");
-    const result = await verifyLoginCode({ email, code, redirect });
+    const result = await callAuth("verifyCode", { email, code, redirect });
     if (!result.ok) return showError(result.code);
     go(result.data.next);
   }

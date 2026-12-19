@@ -78,6 +78,37 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 
 ---
 
+## Fix — "This page couldn't load" vid inloggning, på riktigt den här gången ✅
+
+**Datum:** 2026-12-19 · **Begärt av:** beställaren (skärmdump från mobil: felet visas fortfarande vid inloggning på dator och mobil) · **Offertpost:** buggrättning
+
+**Orsak**
+- Felsidan var inte webbläsarens utan **Next.js inbyggda felsida**. Den visas när ett JavaScript-fel inträffar under ett sidbyte. Den förra rättningen (2026-12-18) gällde webbläsarens felsidor, och testet letade bara efter dem. Därför såg det ut som att felet var borta.
+- Inloggningen var en server action. När den satte sessionscookien ritade Next.js om den gamla inloggningssidan och hämtade om dess länkar i bakgrunden, samtidigt som webbläsaren redan lämnade sidan. På en riktig telefon kunde ett av de anropen avbrytas, och då visade Next.js felsidan.
+- Dessutom fastnade en flik som öppnats före en ny driftsättning på "Loggar in…" för evigt, eftersom servern inte längre kände igen den gamla flikens server action.
+
+**Gjort**
+- **Inloggning, kodverifiering och tvåstegsverifiering** går nu via en vanlig API-väg (`app/api/auth/route.ts`) i stället för server actions (C63). Nästa sida laddas helt om, och ingenting i den gamla sidan körs under tiden. Validering, gränser för antal försök och svar är desamma som förut, eftersom API-vägen anropar samma funktioner. Skydd mot förfalskade anrop från andra sajter (CSRF): bara samma ursprung och bara JSON.
+- **Egna felsidor** (`app/[locale]/error.tsx` och `app/global-error.tsx`) ersätter Next.js engelska felsida (C64):
+  - Under en inloggning eller utloggning visas laddningsskärmen även om något i den gamla sidan går fel.
+  - Annars laddas sidan om automatiskt en gång.
+  - Om felet kommer tillbaka inom en minut visas en vänlig felsida i klinikens stil, på svenska eller engelska.
+- **Felrapportering:** fel i webbläsaren skrivs till Vercels serverlogg (`[client-error]`) med meddelande, sökväg utan frågesträng och felets id, men utan personuppgifter. Rapporterna är begränsade till 20 per IP och 10 minuter.
+
+**Verifierat**
+- På produktion syntes problemet med en flik från före driftsättningen: inloggningen fastnade på "Loggar in…".
+- **Lokalt mot den riktiga databasen** gick hela flödet igenom: inloggning, tvåstegsverifiering, portal, CRM och utloggning, på mobil (Pixel 7) och dator, med service worker och fördröjda sidladdningar. Resultat: 0 felskärmar, 0 server actions under inloggningen och 0 sessionscookies kvar efter utloggning.
+- Felsidan provades med en tillfällig testsida som kraschade och togs bort efteråt. Första kraschen laddade om sidan, den andra visade den egna felsidan, och båda syntes i serverloggen.
+- `tsc` och `eslint` utan fel, 190 enhetstester (5 nya för API-vägens CSRF-skydd och validering) och 154 av 154 e2e-tester gröna.
+
+**Kvar**
+- Kontrollera på produktion efter merge, med dator och med beställarens mobil.
+- Registrering och återställning av lösenord använder fortfarande server actions. De byter inte session på samma sätt, och felsidan fångar dem om något går fel.
+
+**Commits:** se git-loggen för denna post.
+
+---
+
 ## Steg 8 — CRM: audit-logg, anteckningshistorik och automatisk utloggning (pågår, journalen väntar på K6)
 
 **Datum:** 2026-12-18 · **Godkänt av:** beställaren ("Starta steg 8") · **Offertpost:** Personligt CRM

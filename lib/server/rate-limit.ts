@@ -21,6 +21,9 @@ export const RATE_LIMITS = {
   resetPerAccount: { limit: 3, windowSeconds: 60 * 60 },
   mfaPerUser: { limit: 10, windowSeconds: 10 * 60 },
   teamInvitePerAdmin: { limit: 20, windowSeconds: 60 * 60 },
+  // Error reports from the browser (app/api/client-error): enough to see a
+  // problem, not enough to flood the logs.
+  clientErrorPerIp: { limit: 20, windowSeconds: 10 * 60 },
 } as const;
 
 export type RateLimitRule = { limit: number; windowSeconds: number };

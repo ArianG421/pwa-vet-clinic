@@ -1752,5 +1752,11 @@
     "bookTitle": "Vill du prata med en veterinär?",
     "bookBody": "Boka en tid online eller ring oss på {phone}.",
     "bookButton": "Online bokning"
+  },
+  "errorPage": {
+    "title": "Sidan kunde inte visas",
+    "body": "Något gick fel när sidan laddades. Försök igen om en stund. Fortsätter det, ring oss gärna.",
+    "retry": "Försök igen",
+    "home": "Till startsidan"
   }
 }
