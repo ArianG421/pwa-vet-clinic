@@ -99,7 +99,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - Två nya e2e-tester: underlänkar i mobilmenyn går att trycka på, och prislistan får plats på en 320 px bred skärm. `tsc` och `eslint` utan fel, 190 enhetstester och 156 e2e-tester gröna.
 
 **Kvar**
-- Mergas till main efter godkännande.
+- **Mergat till main och kontrollerat på produktion 2026-12-19:** alla 15 underlänkar fungerade på fyra enheter, 60 av 60 tryck.
 - Iakttagelse: tjänstekategorisidorna hämtar priser från databasen vid varje besök (cirka 0,6 sekunder mot 0,2 för statiska sidor). De kan cachas, så att sidan laddas snabbare. Se rekommendationen till beställaren.
 
 **Commits:** se git-loggen för denna post.
