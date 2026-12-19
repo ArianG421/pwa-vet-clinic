@@ -102,7 +102,7 @@ Frågor och beslut som kunden eller kliniken behöver ta ställning till. Här s
 - `tsc` och `eslint` utan fel, 190 enhetstester (5 nya för API-vägens CSRF-skydd och validering) och 154 av 154 e2e-tester gröna.
 
 **Kvar**
-- Kontrollera på produktion efter merge, med dator och med beställarens mobil.
+- **Mergat till main och kontrollerat på produktion 2026-12-19:** samma flöde på mobil och dator gav 0 felskärmar och 0 server actions under inloggningen. API-vägen avvisar anrop från andra sajter och vanliga formulär (403). Beställaren provar också från sin mobil.
 - Registrering och återställning av lösenord använder fortfarande server actions. De byter inte session på samma sätt, och felsidan fångar dem om något går fel.
 
 **Commits:** se git-loggen för denna post.
